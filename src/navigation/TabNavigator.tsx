@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../hooks/useTheme';
+import { usePushNavigation } from '../hooks/usePushNavigation';
 import { ColorPalette } from '../theme/colors';
 import { useNotificationStore } from '../store/useNotificationStore';
 import { useAuthStore } from '../store/useAuthStore';
@@ -130,6 +131,11 @@ export default function TabNavigator() {
   const [newDiscussionVisible, setNewDiscussionVisible] = useState(false);
   const setNotifications = useNotificationStore((s) => s.setNotifications);
   const uid = useAuthStore((s) => s.profile?.uid);
+
+  // Send a tapped push to what it is about. Here because this is the first
+  // component that exists only for a signed-in user and sits above the tab
+  // whose stack holds both destinations.
+  usePushNavigation();
 
   // Keep notifications live for the whole signed-in session so the badge is
   // always accurate and updates in real time, without opening the tab.

@@ -228,7 +228,13 @@ async function purgeAccount(uid: string): Promise<void> {
 
   // 9. The profile, then the Auth record last: until it is gone the user can
   //    still sign in and retry, and every step above is safe to repeat.
-  await userRef.delete();
+  //
+  //    recursiveDelete and not delete(): a document's subcollections survive
+  //    its deletion, and the profile has two — `blocked`, which the policy
+  //    promises to keep only "until you delete your account", and `pushTokens`,
+  //    which holds a device identifier. A plain delete() left both behind
+  //    forever, unreachable (the parent is gone) but not deleted.
+  await db().recursiveDelete(userRef);
   await auth().deleteUser(uid).catch((e) => {
     if (!isAuthNotFound(e)) throw e;
   });

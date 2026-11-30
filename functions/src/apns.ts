@@ -46,6 +46,11 @@ async function providerToken(): Promise<string> {
 
 type ApnsResult = { ok: boolean; stale: boolean };
 
+// A send has to finish or give up on its own. Apple answers in milliseconds;
+// ten seconds is only the point past which something is wrong with the socket
+// rather than with us.
+const REQUEST_TIMEOUT_MS = 10_000;
+
 function postOnce(
   host: string,
   token: string,
@@ -54,13 +59,21 @@ function postOnce(
 ): Promise<{ status: number; reason: string }> {
   return new Promise((resolve) => {
     const session = http2.connect(host);
+    let settled = false;
     // Without this a dead socket keeps the function alive until the platform
-    // timeout, which on a trigger means paying for the whole window.
+    // timeout, which on a trigger means paying for the whole window. `destroy`
+    // and not `close`: a session that errored or never answered is not going
+    // to shut down gracefully, and every path through here ends the request.
+    let timer: NodeJS.Timeout;
     const done = (status: number, reason: string) => {
-      session.close();
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      session.destroy();
       resolve({ status, reason });
     };
-    session.on('error', () => resolve({ status: 0, reason: 'session-error' }));
+    timer = setTimeout(() => done(0, 'timeout'), REQUEST_TIMEOUT_MS);
+    session.on('error', () => done(0, 'session-error'));
 
     const req = session.request({
       ':method': 'POST',
@@ -100,16 +113,32 @@ function postOnce(
 // Apple answers BadDeviceToken rather than saying which. Trying production
 // first and falling back keeps a developer's own device working without
 // storing the environment alongside every token.
+//
+// There is a second reason to fall back, and it is about the *key* rather than
+// the token. An APNs auth key is created for either "Sandbox & Production" or
+// Sandbox alone, and a Sandbox-only key answers 403 BadEnvironmentKeyInToken on
+// api.push.apple.com — every send, for every token. Without this branch that is
+// a dead end with no symptom anywhere: the function returns, nothing is
+// delivered, and no error reaches the app.
+//
+// That case also has to suppress the stale check. Against a Sandbox-only key, a
+// production token is refused from the sandbox gate as BadDeviceToken, which is
+// indistinguishable from a device that uninstalled the app — and acting on it
+// would delete the live token of every user on the App Store build, on every
+// notification. A key-environment mismatch is a configuration problem to fix in
+// the Apple portal, not a reason to throw away the tokens it cannot reach.
 async function post(token: string, jwt: string, payload: string): Promise<ApnsResult> {
   let res = await postOnce(PROD_HOST, token, jwt, payload);
-  if (res.status === 400 && res.reason === 'BadDeviceToken') {
+  const keyIsSandboxOnly = res.status === 403 && res.reason === 'BadEnvironmentKeyInToken';
+  if (keyIsSandboxOnly || (res.status === 400 && res.reason === 'BadDeviceToken')) {
     res = await postOnce(SANDBOX_HOST, token, jwt, payload);
   }
   // 410 Unregistered is Apple saying the app is gone from that device; a
   // BadDeviceToken surviving both environments is a token that was never
   // valid. Both are worth deleting, nothing else is.
   const stale =
-    res.status === 410 || (res.status === 400 && res.reason === 'BadDeviceToken');
+    res.status === 410 ||
+    (!keyIsSandboxOnly && res.status === 400 && res.reason === 'BadDeviceToken');
   return { ok: res.status === 200, stale };
 }
 
@@ -121,9 +150,17 @@ export async function sendApns(
 ): Promise<{ stale: string[] }> {
   if (tokens.length === 0) return { stale: [] };
   const jwt = await providerToken();
+  // Nested under `body`, not spread at the top level, because that is the only
+  // place expo-notifications looks: `serializedNotificationData` in its
+  // NotificationRecords.swift returns `userInfo["body"]` for anything whose
+  // trigger is a UNPushNotificationTrigger — i.e. every remote notification.
+  // Top-level keys do arrive in the payload and are then invisible to JS, so
+  // the alert shows correctly and a tap has nothing to route on. Android is
+  // the opposite: FCM's flat data map is what reaches `content.data` there,
+  // which is why push.ts sends the same object two different ways.
   const payload = JSON.stringify({
     aps: { alert: { title, body }, sound: 'default' },
-    ...data,
+    body: data,
   });
 
   const results = await Promise.all(

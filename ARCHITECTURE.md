@@ -158,6 +158,73 @@ separate change. And every upload reads its file through `XMLHttpRequest`
 rather than `fetch`, because `expo/fetch` — the global `fetch` since SDK 56 —
 has a `blob()` that throws on device; `storageService` explains it in full.
 
+### Push notifications
+A notification is a Firestore document, and the in-app list renders it live
+through `onSnapshot` — which only works while the app is open. Push is the other
+half. It hangs off the document rather than off the seven places that create one:
+`onNotificationCreated` already existed to correct the sender's identity, so
+`functions/src/push.ts` sends from there — *after* the correction, and with the
+corrected name. That ordering is the point, not an implementation detail. A
+client writes `fromUserName` itself, and an uncorrected one can read
+"yOdin Support"; on a lock screen that is read with far less suspicion than a row
+in a list.
+
+The two platforms are reached differently, and the asymmetry is forced.
+`expo-notifications` hands back a *native* token: an FCM registration token on
+Android, but a **raw APNs device token** on iOS, which `firebase-admin` cannot
+send to at all. Rather than add the Firebase iOS SDK to the app just to obtain an
+FCM token, `functions/src/apns.ts` talks to Apple directly over HTTP/2 with an
+ES256 provider JWT (a key with APNs ticked — the Sign-in-with-Apple key is not
+valid for it; the team id is shared). `platform`, stored beside each token, is
+what splits the two.
+
+So one object has to be shaped twice. Android reads `content.data` from FCM's
+flat data map. iOS reads it from `userInfo["body"]` and nowhere else —
+`serializedNotificationData` in expo-notifications' `NotificationRecords.swift`
+returns exactly that for anything whose trigger is a `UNPushNotificationTrigger`.
+Keys spread at the top level of an APNs payload do arrive, and are then invisible
+to JS: the alert still shows, and only the tap has nothing to route on. A failure
+with no symptom until somebody taps.
+
+Tokens live in `users/{uid}/pushTokens/{token}`, not on the profile: every
+signed-in user may read every profile, and a token identifies a device. The
+document id *is* the token, so a reinstall adds a row instead of overwriting, and
+the sender prunes the dead ones when FCM or Apple rejects them. `unregisterPush`
+runs before `signOut`, not after — once signed out the rules no longer permit
+writing under that user, and the token would stay, pointing the previous
+account's notifications at whoever signs in next on that device.
+
+A tap is handled by `hooks/usePushNavigation.ts` through
+`useLastNotificationResponse`, and not by a listener: a tap arrives two ways —
+while the app runs, and as the thing that launched it from cold — and a listener
+registered in an effect is too late for the second. It is called from
+`TabNavigator`, the first component that exists only for a signed-in user, so a
+push tapped on the login screen simply opens the app; there is nowhere to send it.
+
+Push text is composed on the server, which is the whole reason `language` is
+mirrored onto the profile: Android renders nothing for a data-only message once
+the app is killed, so the body cannot be written on the device the way the in-app
+list writes it. `scripts/generate-push-strings.js` copies the handful of
+notification keys out of `src/locales` into `functions/src/pushStrings.ts` — run
+it after touching those strings, or a language quietly falls back to English.
+
+Three parts of this exist only in a real build and **cannot be tested in Expo
+Go**: the permission prompt, the device token, and the `aps-environment`
+entitlement.
+
+> **The APNs key carries an environment, and it is not visible in code.** A key
+> is created for either *Sandbox & Production* or Sandbox alone, and a
+> Sandbox-only key answers `403 BadEnvironmentKeyInToken` on
+> `api.push.apple.com` for every send — a dead end with no symptom: the function
+> returns, nothing arrives, nothing is logged as wrong. The configured key can be
+> checked without a device and without sending anything, by signing a provider
+> JWT and posting to both hosts with a deliberately fake device token: `400
+> BadDeviceToken` means the key and the App ID's Push capability are both fine,
+> `403 BadEnvironmentKeyInToken` means that environment is not enabled on the key,
+> `403 TopicDisallowed` means the App ID is not enabled for push. Read the key
+> from Secret Manager through a pipe — it must never be written to disk or
+> printed.
+
 ---
 
 ## 6. Data model (`src/types/index.ts`)
@@ -223,6 +290,12 @@ only on a vote change, there is no comment-update trigger — except
   deleted the entry stays as `{ deleted: true }` with **no uid**: reserved
   forever, resolving to nobody.
 - `users/{uid}/blocked/{uid}` and `users/{uid}/blockedBy/{uid}` — blocking (§9).
+- `users/{uid}/pushTokens/{token}` → `{ platform, updatedAt }` — one document per
+  device, the id being the token itself (§5). Owner-only, and bounded in
+  `firestore.rules` like every other client write: two fields, a short
+  `platform`, a timestamp. Both this and `blocked` are subcollections of the
+  profile, which is why deletion ends with `recursiveDelete(userRef)` — a plain
+  `delete()` removes the document and strands everything under it.
 - `blockedEmails/{hash}` — server-only, keyed hashes of the emails of deleted
   rule-breakers, with a Firestore TTL policy on `expiresAt` (§9).
 
@@ -457,9 +530,14 @@ feedScore seeding & recompute; comment/reply counters; `engagement` maintenance;
 points award on accepted answer; `onReportUpdated` moderation pipeline.
 `accountDeletion.ts` adds `deleteAccount` + `onUserProfileCreated`,
 `blocking.ts` adds `onBlockCreated` + `onBlockDeleted` (§9), and
-`microsoftAuth.ts` adds the `microsoftSignIn` callable (below). Secrets (Algolia
-Write key, `EMAIL_HASH_KEY`, `MICROSOFT_CLIENT_ID`) live in Secret Manager,
-never on the client.
+`microsoftAuth.ts` adds the `microsoftSignIn` callable (below). `push.ts` and
+`apns.ts` add no function of their own — they are called from
+`onNotificationCreated` and `onPostCreated` (§5). Secrets (Algolia Write key,
+`EMAIL_HASH_KEY`, `MICROSOFT_CLIENT_ID`, `APPLE_SIWA_KEY` + `APPLE_SIWA_KEY_ID`,
+`APPLE_APNS_KEY` + `APPLE_APNS_KEY_ID`, `APPLE_TEAM_ID`) live in Secret Manager,
+never on the client. A secret not declared on the function it is used from is
+simply absent at runtime, so `onNotificationCreated` carries `APNS_SECRETS`
+explicitly.
 
 > **Region trap.** `setGlobalOptions({ region })` is a call in the *body* of
 > `index.ts`, while modules it imports at the top define their functions first —
@@ -598,6 +676,15 @@ architecture, so Inter is applied through drop-in wrappers:
 There is **no Android CI**: `.github/workflows/` only builds an unsigned iOS
 `.ipa` for sideloading. The Play artifact is built locally.
 
+`google-services.json` must be in the repo root **before** prebuild. It is
+gitignored (same reasoning as `.env`) and `app.json` points at it, so on a fresh
+clone `expo prebuild` does not warn — it throws
+*"Cannot copy google-services.json …"* and the Android build cannot start:
+
+```
+npx firebase apps:sdkconfig ANDROID   1:411063608880:android:54f61679ba5bbfea28eff5 --out google-services.json
+```
+
 ```
 export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"   # JDK 21
 export ANDROID_HOME="D:/Android"
@@ -652,6 +739,17 @@ Traps that cost real time here, all learned the hard way:
 the listing text and the Data safety / content-rating answers; it is an internal
 working document and is not published.
 
+Two store answers move **with** the build that carries push, not before or after
+it, because either order misdescribes what the shipped app does: Play ▸ Data
+safety ▸ *Device or other IDs* → **Yes** (collected, linked to the user, App
+functionality, not for tracking, not shared), and App Store Connect ▸ App Privacy
+▸ *Identifiers → Device ID* → the same. The App Store one has to be clicked:
+App Privacy is **not exposed in the App Store Connect API** (every
+`appDataUsage…` path 404s), so unlike version metadata it cannot be driven from
+`scripts/asc.py`. The privacy policy is published from `docs/privacy-policy.md`
+by hand — editing the file changes nothing live, and it is now the file that
+states push tokens are collected.
+
 ---
 
 ## 13. Known limitations & open items
@@ -668,6 +766,15 @@ bugs. Listed so nobody rediscovers them the hard way.
   are interpolated into the error strings, so the 27 locales never quote a stale
   figure. There is **no budget alarm** in Google Cloud yet — that is the real
   backstop and it is still an open item.
+- **An event post fans out one notification per follower**, and each of those
+  documents fires `onNotificationCreated`, which reads the recipient's profile
+  and token list and sends a push. So one post by an author with N followers
+  costs N function invocations and 2N reads. Accepted at the current scale and
+  deliberately not batched — the alternative is a second code path that does not
+  hang off the notification document, which is what keeps the sender honest
+  about the author's identity (§5). `setGlobalOptions` sets no `maxInstances`, so
+  this is the first thing to look at if a popular account ever appears, and it is
+  the same open item as the missing Cloud budget alarm above.
 - `expo-media-library` pulls in `READ_MEDIA_VIDEO` and `READ_MEDIA_AUDIO`
   wholesale, but only images are read through it (the custom grid); video goes
   through the system picker, which needs no broad permission on Android 13+.

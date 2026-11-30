@@ -45,7 +45,7 @@ import { Discussion, Post, User } from '../types';
 import { COUNTRIES, Country } from '../data/countries';
 import { getRank } from '../utils/rank';
 import { getFlagEmoji } from '../utils/flagEmoji';
-import { useCountryName } from '../utils/countryName';
+import { useCountryName, useStoredCountryName } from '../utils/countryName';
 import { usePostStore } from '../store/usePostStore';
 import { ColorPalette } from '../theme/colors';
 import { Typography } from '../theme/typography';
@@ -89,6 +89,9 @@ const LANGUAGES = [
 export default function ProfileScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
   const cName = useCountryName();
+  // `location` is a country name with no code stored beside it, so it is
+  // translated by name rather than by code — see useStoredCountryName.
+  const storedName = useStoredCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, insets.top), [colors, insets.top]);
@@ -574,7 +577,7 @@ export default function ProfileScreen({ navigation }: any) {
           <Text style={styles.nationality}>{flag}  {cName(profile?.countryCode, profile?.nationality)}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
             <Ionicons name="location-sharp" size={13} color={colors.textSecondary} style={{ marginRight: 4 }} />
-            <Text style={styles.location}>{profile?.location}</Text>
+            <Text style={styles.location}>{storedName(profile?.location ?? '')}</Text>
           </View>
           {profile?.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
 

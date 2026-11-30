@@ -20,7 +20,7 @@ import { fetchUserDiscussions } from '../services/discussionService';
 import { User, Post, Discussion } from '../types';
 import { getRank } from '../utils/rank';
 import { getFlagEmoji } from '../utils/flagEmoji';
-import { useCountryName } from '../utils/countryName';
+import { useCountryName, useStoredCountryName } from '../utils/countryName';
 import { formatTime } from '../utils/formatTime';
 import { ColorPalette } from '../theme/colors';
 import { Typography } from '../theme/typography';
@@ -35,6 +35,8 @@ export default function UserProfileScreen({ route, navigation }: any) {
   const { userId } = route.params;
   const { t } = useTranslation();
   const cName = useCountryName();
+  // No code is stored next to `location`, so it is translated by name.
+  const storedName = useStoredCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, insets.top), [colors, insets.top]);
@@ -228,7 +230,7 @@ export default function UserProfileScreen({ route, navigation }: any) {
             <Text style={styles.nationality}>{flag}  {cName(user.countryCode, user.nationality)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
               <Ionicons name="location-sharp" size={13} color={colors.textSecondary} style={{ marginRight: 4 }} />
-              <Text style={styles.location}>{user.location}</Text>
+              <Text style={styles.location}>{storedName(user.location)}</Text>
             </View>
             {user.bio ? <Text style={styles.bio}>{user.bio}</Text> : null}
             <View style={styles.rankRow}>

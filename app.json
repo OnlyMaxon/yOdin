@@ -68,7 +68,12 @@
       ],
       "expo-web-browser",
       "expo-apple-authentication",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "mode": "production"
+        }
+      ]
     ],
     "extra": {
       "eas": {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
 
@@ -41,11 +41,17 @@ export default function OnboardingScreen() {
   // profile and matched by every filter. Search accepts either spelling, and
   // the list is ordered by the label so it reads alphabetically in whatever
   // language is on screen.
-  const q = search.toLowerCase();
-  const filtered = COUNTRIES
-    .map((c) => ({ ...c, label: cName(c.code, c.name) }))
-    .filter((c) => c.label.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
-    .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
+  //
+  // Memoised because it is 242 countries through map + filter + a locale-aware
+  // sort, and without it that ran on every render — including each keystroke in
+  // a field whose own state change causes the render.
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return COUNTRIES
+      .map((c) => ({ ...c, label: cName(c.code, c.name) }))
+      .filter((c) => c.label.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+      .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
+  }, [search, cName, i18n.language]);
 
   function openModal(type: 'nationality' | 'location') {
     setSearch('');
