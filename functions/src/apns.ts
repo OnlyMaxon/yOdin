@@ -10,9 +10,12 @@ import { SignJWT, importPKCS8 } from 'jose';
 // way. Rather than add the Firebase iOS SDK to the app just to get an FCM
 // token out of it, the function talks APNs directly.
 //
-// A separate key from Sign in with Apple: an Apple key is created with its
-// services ticked, and the SIWA one is not valid for APNs. The team id is the
-// same, so that secret is reused.
+// The same key as Sign in with Apple, which Apple allows outright — "one key is
+// used for all of your apps" — but only because APNs was *added* to it in
+// Keys ▸ Edit. A key's services are chosen at creation and a SIWA-only key is
+// refused by APNs with 403 InvalidProviderToken, so this is a property of that
+// particular key, not of Apple keys in general. The team id is shared either
+// way, so that secret is reused.
 const APPLE_APNS_KEY = defineSecret('APPLE_APNS_KEY');
 const APPLE_APNS_KEY_ID = defineSecret('APPLE_APNS_KEY_ID');
 const APPLE_TEAM_ID = defineSecret('APPLE_TEAM_ID');
@@ -114,32 +117,41 @@ function postOnce(
 // first and falling back keeps a developer's own device working without
 // storing the environment alongside every token.
 //
-// There is a second reason to fall back, and it is about the *key* rather than
-// the token. An APNs auth key is created for either "Sandbox & Production" or
-// Sandbox alone, and a Sandbox-only key answers 403 BadEnvironmentKeyInToken on
-// api.push.apple.com — every send, for every token. Without this branch that is
-// a dead end with no symptom anywhere: the function returns, nothing is
-// delivered, and no error reaches the app.
-//
-// That case also has to suppress the stale check. Against a Sandbox-only key, a
-// production token is refused from the sandbox gate as BadDeviceToken, which is
-// indistinguishable from a device that uninstalled the app — and acting on it
-// would delete the live token of every user on the App Store build, on every
-// notification. A key-environment mismatch is a configuration problem to fix in
-// the Apple portal, not a reason to throw away the tokens it cannot reach.
+// The *key* carries an environment too, and that is the trap. A key is enabled
+// for "Sandbox & Production" or for one of them, and the host it has no standing
+// on answers 403 BadEnvironmentKeyInToken for every send — a dead end with no
+// symptom anywhere: the function returns, nothing is delivered, nothing is
+// logged as wrong. Our key serves production only, which is what ships:
+// `mode: production` in app.json means every build — TestFlight, App Store, and
+// a local EAS build — registers in that environment. The sandbox leg stays anyway: it costs one
+// request on a path nothing currently takes, and dropping it is exactly how this
+// becomes invisible again if the key is ever replaced.
+const ENV_MISMATCH = (r: { status: number; reason: string }) =>
+  r.status === 403 && r.reason === 'BadEnvironmentKeyInToken';
+const WRONG_ENV_TOKEN = (r: { status: number; reason: string }) =>
+  r.status === 400 && r.reason === 'BadDeviceToken';
+
 async function post(token: string, jwt: string, payload: string): Promise<ApnsResult> {
-  let res = await postOnce(PROD_HOST, token, jwt, payload);
-  const keyIsSandboxOnly = res.status === 403 && res.reason === 'BadEnvironmentKeyInToken';
-  if (keyIsSandboxOnly || (res.status === 400 && res.reason === 'BadDeviceToken')) {
-    res = await postOnce(SANDBOX_HOST, token, jwt, payload);
-  }
-  // 410 Unregistered is Apple saying the app is gone from that device; a
-  // BadDeviceToken surviving both environments is a token that was never
-  // valid. Both are worth deleting, nothing else is.
-  const stale =
-    res.status === 410 ||
-    (!keyIsSandboxOnly && res.status === 400 && res.reason === 'BadDeviceToken');
-  return { ok: res.status === 200, stale };
+  const prod = await postOnce(PROD_HOST, token, jwt, payload);
+  if (prod.status === 200) return { ok: true, stale: false };
+  // 410 Unregistered is Apple saying the app is gone from that device.
+  if (prod.status === 410) return { ok: false, stale: true };
+  // Anything else — a throttle, a 500, a timeout — is not about this token.
+  if (!ENV_MISMATCH(prod) && !WRONG_ENV_TOKEN(prod)) return { ok: false, stale: false };
+
+  const sand = await postOnce(SANDBOX_HOST, token, jwt, payload);
+  if (sand.status === 200) return { ok: true, stale: false };
+  if (sand.status === 410) return { ok: false, stale: true };
+
+  // Delete only when both environments were reachable with this key and both
+  // called the token bad. If either answered BadEnvironmentKeyInToken the key
+  // has no standing there, so its verdict on the token means nothing — and
+  // acting on it would delete the live tokens of the environment the key *does*
+  // serve, on every notification. A misconfigured key must never cost data.
+  return {
+    ok: false,
+    stale: !ENV_MISMATCH(prod) && !ENV_MISMATCH(sand) && WRONG_ENV_TOKEN(prod) && WRONG_ENV_TOKEN(sand),
+  };
 }
 
 export async function sendApns(
