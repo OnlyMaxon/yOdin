@@ -471,5 +471,6 @@ export const onReplyUpdated = onDocumentUpdated(
 export { deleteAccount, onUserProfileCreated } from './accountDeletion';
 export { onUserProfileUpdated } from './identitySweep';
 export { onBlockCreated, onBlockDeleted } from './blocking';
+export { onPushTokenCreated } from './push';
 export { microsoftSignIn } from './microsoftAuth';
 export { appleEnsureProfile } from './appleAuth';

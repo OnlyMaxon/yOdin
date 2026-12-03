@@ -194,6 +194,19 @@ runs before `signOut`, not after — once signed out the rules no longer permit
 writing under that user, and the token would stay, pointing the previous
 account's notifications at whoever signs in next on that device.
 
+Signing out is not the only way a device changes hands, though: a reinstall or a
+cleared app leaves the token registered under the old account, and on iOS the
+APNs device token survives both. So `onPushTokenCreated` evicts every other copy
+of a token when it is registered — a disclosure, not an annoyance, since those
+notifications land on a lock screen somebody else is holding. It needs to find
+the token under a *different* user, and a collection-group query cannot match on
+document id across parents, which is why `token` repeats the id as a field. The
+rules pin the two equal, and that is the whole of the security argument: without
+it a user could register their own device carrying someone else's token in the
+field and have the sweep delete that person's registration instead. Documents
+written before this existed carry no `token` field and are invisible to the
+sweep; each is rewritten with one the next time that install launches.
+
 A tap is handled by `hooks/usePushNavigation.ts` through
 `useLastNotificationResponse`, and not by a listener: a tap arrives two ways —
 while the app runs, and as the thing that launched it from cold — and a listener

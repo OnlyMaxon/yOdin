@@ -62,13 +62,20 @@ service cloud.firestore {
         // subcollection was an unmetered place to park data. Nobody else can
         // read it, so this is about storage rather than disclosure — but it was
         // the one new write rule here that validated nothing.
+        // `token` repeats the document id as a field, because onPushTokenCreated
+        // has to find the same token under a *different* user to evict it and a
+        // collection-group query cannot match on document id across parents.
+        // Pinning it to the id is what makes that safe: without this a user
+        // could register their own device with somebody else's token in the
+        // field and have the sweep delete that person's registration instead.
         allow create, update: if request.auth != null
           && request.auth.uid == userId
           && token.size() <= 500
-          && request.resource.data.keys().hasOnly(['platform', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['platform', 'updatedAt', 'token'])
           && request.resource.data.platform is string
           && request.resource.data.platform.size() <= 16
-          && request.resource.data.updatedAt is timestamp;
+          && request.resource.data.updatedAt is timestamp
+          && request.resource.data.token == token;
       }
     }
 
