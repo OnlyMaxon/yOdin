@@ -36,6 +36,34 @@ export async function resolveUsernames(usernames: string[]): Promise<string[]> {
   return Array.from(new Set(uids));
 }
 
+// The reverse of a @mention lookup, for a shared profile link. The segment in
+// https://yodin.app/u/<segment> is a handle or a uid, and the two cannot be
+// confused: a handle matches ^[a-z0-9_]{3,20}$ (the same rule firestore.rules
+// enforces on the registry's document ids), while a uid is 28 characters or,
+// for a Microsoft account, `ms:<tenant>:<object>`. The registry is asked first
+// and is authoritative — users.username is only a denormalized copy.
+export async function resolveHandleOrUid(segment: string): Promise<string | null> {
+  if (!/^[a-z0-9_]{3,20}$/.test(segment)) return segment;
+  const snap = await getDoc(doc(db, 'usernames', segment));
+  const uid = snap.data()?.uid;
+  return typeof uid === 'string' && uid ? uid : null;
+}
+
+// Which segment a profile share link should carry. The @handle reads far
+// better than a 28-character uid, but users.username is a denormalized copy
+// and the registry is the authority: if the two disagree (a rename that only
+// half-applied, a handle since claimed by somebody else) the link would point
+// at the wrong person, so it falls back to the uid, which cannot drift.
+export async function profileLinkSegment(uid: string, username?: string): Promise<string> {
+  if (!username) return uid;
+  try {
+    const snap = await getDoc(doc(db, 'usernames', username));
+    return snap.data()?.uid === uid ? username : uid;
+  } catch {
+    return uid;
+  }
+}
+
 // Change a user's username atomically: release the old registry entry, claim the
 // new one (create-only → the whole batch fails if it's taken, leaving the old
 // name intact), and update the denormalized copy on the user doc.

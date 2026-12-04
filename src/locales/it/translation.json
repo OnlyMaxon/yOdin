@@ -312,5 +312,10 @@
     "acceptLabel": "Accetto i termini di utilizzo e capisco che i contenuti inappropriati e i comportamenti abusivi non sono tollerati",
     "open": "Apri le condizioni d'uso",
     "required": "Accetta le condizioni d'uso per continuare."
+  },
+  "share": {
+    "action": "Condividi",
+    "myProfile": "Condividi il mio profilo",
+    "profile": "{{name}} su yOdin"
   }
 }

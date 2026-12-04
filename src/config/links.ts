@@ -24,3 +24,24 @@ export const DELETE_ACCOUNT_URL = `${SITE}/delete-account/`;
 // 2026-10-05 edit only spelled out the existing CSAE prohibition and linked the
 // Child Safety Standards, so it stayed put.
 export const TERMS_VERSION = '2026-10-04';
+
+// ── Shared links ─────────────────────────────────────────────────────────────
+// Our own domain, separate from the studio site on purpose: the Apple and
+// Google association files are per-host, so declaring yodin.app cannot touch
+// onlymaxon.com — where the Firebase email action handler lives and must keep
+// opening in a browser.
+//
+// The paths are mirrored by three things that have to stay in step: the
+// rewrites in firebase.json, the parser in services/deepLinks.ts, and the
+// path patterns in web/.well-known/apple-app-site-association.
+const SHARE_SITE = 'https://yodin.app';
+
+export const sharePostUrl = (postId: string) => `${SHARE_SITE}/p/${encodeURIComponent(postId)}`;
+export const shareDiscussionUrl = (discussionId: string) =>
+  `${SHARE_SITE}/q/${encodeURIComponent(discussionId)}`;
+// Prefer the @handle — a uid is 28 opaque characters, and `ms:<guid>:<guid>`
+// for a Microsoft account. Callers pass the handle only after confirming it
+// against the registry, because users.username can lag behind a rename and a
+// stale handle would point the link at whoever claimed the name next.
+export const shareProfileUrl = (handleOrUid: string) =>
+  `${SHARE_SITE}/u/${encodeURIComponent(handleOrUid)}`;

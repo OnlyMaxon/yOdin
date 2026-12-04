@@ -312,5 +312,10 @@
     "acceptLabel": "Tôi chấp nhận điều khoản sử dụng và hiểu rằng nội dung không phù hợp và hành vi lạm dụng không được dung thứ",
     "open": "Mở điều khoản sử dụng",
     "required": "Vui lòng đồng ý với điều khoản sử dụng để tiếp tục."
+  },
+  "share": {
+    "action": "Chia sẻ",
+    "myProfile": "Chia sẻ hồ sơ của tôi",
+    "profile": "{{name}} trên yOdin"
   }
 }

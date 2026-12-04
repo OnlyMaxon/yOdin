@@ -473,3 +473,4 @@ export { onUserProfileUpdated } from './identitySweep';
 export { onBlockCreated, onBlockDeleted } from './blocking';
 export { microsoftSignIn } from './microsoftAuth';
 export { appleEnsureProfile } from './appleAuth';
+export { shareLink } from './shareLink';

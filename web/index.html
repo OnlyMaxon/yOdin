@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yOdin — find your people in a new city</title>
+<meta name="description" content="yOdin is a community app for people who moved abroad: the news, events and places of your new city, filtered to the nationality you came from. 242 nationalities, 27 languages, no ads.">
+<link rel="canonical" href="https://yodin.app/">
+<meta name="theme-color" content="#6C35DE">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="yOdin">
+<meta property="og:title" content="yOdin — find your people in a new city">
+<meta property="og:description" content="The news, events and places of your new city, filtered to the community you came from. 242 nationalities, 27 languages, no ads.">
+<meta property="og:url" content="https://yodin.app/">
+<meta property="og:image" content="https://yodin.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="yOdin — find your people in a new city">
+<meta name="twitter:description" content="The news, events and places of your new city, filtered to the community you came from.">
+<meta name="twitter:image" content="https://yodin.app/img/og.jpg">
+
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+
+<style>
+/* Inter, self-hosted: the app's own typeface, and no third-party request on a
+   page that EU users load. One variable file covers every weight. */
+@font-face{
+  font-family:'Inter';
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url('/fonts/inter.woff2') format('woff2');
+}
+
+:root{
+  --brand:#6C35DE;
+  --bg:#FAF8FF;
+  --surface:#FFFFFF;
+  --surface-2:#F3F0FB;
+  --text:#18132A;
+  --text-dim:#6F6391;
+  --border:#E8E2F6;
+  --shadow-sm:0 2px 8px -2px rgba(43,16,99,.10), 0 12px 28px -18px rgba(43,16,99,.28);
+  --shadow-lg:0 30px 70px -40px rgba(43,16,99,.60), 0 8px 24px -16px rgba(43,16,99,.30);
+  --radius:22px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --brand:#8B5CF6;
+    --bg:#0C0718;
+    --surface:#171026;
+    --surface-2:#1A1230;
+    --text:#F2EEFB;
+    --text-dim:#A295C8;
+    --border:#2A2044;
+    --shadow-sm:0 2px 10px -2px rgba(0,0,0,.5);
+    --shadow-lg:0 30px 70px -40px rgba(0,0,0,.9), 0 8px 24px -16px rgba(0,0,0,.6);
+  }
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img,svg{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1140px,100% - 48px);margin-inline:auto}
+@media (max-width:640px){.wrap{width:calc(100% - 32px)}}
+
+/* ── header ───────────────────────────────────────────────────────────── */
+header{position:sticky;top:0;z-index:50;background:rgba(250,248,255,.78);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--border)}
+@media (prefers-color-scheme:dark){header{background:rgba(12,7,24,.78)}}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:15px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand img{width:32px;height:32px;border-radius:9px;box-shadow:var(--shadow-sm)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:-.01em;background:linear-gradient(135deg,#7C44E8,#6C35DE);color:#fff;box-shadow:0 8px 20px -10px rgba(108,53,222,.9);transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px -12px rgba(108,53,222,.95)}
+
+/* ── hero ─────────────────────────────────────────────────────────────── */
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#7B46E6 0%,#6C35DE 42%,#5526B8 100%);color:#fff;border-radius:0 0 40px 40px;margin-bottom:92px}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto -20%;height:130%;background:radial-gradient(60% 55% at 18% 12%,rgba(255,255,255,.24),transparent 70%),radial-gradient(45% 45% at 88% 8%,rgba(167,139,250,.42),transparent 70%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.04fr .96fr;gap:48px;align-items:start;padding:64px 0 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:13.5px;font-weight:500;margin-bottom:26px}
+.eyebrow b{font-weight:700}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:0 0 22px}
+.lede{font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:rgba(255,255,255,.84);margin:0 0 34px;max-width:36ch}
+.badges{display:flex;gap:14px;flex-wrap:wrap}
+.badges a{transition:transform .18s cubic-bezier(.2,.8,.3,1),opacity .18s}
+.badges a:hover{transform:translateY(-2px);opacity:.92}
+.badges img{height:46px;width:auto}
+.ticks{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:11px}
+.ticks li{display:flex;align-items:center;gap:11px;font-size:15.5px;color:rgba(255,255,255,.88)}
+.ticks svg{flex:none;width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+
+
+.stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px;padding:30px 0 34px;border-top:1px solid rgba(255,255,255,.16)}
+.stat{text-align:center}
+.stat b{display:block;font-size:clamp(30px,3.4vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:14px;color:rgba(255,255,255,.72)}
+
+@media (max-width:880px){
+  .ticks{justify-items:center;margin-top:26px}
+  .ticks li{justify-content:center}
+  .hero{border-radius:0 0 32px 32px;margin-bottom:72px}
+  .hero-grid{grid-template-columns:1fr;gap:36px;padding:56px 0 0;text-align:center}
+  .lede{margin-inline:auto}
+  .badges{justify-content:center}
+  
+  .stats{margin-top:42px;gap:12px}
+}
+
+/* ── sections ─────────────────────────────────────────────────────────── */
+section{margin-bottom:96px}
+.head{max-width:62ch;margin-bottom:44px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin:0 0 14px}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.03em;font-weight:800;margin:0 0 14px}
+.sub{color:var(--text-dim);margin:0;font-size:17.5px}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 26px 30px;box-shadow:var(--shadow-sm);transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s,border-color .22s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--brand) 32%,var(--border))}
+.card .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;background:color-mix(in srgb,var(--brand) 13%,transparent);color:var(--brand)}
+.card .ico svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:0 0 9px;font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.card p{margin:0;color:var(--text-dim);font-size:15.5px;line-height:1.55}
+
+/* ── screenshots ──────────────────────────────────────────────────────── */
+.screens{background:var(--surface-2);border-radius:36px;padding:62px 0 70px;margin-bottom:96px}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;align-items:start}
+.shots figure{margin:0}
+.shots figure:nth-child(even){transform:translateY(26px)}
+.shots img{border-radius:22px;box-shadow:var(--shadow-lg);transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.shots figure:hover img{transform:translateY(-6px)}
+.shots figcaption{margin-top:16px;font-size:14px;font-weight:500;color:var(--text-dim);text-align:center}
+@media (max-width:880px){
+  .screens{border-radius:28px;padding:46px 0 50px}
+  .shots{display:flex;overflow-x:auto;gap:18px;padding:4px 4px 22px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .shots::-webkit-scrollbar{display:none}
+  .shots figure{flex:0 0 206px;scroll-snap-align:center}
+  .shots figure:nth-child(even){transform:none}
+}
+
+/* ── faq ──────────────────────────────────────────────────────────────── */
+.faq{max-width:820px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 24px;margin-bottom:12px;box-shadow:var(--shadow-sm);transition:border-color .2s}
+details[open]{border-color:color-mix(in srgb,var(--brand) 40%,var(--border))}
+summary{cursor:pointer;font-weight:600;font-size:16.5px;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg) translateY(1px)}
+details p{margin:14px 0 0;color:var(--text-dim);font-size:16px}
+details a{color:var(--brand);font-weight:500}
+
+/* ── cta ──────────────────────────────────────────────────────────────── */
+.cta{position:relative;overflow:hidden;background:linear-gradient(140deg,#7B46E6,#6C35DE 45%,#5021AE);border-radius:36px;padding:72px 32px 76px;text-align:center;color:#fff}
+.cta::before{content:"";position:absolute;inset:-60% -10% auto -10%;height:150%;background:radial-gradient(45% 50% at 50% 0%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+.cta > *{position:relative}
+.cta h2{margin:0 0 12px}
+.cta p{margin:0 0 32px;color:rgba(255,255,255,.82);font-size:17.5px}
+.cta .badges{justify-content:center}
+
+footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;color:var(--text-dim)}
+.flinks{display:flex;flex-wrap:wrap;gap:12px 26px;margin-bottom:18px}
+.flinks a{font-weight:500;transition:color .15s}
+.flinks a:hover{color:var(--brand)}
+.legal{font-size:13px;line-height:1.6;opacity:.8;max-width:80ch;margin:0}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+/* ── device mockups ───────────────────────────────────────────────────────
+   The app's interface rebuilt in markup rather than photographed: it stays
+   sharp at any size, weighs nothing, and can move. Tilted in perspective so it
+   reads as an object, not a flat picture. Everything here is CSS — no library,
+   no canvas, nothing to load. */
+.stage{perspective:1600px;perspective-origin:50% 40%;animation:float 8s ease-in-out infinite alternate}
+.device{
+  position:relative;
+  width:100%;
+  aspect-ratio:9/19.3;
+  border-radius:40px;
+  padding:8px;
+  background:linear-gradient(150deg,#453266 0%,#1C1433 38%,#0E0A1C 100%);
+  box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 34px 54px -26px rgba(12,2,38,.85),0 10px 22px -12px rgba(12,2,38,.6);
+  transform-style:preserve-3d;
+}
+.device::after{ /* glass sheen sweeping across the screen */
+  content:"";position:absolute;inset:8px;border-radius:33px;pointer-events:none;z-index:3;
+  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.13) 46%,rgba(255,255,255,.03) 54%,transparent 62%);
+  background-size:280% 100%;
+  animation:sheen 9s ease-in-out infinite;
+}
+.screen{position:relative;height:100%;display:flex;flex-direction:column;border-radius:33px;overflow:hidden;background:#0F0A1E;color:#F2EEFB;font-size:9px;line-height:1.35}
+.notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:28%;height:10px;border-radius:99px;background:#0A0616;z-index:2}
+
+@keyframes float{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@keyframes sheen{0%,62%{background-position:160% 0}100%{background-position:-60% 0}}
+@keyframes scrollfeed{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(var(--scroll,-38%))}}
+@keyframes chipA{0%,46%{background:var(--chip-on);color:#fff}50%,100%{background:var(--chip-off);color:#A295C8}}
+@keyframes chipB{0%,46%{background:var(--chip-off);color:#A295C8}50%,100%{background:var(--chip-on);color:#fff}}
+
+/* screen furniture */
+.scr-top{padding:22px 12px 8px;font-weight:700;font-size:13px;letter-spacing:-.02em}
+.chips{display:flex;gap:5px;padding:0 12px 8px;overflow:hidden}
+.chip{flex:none;padding:4px 9px;border-radius:99px;background:#1E1636;color:#A295C8;font-size:8.5px;font-weight:600;white-space:nowrap}
+.chip.on{background:#7C45E8;color:#fff}
+.chip.cyc-a{--chip-on:#7C45E8;--chip-off:#1E1636;animation:chipA 7s steps(1,end) infinite}
+.chip.cyc-b{--chip-on:#7C45E8;--chip-off:#1E1636;animation:chipB 7s steps(1,end) infinite}
+
+.viewport{position:relative;flex:1;min-height:0;overflow:hidden;mask-image:linear-gradient(#000 84%,transparent)}
+.reel{display:grid;gap:8px;padding:0 12px 12px;animation:scrollfeed 22s ease-in-out infinite alternate}
+
+.post{background:#171026;border:1px solid #251B40;border-radius:12px;padding:9px;display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:6px}
+.av{width:18px;height:18px;border-radius:99px;background:linear-gradient(140deg,#8B5CF6,#5B2BB8);display:grid;place-items:center;font-size:7px;font-weight:700;color:#fff;flex:none}
+.who{font-weight:600;font-size:8.5px}
+.meta{font-size:7.5px;color:#9B8FC4}
+.tag{margin-left:auto;padding:2px 7px;border-radius:99px;background:#241A3E;color:#C4B5F7;font-size:7px;font-weight:600}
+.media{height:52px;border-radius:9px;background:linear-gradient(130deg,#3B2A63,#241A3E 55%,#4C2F86)}
+.media.b{background:linear-gradient(130deg,#2F4668,#1E2C45 55%,#3A5A82)}
+.media.c{background:linear-gradient(130deg,#5A3A2E,#3A2620 55%,#7A4F3C)}
+.ttl{font-weight:600;font-size:9px;letter-spacing:-.01em}
+.ln{height:4px;border-radius:99px;background:#241A3E}
+.ln.s{width:62%}
+.ln.m{width:84%}
+
+.answered{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;background:rgba(16,185,129,.16);color:#34D399;font-size:7px;font-weight:600}
+.flagrow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:#171026;border:1px solid #251B40}
+.flag{flex:none;width:17px;height:12px;border-radius:3px;display:grid;place-items:center;font-size:6.5px;font-weight:700;letter-spacing:.02em;color:#D6C9F7;background:#2C2150}
+.pick{margin-left:auto;width:11px;height:11px;border-radius:3px;border:1.4px solid #3A2C5C}
+.pick.on{background:#7C45E8;border-color:#7C45E8}
+
+.tabbar{flex:none;height:34px;display:flex;align-items:center;justify-content:space-around;background:rgba(23,16,38,.92);border-top:1px solid #241A3E;backdrop-filter:blur(8px)}
+.tabbar i{width:11px;height:11px;border-radius:3px;background:#3A2C5C;display:block}
+.tabbar i.act{background:#8B5CF6}
+.fab{width:24px;height:24px;border-radius:99px;background:linear-gradient(140deg,#8B5CF6,#6C35DE);display:grid;place-items:center;color:#fff;font-size:13px;line-height:1;font-weight:400;box-shadow:0 6px 14px -6px rgba(108,53,222,.9)}
+
+@media (prefers-reduced-motion:reduce){
+  .stage,.device::after,.reel,.chip{animation:none !important}
+}
+
+.hero-stage{justify-self:center;width:100%;max-width:290px}
+.hero-stage .device{transform:rotateY(-15deg) rotateX(3deg) rotateZ(.6deg)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start;max-width:840px;margin-inline:auto}
+.trio .stage:nth-child(1) .device{transform:rotateY(17deg) rotateX(3deg)}
+.trio .stage:nth-child(2) .device{transform:rotateY(0) rotateX(2deg)}
+.trio .stage:nth-child(3) .device{transform:rotateY(-17deg) rotateX(3deg)}
+.trio .stage:nth-child(2){z-index:2;animation-delay:-2.6s}
+.trio .stage:nth-child(3){animation-delay:-5.2s}
+.trio figure:nth-child(2) .device{box-shadow:0 2px 0 rgba(255,255,255,.16) inset,0 44px 64px -28px rgba(12,2,38,.9),0 12px 26px -12px rgba(12,2,38,.7)}
+.trio figcaption{margin-top:30px;font-size:14px;font-weight:500;color:var(--text-dim);text-align:center}
+.trio figure{margin:0}
+@media (max-width:880px){
+  .hero-stage{max-width:238px}
+  .trio{grid-template-columns:1fr;gap:46px;max-width:270px}
+  .trio .stage .device{transform:rotateY(0) rotateX(2deg)}
+  .trio .stage:nth-child(2){transform:none}
+  .trio figcaption{margin-top:18px}
+}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://yodin.app/#org",
+      "name": "EA DIGITAL GROUP MMC",
+      "url": "https://yodin.app/",
+      "email": "hello@onlymaxon.com"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://yodin.app/#site",
+      "url": "https://yodin.app/",
+      "name": "yOdin",
+      "publisher": { "@id": "https://yodin.app/#org" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "MobileApplication",
+      "name": "yOdin",
+      "url": "https://yodin.app/",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "SocialNetworkingApplication",
+      "description": "A community app for people who moved abroad: the news, events and places of your new city, filtered to the nationality you came from.",
+      "image": "https://yodin.app/img/og.jpg",
+      "publisher": { "@id": "https://yodin.app/#org" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "installUrl": [
+        "https://apps.apple.com/app/id6825844614",
+        "https://play.google.com/store/apps/details?id=app.yodin"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is yOdin?", "acceptedAnswer": { "@type": "Answer", "text": "yOdin is a community app for people who moved to another country. It collects the news, events and places of your new city and lets you filter them by the nationality you came from, so you can find your own community without digging through group chats." } },
+        { "@type": "Question", "name": "Who is it for?", "acceptedAnswer": { "@type": "Answer", "text": "People who recently moved abroad for work, study or family, and anyone already settled who wants to keep up with their community in the city they live in." } },
+        { "@type": "Question", "name": "Is yOdin free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. yOdin is free to use. There are no ads and no subscriptions." } },
+        { "@type": "Question", "name": "Which nationalities and languages are supported?", "acceptedAnswer": { "@type": "Answer", "text": "242 nationalities and territories, and the interface is available in 27 languages. The app picks your language from your phone automatically." } },
+        { "@type": "Question", "name": "What is the minimum age?", "acceptedAnswer": { "@type": "Answer", "text": "yOdin is for users aged 18 and over." } },
+        { "@type": "Question", "name": "How do I delete my account?", "acceptedAnswer": { "@type": "Answer", "text": "You can delete your account and the content attached to it from inside the app, under Profile settings. The same can be requested from the account deletion page." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/img/favicon-32.png" alt="" width="32" height="32">yOdin</a>
+    <a class="btn" href="#get">Get the app</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow"><b>242</b> nationalities · <b>27</b> languages</span>
+          <h1>Find your people in a new city.</h1>
+          <p class="lede">The news, events and places of the city you moved to — filtered to the community you came from.</p>
+          <div class="badges">
+            <a href="https://apps.apple.com/app/id6825844614"><img src="/img/appstore-badge.svg" alt="Download yOdin on the App Store" width="138" height="46"></a>
+            <a href="https://play.google.com/store/apps/details?id=app.yodin"><img src="/img/googleplay-badge.png" alt="Get yOdin on Google Play" width="154" height="46"></a>
+          </div>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>No ads and no subscriptions</li>
+            <li><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>Moderated, 18+ community</li>
+          </ul>
+        </div>
+        <div class="stage hero-stage">
+          <div class="device">
+            <div class="screen">
+              <div class="notch"></div>
+              <div class="scr-top">Feed</div>
+              <div class="chips">
+                <span class="chip cyc-a">All</span>
+                <span class="chip cyc-b">Events</span>
+                <span class="chip">News</span>
+                <span class="chip">Places</span>
+              </div>
+              <div class="chips"><span class="chip on">All nationalities</span></div>
+              <div class="viewport">
+                <div class="reel" style="--scroll:-44%">
+                  <div class="post">
+                    <div class="row"><span class="av">VB</span><span class="who">Vlad B.</span><span class="meta">Poland</span><span class="tag">News</span></div>
+                    <div class="media"></div>
+                    <div class="ttl">The Royal Castle opens its hidden rooms</div>
+                    <div class="ln m"></div><div class="ln s"></div>
+                  </div>
+                  <div class="post">
+                    <div class="row"><span class="av">AN</span><span class="who">Anna N.</span><span class="meta">Ukraine</span><span class="tag">Events</span></div>
+                    <div class="media b"></div>
+                    <div class="ttl">Saturday language exchange</div>
+                    <div class="ln m"></div>
+                  </div>
+                  <div class="post">
+                    <div class="row"><span class="av">MS</span><span class="who">Maria S.</span><span class="meta">Spain</span><span class="tag">Places</span></div>
+                    <div class="media c"></div>
+                    <div class="ttl">The bakery that opens at six</div>
+                    <div class="ln s"></div>
+                  </div>
+                  <div class="post">
+                    <div class="row"><span class="av">TD</span><span class="who">Tural D.</span><span class="meta">Azerbaijan</span><span class="tag">News</span></div>
+                    <div class="ttl">New tram line opens on Monday</div>
+                    <div class="ln m"></div><div class="ln s"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="tabbar"><i></i><i class="act"></i><span class="fab">+</span><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>242</b><span>nationalities</span></div>
+        <div class="stat"><b>27</b><span>languages</span></div>
+        <div class="stat"><b>0</b><span>ads</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <div class="head">
+        <p class="kicker">The problem</p>
+        <h2>Moving is the easy part.</h2>
+        <p class="sub">Finding the people who already did it is not. yOdin is the piece nobody built: a feed that knows where you came from and where you live now.</p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1Z"/><path d="M16 9h3a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2"/><path d="M6.5 8.5h6M6.5 12h6M6.5 15.5h3"/></svg></div>
+          <h3>A feed that knows where you are from</h3>
+          <p>News, events, places worth visiting and everyday life in your city — filter the whole feed down to one nationality, or see all of them at once.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.3A7 7 0 0 1 2.4 12 7 7 0 0 1 9.4 5h3.2A7 7 0 0 1 20 12Z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg></div>
+          <h3>Ask the people who already did it</h3>
+          <p>Residence permits, schools, doctors, paperwork. Ask in the forum and get answers from people who went through the same office last month.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.5 15.3 1.8 1.8 3.4-3.6"/></svg></div>
+          <h3>Events you can actually join</h3>
+          <p>Meetups and gatherings carry a date and a sign-up sheet, so you know what is happening this weekend and who else is going.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></div>
+          <h3>In your language</h3>
+          <p>The whole app speaks 27 languages and picks yours from your phone. Country names are shown the way your language writes them.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="screens">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Inside the app</p>
+        <h2>Three taps, three answers.</h2>
+      </div>
+      <div class="trio">
+
+        <figure>
+          <div class="stage">
+            <div class="device">
+              <div class="screen">
+                <div class="notch"></div>
+                <div class="scr-top">Forum</div>
+                <div class="chips"><span class="chip cyc-a">Open</span><span class="chip cyc-b">Answered</span></div>
+                <div class="viewport">
+                  <div class="reel" style="--scroll:-34%">
+                    <div class="post">
+                      <div class="row"><span class="av">KT</span><span class="who">Kateryna</span><span class="meta">2h</span></div>
+                      <div class="ttl">Which district for a family with small kids?</div>
+                      <div class="row"><span class="answered">✓ 6 answers</span></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="av">OM</span><span class="who">Omar</span><span class="meta">5h</span></div>
+                      <div class="ttl">Residence card — how long did yours take?</div>
+                      <div class="ln m"></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="av">LI</span><span class="who">Li</span><span class="meta">1d</span></div>
+                      <div class="ttl">A dentist who speaks English?</div>
+                      <div class="row"><span class="answered">✓ answered</span></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="av">JS</span><span class="who">Júlia</span><span class="meta">1d</span></div>
+                      <div class="ttl">Where do you buy groceries from home?</div>
+                      <div class="ln m"></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="av">AR</span><span class="who">Arman</span><span class="meta">2d</span></div>
+                      <div class="ttl">Best bank for a new arrival?</div>
+                      <div class="row"><span class="answered">✓ 11 answers</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tabbar"><i class="act"></i><i></i><span class="fab">+</span><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Ask the people who already did it</figcaption>
+        </figure>
+
+        <figure>
+          <div class="stage">
+            <div class="device">
+              <div class="screen">
+                <div class="notch"></div>
+                <div class="scr-top">Nationality</div>
+                <div class="chips"><span class="chip on">242 countries</span></div>
+                <div class="viewport">
+                  <div class="reel" style="--scroll:-40%">
+                    <div class="flagrow"><span class="flag">UA</span><span class="who">Ukraine</span><span class="pick on"></span></div>
+                    <div class="flagrow"><span class="flag">TR</span><span class="who">Türkiye</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">IN</span><span class="who">India</span><span class="pick on"></span></div>
+                    <div class="flagrow"><span class="flag">BR</span><span class="who">Brazil</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">VN</span><span class="who">Vietnam</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">NG</span><span class="who">Nigeria</span><span class="pick on"></span></div>
+                    <div class="flagrow"><span class="flag">KZ</span><span class="who">Kazakhstan</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">PH</span><span class="who">Philippines</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">GE</span><span class="who">Georgia</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">MA</span><span class="who">Morocco</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">RS</span><span class="who">Serbia</span><span class="pick on"></span></div>
+                    <div class="flagrow"><span class="flag">ID</span><span class="who">Indonesia</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">EG</span><span class="who">Egypt</span><span class="pick"></span></div>
+                    <div class="flagrow"><span class="flag">PE</span><span class="who">Peru</span><span class="pick"></span></div>
+                  </div>
+                </div>
+                <div class="tabbar"><i></i><i class="act"></i><span class="fab">+</span><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Filter the city to your own community</figcaption>
+        </figure>
+
+        <figure>
+          <div class="stage">
+            <div class="device">
+              <div class="screen">
+                <div class="notch"></div>
+                <div class="scr-top">Events</div>
+                <div class="chips"><span class="chip cyc-b">This week</span><span class="chip cyc-a">Nearby</span></div>
+                <div class="viewport">
+                  <div class="reel" style="--scroll:-30%">
+                    <div class="post">
+                      <div class="row"><span class="tag">Sat · 18:00</span></div>
+                      <div class="media b"></div>
+                      <div class="ttl">Ukrainian film night</div>
+                      <div class="row"><span class="av">+9</span><span class="meta">going</span><span class="answered">I'm going</span></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="tag">Sun · 11:00</span></div>
+                      <div class="ttl">Sunday run in the park</div>
+                      <div class="row"><span class="av">+4</span><span class="meta">going</span></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="tag">Wed · 19:30</span></div>
+                      <div class="media c"></div>
+                      <div class="ttl">Cooking evening: food from home</div>
+                      <div class="row"><span class="av">+12</span><span class="meta">going</span></div>
+                    </div>
+                    <div class="post">
+                      <div class="row"><span class="tag">Fri · 20:00</span></div>
+                      <div class="ttl">Board games at the community house</div>
+                      <div class="row"><span class="av">+6</span><span class="meta">going</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tabbar"><i></i><i></i><span class="fab">+</span><i class="act"></i><i></i></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>See who else is going this weekend</figcaption>
+        </figure>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="faq">
+      <div class="head">
+        <p class="kicker">Questions</p>
+        <h2>Everything else</h2>
+      </div>
+      <details><summary>What is yOdin?</summary><p>A community app for people who moved to another country. It collects the news, events and places of your new city and lets you filter them by the nationality you came from, so you can find your own community without digging through group chats.</p></details>
+      <details><summary>Who is it for?</summary><p>People who recently moved abroad — for work, study or family — and anyone already settled who wants to keep up with their community in the city they live in.</p></details>
+      <details><summary>Is yOdin free?</summary><p>Yes. yOdin is free to use. There are no ads and no subscriptions.</p></details>
+      <details><summary>Which nationalities and languages are supported?</summary><p>242 nationalities and territories, and the interface is available in 27 languages. The app picks your language from your phone automatically.</p></details>
+      <details><summary>What is the minimum age?</summary><p>yOdin is for users aged 18 and over.</p></details>
+      <details><summary>How do I delete my account?</summary><p>From inside the app, under Profile settings — it removes your account and the content attached to it. The same can be requested from the <a href="https://onlymaxon.com/apps/yodin/delete-account/">account deletion page</a>.</p></details>
+    </section>
+
+    <section class="cta" id="get">
+      <h2>Your city, through your own community.</h2>
+      <p>Free on iPhone and Android.</p>
+      <div class="badges">
+        <a href="https://apps.apple.com/app/id6825844614"><img src="/img/appstore-badge.svg" alt="Download yOdin on the App Store" width="138" height="46"></a>
+        <a href="https://play.google.com/store/apps/details?id=app.yodin"><img src="/img/googleplay-badge.png" alt="Get yOdin on Google Play" width="154" height="46"></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="https://onlymaxon.com/apps/yodin/privacy/">Privacy policy</a>
+      <a href="https://onlymaxon.com/apps/yodin/terms/">Terms of use</a>
+      <a href="https://onlymaxon.com/apps/yodin/delete-account/">Delete your account</a>
+      <a href="mailto:hello@onlymaxon.com">hello@onlymaxon.com</a>
+    </div>
+    <p class="legal">© 2026 EA DIGITAL GROUP MMC. Apple and the Apple logo are trademarks of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+  </div>
+</footer>
+
+</body>
+</html>

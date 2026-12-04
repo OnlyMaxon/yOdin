@@ -312,5 +312,10 @@
     "acceptLabel": "Ik accepteer de gebruiksvoorwaarden en begrijp dat aanstootgevende inhoud en misbruik niet worden getolereerd",
     "open": "Gebruiksvoorwaarden openen",
     "required": "Accepteer de gebruiksvoorwaarden om door te gaan."
+  },
+  "share": {
+    "action": "Delen",
+    "myProfile": "Mijn profiel delen",
+    "profile": "{{name}} op yOdin"
   }
 }

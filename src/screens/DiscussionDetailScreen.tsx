@@ -48,6 +48,8 @@ import VideoPlayerView from '../components/VideoPlayerView';
 import ReportSheet from '../components/ReportSheet';
 import { isDeletedAuthor } from '../utils/author';
 import { useWithoutBlocked } from '../hooks/useWithoutBlocked';
+import { shareUrl } from '../services/share';
+import { shareDiscussionUrl } from '../config/links';
 
 // Enable the collapse/expand animation for the question attachment on old-arch Android.
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -597,6 +599,13 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
             <Text style={styles.headerSubtitle}>{t('feed.replies', { count: replies.length })}</Text>
           ) : null}
         </View>
+        <TouchableOpacity
+          onPress={() => shareUrl(shareDiscussionUrl(discussionId), discussion?.question ?? '')}
+          style={styles.iconCircle}
+          accessibilityLabel={t('share.action')}
+        >
+          <Ionicons name="share-outline" size={18} color={colors.textSecondary} />
+        </TouchableOpacity>
         <TouchableOpacity onPress={handleSave} style={styles.iconCircle}>
           <Ionicons
             name={isSaved ? 'bookmark' : 'bookmark-outline'}

@@ -312,5 +312,10 @@
     "acceptLabel": "I accept the Terms of Use, and I understand that objectionable content and abusive users are not tolerated",
     "open": "Open the Terms of Use",
     "required": "Please accept the Terms of Use to continue."
+  },
+  "share": {
+    "action": "Share",
+    "myProfile": "Share my profile",
+    "profile": "{{name}} on yOdin"
   }
 }

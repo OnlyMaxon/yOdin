@@ -20,11 +20,12 @@ import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from '@react-navigation/native';
 import { logoutUser, updateUserProfile, deleteOwnAccount, getUserProfile, getReauthMethod } from '../services/authService';
 import { useBlockStore } from '../store/useBlockStore';
-import { TERMS_URL, PRIVACY_URL } from '../config/links';
+import { TERMS_URL, PRIVACY_URL, shareProfileUrl } from '../config/links';
+import { shareUrl } from '../services/share';
 import { uploadAvatar } from '../services/storageService';
 import { deleteDiscussion, unsaveDiscussion, fetchUserDiscussions, fetchSavedDiscussions } from '../services/discussionService';
 import { deletePost, unsavePost, fetchUserPosts, fetchSavedPosts } from '../services/postService';
-import { countFollowers, changeUsername } from '../services/userService';
+import { countFollowers, changeUsername, profileLinkSegment } from '../services/userService';
 import { useUsernameCheck } from '../hooks/useUsernameCheck';
 import { isValidUsername, normalizeUsername } from '../utils/mentions';
 import { subscribeReports } from '../services/reportService';
@@ -241,6 +242,14 @@ export default function ProfileScreen({ navigation }: any) {
         },
       ],
     );
+  }
+
+  async function handleShareProfile() {
+    if (!profile) return;
+    setMenuVisible(false);
+    const segment = await profileLinkSegment(profile.uid, profile.username);
+    const name = `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim();
+    shareUrl(shareProfileUrl(segment), t('share.profile', { name }));
   }
 
   function openEditProfile() {
@@ -712,6 +721,13 @@ export default function ProfileScreen({ navigation }: any) {
               <Ionicons name="person-outline" size={18} color={colors.secondaryText} />
             </View>
             <Text style={styles.menuItemText}>{t('settings.editProfile')}</Text>
+            <Ionicons name="chevron-forward" size={15} color={colors.textSecondary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.menuItem} onPress={handleShareProfile}>
+            <View style={[styles.menuIconWrap, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="share-outline" size={18} color={colors.secondaryText} />
+            </View>
+            <Text style={styles.menuItemText}>{t('share.myProfile')}</Text>
             <Ionicons name="chevron-forward" size={15} color={colors.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity style={[styles.menuItem, styles.menuItemLast]} onPress={() => { setMenuVisible(false); setSavedTab('posts'); setSavedVisible(true); }}>

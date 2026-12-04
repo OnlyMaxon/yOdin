@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.yodin",
+      "sha256_cert_fingerprints": [
+        "1C:C1:C9:D0:29:CF:82:D1:10:D9:7A:58:3C:2A:45:2E:1B:7C:14:27:AC:74:61:C9:8A:73:6A:E3:8F:2C:11:16",
+        "BC:28:72:D1:5F:4F:9F:D4:01:CF:5C:5B:2B:2A:F3:6E:86:3E:DE:73:41:60:31:F5:C9:41:10:B1:4C:67:51:0B"
+      ]
+    }
+  }
+]
