@@ -254,19 +254,19 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
 .hero-stage{justify-self:center;width:100%;max-width:290px}
 .hero-stage .device{transform:rotateY(-15deg) rotateX(3deg) rotateZ(.6deg)}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start;max-width:840px;margin-inline:auto}
-.trio .stage:nth-child(1) .device{transform:rotateY(17deg) rotateX(3deg)}
-.trio .stage:nth-child(2) .device{transform:rotateY(0) rotateX(2deg)}
-.trio .stage:nth-child(3) .device{transform:rotateY(-17deg) rotateX(3deg)}
-.trio .stage:nth-child(2){z-index:2;animation-delay:-2.6s}
-.trio .stage:nth-child(3){animation-delay:-5.2s}
+.trio figure:nth-child(1) .device{transform:rotateY(18deg) rotateX(3deg)}
+.trio figure:nth-child(2) .device{transform:rotateY(0) rotateX(2deg)}
+.trio figure:nth-child(3) .device{transform:rotateY(-18deg) rotateX(3deg)}
+.trio figure:nth-child(2) .stage{z-index:2;animation-delay:-2.6s}
+.trio figure:nth-child(3) .stage{animation-delay:-5.2s}
 .trio figure:nth-child(2) .device{box-shadow:0 2px 0 rgba(255,255,255,.16) inset,0 44px 64px -28px rgba(12,2,38,.9),0 12px 26px -12px rgba(12,2,38,.7)}
 .trio figcaption{margin-top:30px;font-size:14px;font-weight:500;color:var(--text-dim);text-align:center}
 .trio figure{margin:0}
 @media (max-width:880px){
   .hero-stage{max-width:238px}
   .trio{grid-template-columns:1fr;gap:46px;max-width:270px}
-  .trio .stage .device{transform:rotateY(0) rotateX(2deg)}
-  .trio .stage:nth-child(2){transform:none}
+  .trio figure .device{transform:rotateY(0) rotateX(2deg)}
+  .trio figure:nth-child(2) .stage{transform:none}
   .trio figcaption{margin-top:18px}
 }
 </style>
