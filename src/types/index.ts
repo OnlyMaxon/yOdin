@@ -15,6 +15,13 @@ export interface User {
   location: string;
   photoURL?: string;
   languages?: string[];
+  // Self-declared at onboarding and never checked against anything. It must
+  // not gate anything that matters: a student badge is a claim, not a fact.
+  // The university email and student number behind the claim are deliberately
+  // *not* here — this document is readable by every signed-in user, and a
+  // student number is not something to publish. They live in
+  // `users/{uid}/private/student`, which only the owner can read.
+  isStudent?: boolean;
   points?: number;
   createdAt: number;
   // Record of the Terms of Use acceptance taken at signup: when it happened and
@@ -173,6 +180,16 @@ export const REPORT_REASONS = [
 ] as const;
 
 export type ReportReason = (typeof REPORT_REASONS)[number];
+
+// `users/{uid}/private/student`, written at onboarding by whoever claims to be
+// one. Kept out of the profile document because that is world-readable to
+// signed-in users; see `isStudent` on User. Neither field is verified — the
+// email is never sent to, and the number is never checked — so this is a record
+// of what somebody typed, nothing more.
+export interface StudentInfo {
+  universityEmail: string;
+  studentId: string;
+}
 
 export interface Report {
   id: string;

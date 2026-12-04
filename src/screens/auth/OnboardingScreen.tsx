@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   View,
-
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
@@ -13,7 +15,7 @@ import TextInput from '../../components/AppTextInput';
 import Text from '../../components/AppText';
 import { useTranslation } from 'react-i18next';
 import { auth } from '../../services/firebase';
-import { updateUserProfile, getUserProfile } from '../../services/authService';
+import { updateUserProfile, getUserProfile, saveStudentInfo } from '../../services/authService';
 import { getErrorMessage } from '../../services/errorHandler';
 import { useAuthStore } from '../../store/useAuthStore';
 import { COUNTRIES, Country } from '../../data/countries';
@@ -36,6 +38,12 @@ export default function OnboardingScreen() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // `null` until answered, so "not a student" is a stated answer rather than
+  // the absence of one — the same reason nationality and location have no
+  // default. Nothing here is verified; see saveStudentInfo.
+  const [isStudent, setIsStudent] = useState<boolean | null>(null);
+  const [universityEmail, setUniversityEmail] = useState('');
+  const [studentId, setStudentId] = useState('');
 
   // `label` is for the eye only — `c.name` remains the value saved to the
   // profile and matched by every filter. Search accepts either spelling, and
@@ -69,14 +77,41 @@ export default function OnboardingScreen() {
       setError(t('errors.selectNationalityAndLocation'));
       return;
     }
+    if (isStudent === null) {
+      setError(t('errors.answerStudentQuestion'));
+      return;
+    }
+    const uniEmail = universityEmail.trim();
+    const sid = studentId.trim();
+    if (isStudent) {
+      if (!uniEmail || !sid) {
+        setError(t('errors.fillStudentDetails'));
+        return;
+      }
+      // Shape only. The address is never written to, so this catches a typo
+      // and nothing more — a university domain cannot be checked against a
+      // list, since academic addresses run from .edu through .ac.uk to
+      // .edu.az and anything a country chose.
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(uniEmail)) {
+        setError(t('errors.invalidEmail'));
+        return;
+      }
+    }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setLoading(true);
     try {
+      // Student details first, profile second, because `nationality` landing on
+      // the profile is what lets the app in: routeForUser reads it on the next
+      // launch regardless of whether this function got any further. Written in
+      // the other order, a failure here would leave somebody inside the app
+      // flagged as a student with nothing behind the flag.
+      if (isStudent) await saveStudentInfo(uid, { universityEmail: uniEmail, studentId: sid });
       const updated = {
         nationality: nationality.name,
         countryCode: nationality.code,
         location: location.name,
+        isStudent,
       };
       await updateUserProfile(uid, updated);
       const fullProfile = await getUserProfile(uid);
@@ -89,38 +124,101 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t('auth.onboardingTitle')}</Text>
-      <Text style={styles.subtitle}>{t('auth.onboardingSubtitle')}</Text>
-
-      <Text style={styles.label}>{t('auth.nationality')}</Text>
-      <TouchableOpacity style={styles.pickerBtn} onPress={() => openModal('nationality')}>
-        {nationality
-          ? <Text style={styles.pickerValue}>{nationality.flag}  {cName(nationality.code, nationality.name)}</Text>
-          : <Text style={styles.pickerPlaceholder}>{t('auth.selectNationality')}</Text>
-        }
-      </TouchableOpacity>
-
-      <Text style={styles.label}>{t('auth.location')}</Text>
-      <TouchableOpacity style={styles.pickerBtn} onPress={() => openModal('location')}>
-        {location
-          ? <Text style={styles.pickerValue}>{location.flag}  {cName(location.code, location.name)}</Text>
-          : <Text style={styles.pickerPlaceholder}>{t('auth.selectLocation')}</Text>
-        }
-      </TouchableOpacity>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <TouchableOpacity
-        style={[styles.btn, loading && styles.btnDisabled]}
-        onPress={handleFinish}
-        disabled={loading}
+    <>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {loading
-          ? <ActivityIndicator color="#fff" />
-          : <Text style={styles.btnText}>{t('auth.finish')}</Text>
-        }
-      </TouchableOpacity>
+        {/* Scrollable because the student fields land below the fold on a
+            small screen once the keyboard is up. */}
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <Text style={styles.title}>{t('auth.onboardingTitle')}</Text>
+          <Text style={styles.subtitle}>{t('auth.onboardingSubtitle')}</Text>
+
+          <Text style={styles.label}>{t('auth.nationality')}</Text>
+          <TouchableOpacity style={styles.pickerBtn} onPress={() => openModal('nationality')}>
+            {nationality
+              ? <Text style={styles.pickerValue}>{nationality.flag}  {cName(nationality.code, nationality.name)}</Text>
+              : <Text style={styles.pickerPlaceholder}>{t('auth.selectNationality')}</Text>
+            }
+          </TouchableOpacity>
+
+          <Text style={styles.label}>{t('auth.location')}</Text>
+          <TouchableOpacity style={styles.pickerBtn} onPress={() => openModal('location')}>
+            {location
+              ? <Text style={styles.pickerValue}>{location.flag}  {cName(location.code, location.name)}</Text>
+              : <Text style={styles.pickerPlaceholder}>{t('auth.selectLocation')}</Text>
+            }
+          </TouchableOpacity>
+
+          <Text style={styles.label}>{t('auth.studentQuestion')}</Text>
+          <View style={styles.segment}>
+            {([true, false] as const).map((value) => {
+              const active = isStudent === value;
+              return (
+                <TouchableOpacity
+                  key={String(value)}
+                  style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+                  onPress={() => setIsStudent(value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                    {value ? t('auth.student') : t('auth.notStudent')}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {isStudent ? (
+            <>
+              <Text style={styles.label}>{t('auth.universityEmail')}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={t('auth.universityEmailHint')}
+                placeholderTextColor={colors.textSecondary}
+                value={universityEmail}
+                onChangeText={setUniversityEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+              />
+
+              <Text style={styles.label}>{t('auth.studentId')}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={t('auth.studentIdHint')}
+                placeholderTextColor={colors.textSecondary}
+                value={studentId}
+                onChangeText={setStudentId}
+                // Stored verbatim, so nothing here nudges the case: student
+                // numbers run from plain digits to mixed alphanumerics, and
+                // shifting the keyboard into caps guesses at which.
+                autoCapitalize="none"
+                autoCorrect={false}
+                // The same 64-character bound firestore.rules enforces, so an
+                // over-long id is prevented rather than rejected on save.
+                maxLength={64}
+              />
+            </>
+          ) : null}
+
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
+          <TouchableOpacity
+            style={[styles.btn, loading && styles.btnDisabled]}
+            onPress={handleFinish}
+            disabled={loading}
+          >
+            {loading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={styles.btnText}>{t('auth.finish')}</Text>
+            }
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <Modal visible={modalType !== null} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent>
         <View style={styles.modal}>
@@ -152,17 +250,21 @@ export default function OnboardingScreen() {
           />
         </View>
       </Modal>
-    </View>
+    </>
   );
 }
 
 function makeStyles(c: ColorPalette, topInset: number) {
   return StyleSheet.create({
+    flex: { flex: 1, backgroundColor: c.background },
     container: {
-      flex: 1,
+      // flexGrow, not flex: inside a ScrollView's contentContainer `flex: 1`
+      // pins the content to the viewport and nothing scrolls.
+      flexGrow: 1,
       backgroundColor: c.background,
       paddingHorizontal: 24,
       paddingTop: topInset + 24,
+      paddingBottom: 40,
     },
     title: {
       fontSize: Typography.fontSizeXXL,
@@ -195,6 +297,32 @@ function makeStyles(c: ColorPalette, topInset: number) {
     },
     pickerValue: { fontSize: Typography.fontSizeMD, color: c.textPrimary },
     pickerPlaceholder: { fontSize: Typography.fontSizeMD, color: c.textSecondary },
+    // Two options side by side, carrying the same selected state as the filter
+    // buttons in ForumScreen: primaryLight fill with a primary border.
+    segment: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+    segmentBtn: {
+      flex: 1,
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      borderRadius: 14,
+      paddingVertical: 16,
+      alignItems: 'center',
+    },
+    segmentBtnActive: { borderColor: c.primary, backgroundColor: c.primaryLight },
+    segmentText: { fontSize: Typography.fontSizeMD, color: c.textSecondary },
+    segmentTextActive: { color: c.primary, fontWeight: Typography.fontWeightSemiBold },
+    input: {
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      borderRadius: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 16,
+      marginBottom: 24,
+      fontSize: Typography.fontSizeMD,
+      color: c.textPrimary,
+    },
     error: { color: c.notification, fontSize: Typography.fontSizeSM, marginBottom: 12 },
     btn: {
       backgroundColor: c.primary,

@@ -247,11 +247,19 @@ Collected **and** linked to the user's identity:
 | Photos | Yes | No | App functionality (user content) |
 | Videos | Yes | No | App functionality (user content) |
 | Other user-generated content | Yes | No | App functionality |
-| Other info (nationality, country of residence, bio, languages) | Yes | No | App functionality |
+| Other info (nationality, country of residence, bio, languages, student status, student number) | Yes | No | App functionality |
 | Device or other IDs | Yes | No | App functionality (push notifications) |
 
 Answer **No** to: precise/approximate location, financial info, health, contacts,
 calendar, app activity analytics, crash logs, advertising ID.
+
+**Student details.** The university address goes under the existing *Email
+address* row, not a new one: Play has one email-address type and the purpose
+(account management) is unchanged. The student number has no category of its
+own, so it joins *Other info*. Both are collected only from users who answer
+"student", which does **not** make collection optional in Play's sense — that
+answer is about whether the app is usable without giving data at all, and an
+account still requires the rest. Neither is verified and neither is shared.
 
 **Device or other IDs changed from No to Yes** when push notifications shipped.
 The FCM registration token is a device identifier: it is stored under the

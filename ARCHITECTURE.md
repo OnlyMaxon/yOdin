@@ -243,8 +243,32 @@ entitlement.
 ## 6. Data model (`src/types/index.ts`)
 
 - **User** — profile fields (incl. `username` @handle + optional `bio`),
-  `following[]`, `points`, and server-owned moderation fields
+  `isStudent`, `following[]`, `points`, and server-owned moderation fields
   (`commentBlockedUntil`, `moderationStrikes`, `banCount`).
+- **StudentInfo** — `users/{uid}/private/student`, holding the university email
+  and student number behind `isStudent`.
+
+> **Why the student details are not profile fields.** `users/{userId}` is
+> `allow read: if request.auth != null` — every signed-in user may read every
+> profile. The student *claim* is fine there and is shown like nationality, but a
+> student number is an institutional identifier and a university address is a
+> real mailbox, so those two go in `users/{uid}/private/student`, which only the
+> owner can read. The subcollection is bounded by the same kind of rule as
+> `pushTokens`, and `recursiveDelete` in `accountDeletion.ts` takes it with the
+> account — a plain `delete()` on the profile would have left it behind forever,
+> which is the bug that had already been found for `blocked` and `pushTokens`.
+>
+> Nothing about it is verified: nothing is sent to the address, the number is
+> checked against nothing, and the email regex in `OnboardingScreen` is a typo
+> guard, not a validation. An academic domain cannot be matched against a list —
+> they run from `.edu` through `.ac.uk` to `.edu.az`. So **nothing may be granted
+> on the strength of `isStudent`**; it is a self-declaration, and treating it as
+> a fact would be a privilege anybody can award themselves by tapping a button.
+>
+> `handleFinish` writes the private document *before* the profile, because
+> `nationality` landing on the profile is what lets the app in (`routeForUser`
+> reads it on the next launch). The other order would leave somebody inside the
+> app flagged as a student with nothing behind the flag.
 - **Post** — author denormalized fields, `category`, `imageURLs[]` **or**
   `videoURL`/`videoPoster`, `likes[]`/`dislikes[]`, `commentCount`, `savedBy[]`,
   and event RSVP (`signupEnabled`, `participantLimit`, `participants[]`,
