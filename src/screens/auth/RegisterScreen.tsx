@@ -41,6 +41,10 @@ export default function RegisterScreen({ navigation, route }: any) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  // Separate from `error` because it is not one: a Microsoft sign-in that ends
+  // without a result gets an explanation rather than a red line. See
+  // handleMicrosoft.
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [msLoading, setMsLoading] = useState(false);
   const [appleLoading, setAppleLoading] = useState(false);
@@ -63,6 +67,7 @@ export default function RegisterScreen({ navigation, route }: any) {
 
   async function handleSubmit() {
     setError('');
+    setNotice('');
     if (!email.trim() || !password) { setError(t('errors.fillAllFields')); return; }
     if (mode === 'register') {
       if (!firstName.trim() || !lastName.trim()) { setError(t('errors.enterName')); return; }
@@ -92,13 +97,27 @@ export default function RegisterScreen({ navigation, route }: any) {
   // accepted is recorded server-side when the profile is created.
   async function handleMicrosoft() {
     setError('');
+    setNotice('');
     setMsLoading(true);
     try {
       await signInWithMicrosoft();
     } catch (e) {
       const code = e instanceof Error ? e.message : '';
-      // Backing out of the Microsoft page is not an error worth a red line.
-      if (code === 'cancelled') return;
+      // 'cancelled' means the browser closed without a redirect, and that is
+      // two different things we cannot tell apart. One is backing out. The
+      // other is a tenant that has not approved the app: Entra answers
+      // AADSTS700016 on its own page and deliberately does not redirect to the
+      // URI of an application it cannot find, so no error ever reaches us —
+      // the user is left on a dead end and the app used to say nothing at all.
+      //
+      // So this is a neutral explanation rather than silence or a red line.
+      // Somebody who really did back out reads one calm sentence; somebody
+      // whose university blocks the app finally learns why, and that email
+      // registration still works.
+      if (code === 'cancelled') {
+        setNotice(t('auth.microsoftIncomplete'));
+        return;
+      }
       if (code.includes('email-exists')) setError(t('errors.microsoftEmailExists'));
       else if (code.includes('email-unverified') || code.includes('email-missing')) {
         setError(t('errors.microsoftEmailUnverified'));
@@ -114,6 +133,7 @@ export default function RegisterScreen({ navigation, route }: any) {
   async function handleApple() {
     if (appleLoading || loading) return;
     setError('');
+    setNotice('');
     setAppleLoading(true);
     try {
       await signInWithApple();
@@ -279,6 +299,7 @@ export default function RegisterScreen({ navigation, route }: any) {
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
+        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
         <TouchableOpacity
           style={[styles.btn, (loading || (mode === 'register' && !acceptedTerms)) && styles.btnDisabled]}
@@ -405,6 +426,14 @@ function makeStyles(topInset: number, c: import('../../theme/colors').ColorPalet
     error: {
       color: c.notification,
       fontSize: Typography.fontSizeSM,
+      marginBottom: 12,
+    },
+    // Deliberately not `error`'s red: this says "that did not finish, and here
+    // is why it might not have", which is information rather than a fault.
+    notice: {
+      color: c.textSecondary,
+      fontSize: Typography.fontSizeSM,
+      lineHeight: 19,
       marginBottom: 12,
     },
     // One agreement card rather than scattered fine print: it is the thing a

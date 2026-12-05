@@ -2,6 +2,7 @@
   "auth": {
     "or": "或",
     "continueWithMicrosoft": "使用 Microsoft 继续",
+    "microsoftIncomplete": "Microsoft 登录未完成。有些大学需要先批准此应用 — 您可以改用电子邮箱注册。",
     "providerTermsNotice": "创建账号或登录即表示你接受使用条款和隐私政策。yOdin 对不当内容和骚扰他人的用户零容忍。",
     "welcome": "欢迎来到 yOdin",
     "subtitle": "跨文化连接",

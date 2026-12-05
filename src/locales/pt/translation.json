@@ -2,6 +2,7 @@
   "auth": {
     "or": "ou",
     "continueWithMicrosoft": "Continuar com a Microsoft",
+    "microsoftIncomplete": "O login com a Microsoft não foi concluído. Algumas universidades precisam aprovar o app primeiro — você pode se cadastrar com um e-mail.",
     "providerTermsNotice": "Ao criar uma conta ou entrar nela, você aceita os termos de uso e a política de privacidade. O yOdin tem tolerância zero com conteúdo ofensivo e usuários abusivos.",
     "welcome": "Bem-vindo ao yOdin",
     "subtitle": "Conecte-se entre culturas",

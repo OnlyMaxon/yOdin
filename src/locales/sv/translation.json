@@ -2,6 +2,7 @@
   "auth": {
     "or": "eller",
     "continueWithMicrosoft": "Fortsätt med Microsoft",
+    "microsoftIncomplete": "Inloggningen med Microsoft slutfördes inte. Vissa universitet måste godkänna appen först — du kan registrera dig med en e-postadress i stället.",
     "providerTermsNotice": "Genom att skapa ett konto eller logga in godkänner du användarvillkoren och integritetspolicyn. yOdin har nolltolerans mot stötande innehåll och mot användare som beter sig kränkande.",
     "welcome": "Välkommen till yOdin",
     "subtitle": "Koppla samman kulturer",

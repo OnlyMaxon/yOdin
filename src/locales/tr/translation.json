@@ -2,6 +2,7 @@
   "auth": {
     "or": "veya",
     "continueWithMicrosoft": "Microsoft ile devam et",
+    "microsoftIncomplete": "Microsoft ile giriş tamamlanmadı. Bazı üniversitelerin uygulamayı önce onaylaması gerekir — bunun yerine e-posta ile kayıt olabilirsiniz.",
     "providerTermsNotice": "Hesap oluşturarak veya giriş yaparak Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul edersiniz. yOdin, sakıncalı içeriğe ve kötü niyetli kullanıcılara karşı sıfır tolerans uygular.",
     "welcome": "yOdin'e Hoş Geldiniz",
     "subtitle": "Kültürler arası bağlantı",

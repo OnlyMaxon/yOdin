@@ -2,6 +2,7 @@
   "auth": {
     "or": "or",
     "continueWithMicrosoft": "Continue with Microsoft",
+    "microsoftIncomplete": "Microsoft sign-in wasn't completed. Some universities have to approve the app first — you can sign up with an email address instead.",
     "providerTermsNotice": "By creating an account or signing in you accept the Terms of Use and the Privacy Policy. yOdin has zero tolerance for objectionable content and abusive users.",
     "welcome": "Welcome to yOdin",
     "subtitle": "Connect across cultures",

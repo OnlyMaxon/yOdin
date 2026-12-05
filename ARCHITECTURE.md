@@ -637,8 +637,27 @@ PKCE takes the secret's place. Consequences baked into the code:
   `app.yodin://auth/microsoft`. Native config: Expo Go cannot run this flow at
   all (the `auth.expo.io` proxy went away in SDK 48), so it needs a dev build or
   an APK.
-- Some tenants block multitenant apps or require admin consent. Those users see
-  "Need admin approval" and cannot sign in. That is Entra policy, not a bug.
+- **A tenant that has not approved the app is a dead end, and it does not look
+  like one.** This was written expecting "Need admin approval"; what actually
+  arrives is `AADSTS700016` — *"Application with identifier … was not found in
+  the directory …"* — on a tenant that disallows user consent, because the
+  service principal is only created at the moment somebody consents and nobody
+  there can. Confirmed in November 2026 against the Vistula tenant, with the
+  registration correctly set to *All Microsoft account users*.
+
+  The consequence is the part worth knowing. Entra shows that error on its own
+  page and **does not redirect back** — it will not send anything to the
+  redirect URI of an application it cannot find, which is right, and means no
+  error ever reaches the app. `promptAsync` sees only the browser closing, so a
+  blocked tenant is indistinguishable from a user backing out. The app used to
+  treat both as `'cancelled'` and say nothing whatsoever; now
+  `RegisterScreen.handleMicrosoft` answers with the neutral
+  `auth.microsoftIncomplete` instead, which has to read sensibly for both.
+
+  The fix is per tenant and outside the app: an admin opens
+  `https://login.microsoftonline.com/{tenantId}/adminconsent?client_id={clientId}`
+  once. That is Entra policy, not a bug — but with a university audience it is
+  a recurring one, so Microsoft sign-in cannot be relied on as the main way in.
 
 ⚠️ On iOS, App Store rule **4.8** triggers on the first third-party login
 provider: shipping this there also requires Sign in with Apple.

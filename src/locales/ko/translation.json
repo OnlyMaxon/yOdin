@@ -2,6 +2,7 @@
   "auth": {
     "or": "또는",
     "continueWithMicrosoft": "Microsoft로 계속하기",
+    "microsoftIncomplete": "Microsoft 로그인이 완료되지 않았습니다. 일부 대학은 먼저 앱을 승인해야 합니다 — 이메일로 가입하실 수 있습니다.",
     "providerTermsNotice": "계정을 만들거나 로그인하면 이용약관과 개인정보 처리방침에 동의하는 것으로 간주됩니다. yOdin은 부적절한 콘텐츠와 다른 사용자를 괴롭히는 행위를 일절 허용하지 않습니다.",
     "welcome": "yOdin에 오신 것을 환영합니다",
     "subtitle": "문화를 넘어 연결하세요",

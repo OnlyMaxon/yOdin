@@ -2,6 +2,7 @@
   "auth": {
     "or": "of",
     "continueWithMicrosoft": "Doorgaan met Microsoft",
+    "microsoftIncomplete": "Inloggen met Microsoft is niet voltooid. Sommige universiteiten moeten de app eerst goedkeuren — je kunt je ook registreren met een e-mailadres.",
     "providerTermsNotice": "Door een account aan te maken of in te loggen accepteer je de gebruiksvoorwaarden en het privacybeleid. yOdin tolereert geen aanstootgevende inhoud en geen misbruik door gebruikers.",
     "welcome": "Welkom bij yOdin",
     "subtitle": "Verbind je over culturen heen",

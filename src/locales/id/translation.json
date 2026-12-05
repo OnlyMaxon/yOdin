@@ -2,6 +2,7 @@
   "auth": {
     "or": "atau",
     "continueWithMicrosoft": "Lanjutkan dengan Microsoft",
+    "microsoftIncomplete": "Masuk dengan Microsoft tidak selesai. Beberapa universitas harus menyetujui aplikasi ini terlebih dahulu — Anda bisa mendaftar dengan alamat email.",
     "providerTermsNotice": "Dengan membuat akun atau masuk ke akun, Anda menerima ketentuan penggunaan dan kebijakan privasi. yOdin tidak menoleransi konten yang tidak pantas dan pengguna yang melakukan pelecehan.",
     "welcome": "Selamat datang di yOdin",
     "subtitle": "Terhubung lintas budaya",

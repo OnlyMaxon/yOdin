@@ -2,6 +2,7 @@
   "auth": {
     "or": "oder",
     "continueWithMicrosoft": "Mit Microsoft fortfahren",
+    "microsoftIncomplete": "Die Microsoft-Anmeldung wurde nicht abgeschlossen. Manche Universitäten müssen die App erst freigeben — du kannst dich stattdessen mit einer E-Mail-Adresse registrieren.",
     "providerTermsNotice": "Mit dem Erstellen eines Kontos oder der Anmeldung akzeptieren Sie die Nutzungsbedingungen und die Datenschutzerklärung. yOdin duldet keine anstößigen Inhalte und keine missbräuchlichen Nutzer.",
     "welcome": "Willkommen bei yOdin",
     "subtitle": "Verbinde dich über Kulturen hinweg",

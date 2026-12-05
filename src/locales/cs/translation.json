@@ -2,6 +2,7 @@
   "auth": {
     "or": "nebo",
     "continueWithMicrosoft": "Pokračovat s Microsoftem",
+    "microsoftIncomplete": "Přihlášení přes Microsoft nebylo dokončeno. Některé univerzity musí aplikaci nejprve schválit — můžete se zaregistrovat e-mailem.",
     "providerTermsNotice": "Vytvořením účtu nebo přihlášením přijímáte podmínky použití a zásady ochrany osobních údajů. yOdin má nulovou toleranci k nevhodnému obsahu a k uživatelům, kteří se chovají hrubě.",
     "welcome": "Vítejte v yOdin",
     "subtitle": "Spojte se napříč kulturami",

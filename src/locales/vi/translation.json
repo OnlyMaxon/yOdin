@@ -2,6 +2,7 @@
   "auth": {
     "or": "hoặc",
     "continueWithMicrosoft": "Tiếp tục với Microsoft",
+    "microsoftIncomplete": "Đăng nhập bằng Microsoft chưa hoàn tất. Một số trường phải phê duyệt ứng dụng trước — bạn có thể đăng ký bằng địa chỉ email.",
     "providerTermsNotice": "Khi tạo tài khoản hoặc đăng nhập, bạn chấp nhận điều khoản sử dụng và chính sách bảo mật. yOdin không khoan nhượng với nội dung không phù hợp và người dùng có hành vi lạm dụng.",
     "welcome": "Chào mừng đến với yOdin",
     "subtitle": "Kết nối qua các nền văn hóa",
