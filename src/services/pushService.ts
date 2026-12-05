@@ -62,6 +62,11 @@ export async function registerForPush(uid: string): Promise<boolean> {
     if (!token?.data || typeof token.data !== 'string') return false;
 
     await setDoc(doc(db, 'users', uid, 'pushTokens', token.data), {
+      // The id already is the token; it is repeated as a field so that
+      // onPushTokenCreated can find the same token registered under another
+      // user and evict it — a collection-group query cannot match on document
+      // id across parents. The rules require this to equal the id.
+      token: token.data,
       platform: Platform.OS,
       updatedAt: serverTimestamp(),
     });

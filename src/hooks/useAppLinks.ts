@@ -47,6 +47,17 @@ export function useAppLinks(): void {
     const postId = str(data.postId);
     const discussionId = str(data.discussionId);
 
+    // A follow points at a person rather than a piece of content, so it is
+    // checked first: it carries neither id the branches below look for and
+    // would otherwise fall through and open nothing. `resolveHandleOrUid`
+    // passes a uid straight through — it only hits the registry for something
+    // shaped like an @handle, which a 28-character uid is not.
+    if (str(data.type) === 'follow') {
+      const followerId = str(data.fromUserId);
+      if (followerId) setTarget({ kind: 'profile', via: 'push', handleOrUid: followerId });
+      return;
+    }
+
     // A moderation notice carries neither id and is deliberately not tappable.
     if (postId) {
       setTarget({ kind: 'post', via: 'push', postId });

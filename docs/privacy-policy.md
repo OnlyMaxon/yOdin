@@ -38,9 +38,16 @@ third-party websites that other users may link to from their posts.
 | First and last name | Yes | Displayed on your profile and next to your content |
 | Username (@handle) | Yes | Unique identifier so other users can mention you |
 | Nationality and country of residence | Yes | Community filtering — lets users find people and content from their community. Both are picked from a fixed list of countries; the App has no field for a city or street address |
+| Whether you are a student | Yes | A yes-or-no answer given at registration. The answer itself is part of your profile and visible to other users |
+| University email address | Only if you answer "student" | Recorded so that student status can be checked if it is ever disputed. We never send anything to this address, and it is **not** used for sign-in, recovery or notifications |
+| Student number | Only if you answer "student" | Same purpose. Both of these are stored privately: no other user can read them, only you and our administrators |
 | Profile photo | No | Shown on your profile |
 | Bio | No | Short description shown on your profile |
 | Languages you speak | No | Helps match you with relevant discussions |
+
+We do not verify your student details. Nothing is sent to the university
+address, the student number is not checked against any institution, and no
+feature, privilege or price depends on the answer.
 
 **Content data**, collected when you use the App: posts, discussions, comments,
 replies, event participation (RSVP), the photos and videos you attach, and the
@@ -132,9 +139,13 @@ it.
 ### 5.1 Other users
 
 Your name, username, profile photo, bio, nationality, country, languages,
-points, and everything you post are **visible to other users of the App**. Treat
-anything you post as public. Your email address is never shown to other users,
-and neither is the list of accounts you have blocked.
+points, whether you said you are a student, and everything you post are
+**visible to other users of the App**. Treat anything you post as public.
+
+Your email address is never shown to other users. Neither is the list of
+accounts you have blocked, nor — if you answered "student" — your university
+email address and student number: those are readable only by you and by our
+administrators.
 
 ### 5.2 Service providers
 
@@ -199,6 +210,7 @@ that you blocked them.
 | Data | Retention |
 |---|---|
 | Account and profile | Until you delete your account |
+| University email address and student number | Until you delete your account |
 | Your own posts and discussions, and their media | Until you delete them, or your account |
 | Replies and comments you left under other people's content | Kept after account deletion, with every author field removed so they no longer identify you |
 | Your @handle | Reserved indefinitely after deletion, so nobody can take it over and inherit mentions of you |

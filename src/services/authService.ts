@@ -9,10 +9,10 @@ import {
   EmailAuthProvider,
 } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
-import { doc, setDoc, getDoc, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, getDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { auth, db, functions } from './firebase';
 import { unregisterPush } from './pushService';
-import { User } from '../types';
+import { User, StudentInfo } from '../types';
 import { normalizeUsername, isValidUsername } from '../utils/mentions';
 import { TERMS_VERSION } from '../config/links';
 import { reauthenticateWithApple } from './appleAuth';
@@ -87,6 +87,22 @@ export async function getUserProfile(uid: string): Promise<User | null> {
 
 export async function updateUserProfile(uid: string, data: Partial<User>): Promise<void> {
   await setDoc(doc(db, 'users', uid), data, { merge: true });
+}
+
+// The university email and student number behind `isStudent`. Deliberately not
+// on the profile document, which every signed-in user may read — a student
+// number is an institutional identifier and a university address is a real
+// mailbox. `users/{uid}/private/student` is owner-only, and the `recursiveDelete`
+// in accountDeletion takes it along with the account.
+//
+// Neither field is verified: nothing is ever sent to the address and the number
+// is never checked against anything. This records a claim, and nothing may be
+// granted on the strength of it.
+export async function saveStudentInfo(uid: string, info: StudentInfo): Promise<void> {
+  await setDoc(doc(db, 'users', uid, 'private', 'student'), {
+    ...info,
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function resetPassword(email: string): Promise<void> {

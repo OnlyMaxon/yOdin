@@ -7,7 +7,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { algoliasearch } from 'algoliasearch';
-import { setGlobalOptions } from 'firebase-functions';
+import { setGlobalOptions, logger } from 'firebase-functions';
 import { DELETED_ID } from './accountDeletion';
 import { identityOf, corrections, str, Identity } from './authorIdentity';
 import { sendNotificationPush } from './push';
@@ -149,6 +149,66 @@ async function notifyFollowersOfEvent(
     await batch.commit().catch(() => {});
   }
 }
+
+// Tell someone they were followed.
+//
+// Server-side, and not because of fan-out — this writes one document. A follow
+// lives in the follower's own `following` array, so the server can see that it
+// actually happened; a client-written notice would be an unverifiable claim
+// that anybody could post to anybody's inbox without following at all. That is
+// also why 'follow' is deliberately absent from the list of types
+// firestore.rules lets a client create.
+//
+// A separate trigger from onUserProfileUpdated on purpose: that one returns
+// immediately unless an identity field changed, and carries 512MiB and a
+// 9-minute timeout for the sweep it may have to run. Following is neither.
+const FOLLOW_BURST = 20;
+
+export const onUserFollowed = onDocumentUpdated('users/{uid}', async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after) return;
+
+  const had = new Set<string>(
+    Array.isArray(before.following) ? before.following.filter((v) => typeof v === 'string') : [],
+  );
+  const now: string[] = Array.isArray(after.following)
+    ? after.following.filter((v): v is string => typeof v === 'string')
+    : [];
+
+  const followerId = event.params.uid;
+  const added = now.filter((id) => !had.has(id) && id !== followerId && id !== DELETED_ID);
+  if (added.length === 0) return;
+
+  // One tap adds one id. A jump this size is the array being rewritten
+  // wholesale — a restore, a migration, or someone driving the API — and
+  // notifying everybody in it would be noise at best.
+  if (added.length > FOLLOW_BURST) {
+    logger.warn('follow: ignoring a bulk change to following', {
+      followerId,
+      added: added.length,
+    });
+    return;
+  }
+
+  // The name is corrected again by onNotificationCreated, but taking it from
+  // the profile here means the common case never needs correcting.
+  const truth = await identityOf(followerId);
+  const base = {
+    type: 'follow',
+    fromUserId: followerId,
+    fromUserName: truth?.authorName ?? str(after.firstName),
+    fromUserPhoto: truth?.authorPhoto ?? str(after.photoURL),
+    createdAt: FieldValue.serverTimestamp(),
+    read: false,
+  };
+
+  const batch = db.batch();
+  for (const toUserId of added) {
+    batch.set(db.collection('notifications').doc(), { ...base, toUserId });
+  }
+  await batch.commit().catch(() => {});
+});
 
 // New post → seed its recency-based feed score (no onCreate Algolia for posts).
 export const onPostCreated = onDocumentCreated('posts/{docId}', async (event) => {
@@ -471,6 +531,7 @@ export const onReplyUpdated = onDocumentUpdated(
 export { deleteAccount, onUserProfileCreated } from './accountDeletion';
 export { onUserProfileUpdated } from './identitySweep';
 export { onBlockCreated, onBlockDeleted } from './blocking';
+export { onPushTokenCreated } from './push';
 export { microsoftSignIn } from './microsoftAuth';
 export { appleEnsureProfile } from './appleAuth';
 export { shareLink } from './shareLink';
