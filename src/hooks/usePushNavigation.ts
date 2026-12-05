@@ -39,6 +39,20 @@ export function usePushNavigation(): void {
     const postId = str(data.postId);
     const discussionId = str(data.discussionId);
 
+    // A follow points at a person rather than a piece of content, so it is
+    // checked first — it carries neither id the branches below look for, and
+    // would otherwise fall through and open nothing.
+    if (str(data.type) === 'follow') {
+      const userId = str(data.fromUserId);
+      if (userId) {
+        navigation.navigate('Main', {
+          screen: 'Notifications',
+          params: { screen: 'UserProfile', params: { userId } },
+        });
+      }
+      return;
+    }
+
     // The same two destinations, in the same tab, that an in-app tap uses
     // (NotificationsScreen.handleNotificationPress) — so Back lands on the
     // notification list either way, which is where the tap came from. A

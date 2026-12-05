@@ -169,9 +169,14 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizeXS,
     lineHeight: 17,
   },
+  // Wraps for the same reason as the pair on RegisterScreen: the two labels
+  // together are wider than the screen in several languages, and an unwrapped
+  // row put the second link past the right edge rather than on its own line.
   termsLinks: {
     flexDirection: 'row',
-    gap: 18,
+    flexWrap: 'wrap',
+    columnGap: 18,
+    rowGap: 6,
     justifyContent: 'center',
   },
   termsLink: {

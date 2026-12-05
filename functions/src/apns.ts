@@ -47,7 +47,11 @@ async function providerToken(): Promise<string> {
   return jwt;
 }
 
-type ApnsResult = { ok: boolean; stale: boolean };
+type ApnsResult = { ok: boolean; stale: boolean; why: string };
+
+// Status and reason, for the caller to log. Never the token: a push token is a
+// device identifier, and Cloud Logging is not a place to keep one.
+const describe = (r: { status: number; reason: string }) => `${r.status} ${r.reason || '-'}`;
 
 // A send has to finish or give up on its own. Apple answers in milliseconds;
 // ten seconds is only the point past which something is wrong with the socket
@@ -67,7 +71,7 @@ function postOnce(
     // timeout, which on a trigger means paying for the whole window. `destroy`
     // and not `close`: a session that errored or never answered is not going
     // to shut down gracefully, and every path through here ends the request.
-    let timer: NodeJS.Timeout;
+    let timer: NodeJS.Timeout | undefined;
     const done = (status: number, reason: string) => {
       if (settled) return;
       settled = true;
@@ -78,18 +82,29 @@ function postOnce(
     timer = setTimeout(() => done(0, 'timeout'), REQUEST_TIMEOUT_MS);
     session.on('error', () => done(0, 'session-error'));
 
-    const req = session.request({
-      ':method': 'POST',
-      ':path': `/3/device/${token}`,
-      authorization: `bearer ${jwt}`,
-      'apns-topic': BUNDLE_ID,
-      'apns-push-type': 'alert',
-      'apns-priority': '10',
-      'content-type': 'application/json',
-    });
-
     let status = 0;
     let body = '';
+
+    let req: http2.ClientHttp2Stream;
+    try {
+      req = session.request({
+        ':method': 'POST',
+        ':path': `/3/device/${token}`,
+        authorization: `bearer ${jwt}`,
+        'apns-topic': BUNDLE_ID,
+        'apns-push-type': 'alert',
+        'apns-priority': '10',
+        'content-type': 'application/json',
+      });
+    } catch {
+      // `request` throws outright on a session that is already gone — a DNS
+      // failure or a refused connection can land before this line runs. The
+      // timeout above would still settle the promise, but only after holding
+      // the socket and the invocation open for ten seconds over nothing.
+      done(0, 'request-failed');
+      return;
+    }
+
     req.on('response', (headers) => {
       status = Number(headers[':status'] ?? 0);
     });
@@ -107,6 +122,10 @@ function postOnce(
       }
       done(status, reason);
     });
+    // A reset stream closes without ever ending its readable side, and then
+    // only the timeout would answer. `done` ignores this once `end` has fired,
+    // so the normal path is unaffected.
+    req.on('close', () => done(status, 'stream-closed'));
     req.end(payload);
   });
 }
@@ -133,15 +152,17 @@ const WRONG_ENV_TOKEN = (r: { status: number; reason: string }) =>
 
 async function post(token: string, jwt: string, payload: string): Promise<ApnsResult> {
   const prod = await postOnce(PROD_HOST, token, jwt, payload);
-  if (prod.status === 200) return { ok: true, stale: false };
+  if (prod.status === 200) return { ok: true, stale: false, why: '' };
   // 410 Unregistered is Apple saying the app is gone from that device.
-  if (prod.status === 410) return { ok: false, stale: true };
+  if (prod.status === 410) return { ok: false, stale: true, why: describe(prod) };
   // Anything else — a throttle, a 500, a timeout — is not about this token.
-  if (!ENV_MISMATCH(prod) && !WRONG_ENV_TOKEN(prod)) return { ok: false, stale: false };
+  if (!ENV_MISMATCH(prod) && !WRONG_ENV_TOKEN(prod)) {
+    return { ok: false, stale: false, why: describe(prod) };
+  }
 
   const sand = await postOnce(SANDBOX_HOST, token, jwt, payload);
-  if (sand.status === 200) return { ok: true, stale: false };
-  if (sand.status === 410) return { ok: false, stale: true };
+  if (sand.status === 200) return { ok: true, stale: false, why: '' };
+  if (sand.status === 410) return { ok: false, stale: true, why: describe(sand) };
 
   // Delete only when both environments were reachable with this key and both
   // called the token bad. If either answered BadEnvironmentKeyInToken the key
@@ -151,6 +172,7 @@ async function post(token: string, jwt: string, payload: string): Promise<ApnsRe
   return {
     ok: false,
     stale: !ENV_MISMATCH(prod) && !ENV_MISMATCH(sand) && WRONG_ENV_TOKEN(prod) && WRONG_ENV_TOKEN(sand),
+    why: `prod ${describe(prod)} / sandbox ${describe(sand)}`,
   };
 }
 
@@ -159,8 +181,8 @@ export async function sendApns(
   title: string,
   body: string,
   data: Record<string, string>,
-): Promise<{ stale: string[] }> {
-  if (tokens.length === 0) return { stale: [] };
+): Promise<{ stale: string[]; failed: string[] }> {
+  if (tokens.length === 0) return { stale: [], failed: [] };
   const jwt = await providerToken();
   // Nested under `body`, not spread at the top level, because that is the only
   // place expo-notifications looks: `serializedNotificationData` in its
@@ -178,5 +200,11 @@ export async function sendApns(
   const results = await Promise.all(
     tokens.map(async (t) => ({ token: t, res: await post(t, jwt, payload) })),
   );
-  return { stale: results.filter((r) => r.res.stale).map((r) => r.token) };
+  return {
+    stale: results.filter((r) => r.res.stale).map((r) => r.token),
+    // Why each send failed, for the caller to log. A wrong key fails every
+    // send with the same reason and is otherwise invisible — see the APNs
+    // environment note in ARCHITECTURE.md.
+    failed: results.filter((r) => !r.res.ok).map((r) => r.res.why),
+  };
 }

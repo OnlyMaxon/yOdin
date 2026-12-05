@@ -23,6 +23,7 @@ const KEYS = {
   participant: 'joinedEvent',
   event: 'postedEvent',
   mention: 'mentioned',
+  follow: 'followed',
   removed: 'contentRemoved',
   blocked: 'blocked',
 };

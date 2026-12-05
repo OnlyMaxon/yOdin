@@ -33,6 +33,30 @@ service cloud.firestore {
       // (Admin SDK), which bypasses these rules. There is deliberately NO client
       // path to mutate points — the old "+1 by anyone" rule was farmable.
 
+      // Profile data that the profile document itself must not carry, because
+      // every signed-in user may read that document. Right now: the university
+      // email and student number behind `isStudent`. A student number is an
+      // institutional identifier and a university address is a real mailbox —
+      // neither belongs in something the whole user base can read, even though
+      // the claim itself is public.
+      //
+      // Owner-only, and bounded like every other write here: unconstrained,
+      // this would be an unmetered place for the owner to park data. Moderators
+      // are not given a path either; the Admin SDK bypasses these rules if a
+      // claim ever has to be checked by hand.
+      match /private/{docId} {
+        allow read, delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && docId == 'student'
+          && request.resource.data.keys().hasOnly(['universityEmail', 'studentId', 'updatedAt'])
+          && request.resource.data.universityEmail is string
+          && request.resource.data.universityEmail.size() <= 320
+          && request.resource.data.studentId is string
+          && request.resource.data.studentId.size() <= 64
+          && request.resource.data.updatedAt is timestamp;
+      }
+
       // Who this user blocked. Private to the owner: nobody gets to enumerate
       // someone else's block list, least of all the people on it. Enforcement
       // still works because rules evaluate get()/exists() with full access.
@@ -62,13 +86,20 @@ service cloud.firestore {
         // subcollection was an unmetered place to park data. Nobody else can
         // read it, so this is about storage rather than disclosure — but it was
         // the one new write rule here that validated nothing.
+        // `token` repeats the document id as a field, because onPushTokenCreated
+        // has to find the same token under a *different* user to evict it and a
+        // collection-group query cannot match on document id across parents.
+        // Pinning it to the id is what makes that safe: without this a user
+        // could register their own device with somebody else's token in the
+        // field and have the sweep delete that person's registration instead.
         allow create, update: if request.auth != null
           && request.auth.uid == userId
           && token.size() <= 500
-          && request.resource.data.keys().hasOnly(['platform', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['platform', 'updatedAt', 'token'])
           && request.resource.data.platform is string
           && request.resource.data.platform.size() <= 16
-          && request.resource.data.updatedAt is timestamp;
+          && request.resource.data.updatedAt is timestamp
+          && request.resource.data.token == token;
       }
     }
 
@@ -285,6 +316,11 @@ service cloud.firestore {
         // UI language, mirrored from the device so push text can be written
         // server-side. A tag, not prose.
         && d.get('language', '').size() <= 10
+        // Self-declared student status. A flag only: the university email and
+        // student number behind it are in users/{uid}/private/student, because
+        // this document is readable by every signed-in user. Nothing is
+        // verified, so nothing may be granted on the strength of it.
+        && d.get('isStudent', false) is bool
         && d.get('following', []).size() <= 10000;
     }
 

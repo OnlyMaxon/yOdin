@@ -19,7 +19,9 @@ Four tabs:
 - **Feed** — global posts (news / events / places / lifestyle), event RSVP,
   category + nationality filters, smart-scored feed.
 - **Notifications** — realtime badge + list (replies, accepted answers, event
-  sign-ups, moderation notices).
+  sign-ups, mentions, new events from people you follow, new followers,
+  moderation notices). Note there is **no notification for a comment on a
+  post** — the most common action in the app produces none, in-app or pushed.
 - **Profile** — avatar, my posts / discussions, saved items, follow stats,
   settings, edit profile, and (for moderators) the Reports queue.
 
@@ -194,6 +196,19 @@ runs before `signOut`, not after — once signed out the rules no longer permit
 writing under that user, and the token would stay, pointing the previous
 account's notifications at whoever signs in next on that device.
 
+Signing out is not the only way a device changes hands, though: a reinstall or a
+cleared app leaves the token registered under the old account, and on iOS the
+APNs device token survives both. So `onPushTokenCreated` evicts every other copy
+of a token when it is registered — a disclosure, not an annoyance, since those
+notifications land on a lock screen somebody else is holding. It needs to find
+the token under a *different* user, and a collection-group query cannot match on
+document id across parents, which is why `token` repeats the id as a field. The
+rules pin the two equal, and that is the whole of the security argument: without
+it a user could register their own device carrying someone else's token in the
+field and have the sweep delete that person's registration instead. Documents
+written before this existed carry no `token` field and are invisible to the
+sweep; each is rewritten with one the next time that install launches.
+
 A tap is handled by `hooks/usePushNavigation.ts` through
 `useLastNotificationResponse`, and not by a listener: a tap arrives two ways —
 while the app runs, and as the thing that launched it from cold — and a listener
@@ -207,6 +222,29 @@ the app is killed, so the body cannot be written on the device the way the in-ap
 list writes it. `scripts/generate-push-strings.js` copies the handful of
 notification keys out of `src/locales` into `functions/src/pushStrings.ts` — run
 it after touching those strings, or a language quietly falls back to English.
+
+> **Android push needs an IAM role that nothing grants for you, and FCM
+> misnames the failure.** Until 2026-12-05 not one Android notification had
+> ever been delivered. The functions' runtime service account,
+> `411063608880-compute@developer.gserviceaccount.com`, held no role carrying
+> `cloudmessaging.messages.create`, so every send was refused — reported as
+> **`messaging/mismatched-credential`**, whose text ("make sure the credential
+> and registration token both belong to the same Firebase project") sends you
+> looking for a configuration mismatch that is not there. `google-services.json`,
+> the bundle's sender id and the functions all read `yodin-23362`, and the
+> stored token was fresh and well-formed.
+>
+> What settled it in one step: send to that same token from a laptop with
+> `serviceAccountKey.json`. It succeeded, so only the *function's* credential
+> could be at fault. Fixed by granting `roles/firebase.growthAdmin`.
+> `roles/firebasemessaging.admin` is refused at project level ("not supported
+> for this resource"), and of the roles that do carry the permission,
+> `firebase.admin` and the two service-agent roles would also hand that account
+> admin over Firestore, Auth and Storage.
+>
+> This is the second time this account has silently lacked a role — see the
+> `roles/datastore.user` incident. When anything server-side quietly does
+> nothing, check its roles before its code.
 
 Three parts of this exist only in a real build and **cannot be tested in Expo
 Go**: the permission prompt, the device token, and the `aps-environment`
@@ -230,8 +268,32 @@ entitlement.
 ## 6. Data model (`src/types/index.ts`)
 
 - **User** — profile fields (incl. `username` @handle + optional `bio`),
-  `following[]`, `points`, and server-owned moderation fields
+  `isStudent`, `following[]`, `points`, and server-owned moderation fields
   (`commentBlockedUntil`, `moderationStrikes`, `banCount`).
+- **StudentInfo** — `users/{uid}/private/student`, holding the university email
+  and student number behind `isStudent`.
+
+> **Why the student details are not profile fields.** `users/{userId}` is
+> `allow read: if request.auth != null` — every signed-in user may read every
+> profile. The student *claim* is fine there and is shown like nationality, but a
+> student number is an institutional identifier and a university address is a
+> real mailbox, so those two go in `users/{uid}/private/student`, which only the
+> owner can read. The subcollection is bounded by the same kind of rule as
+> `pushTokens`, and `recursiveDelete` in `accountDeletion.ts` takes it with the
+> account — a plain `delete()` on the profile would have left it behind forever,
+> which is the bug that had already been found for `blocked` and `pushTokens`.
+>
+> Nothing about it is verified: nothing is sent to the address, the number is
+> checked against nothing, and the email regex in `OnboardingScreen` is a typo
+> guard, not a validation. An academic domain cannot be matched against a list —
+> they run from `.edu` through `.ac.uk` to `.edu.az`. So **nothing may be granted
+> on the strength of `isStudent`**; it is a self-declaration, and treating it as
+> a fact would be a privilege anybody can award themselves by tapping a button.
+>
+> `handleFinish` writes the private document *before* the profile, because
+> `nationality` landing on the profile is what lets the app in (`routeForUser`
+> reads it on the next launch). The other order would leave somebody inside the
+> app flagged as a student with nothing behind the flag.
 - **Post** — author denormalized fields, `category`, `imageURLs[]` **or**
   `videoURL`/`videoPoster`, `likes[]`/`dislikes[]`, `commentCount`, `savedBy[]`,
   and event RSVP (`signupEnabled`, `participantLimit`, `participants[]`,
@@ -510,7 +572,13 @@ served as raw text.
 - `points`, `feedScore`, `engagement`, counters are **not** client-writable.
 - Notifications: recipient reads/updates(`read`)/deletes; any user creates only
   with `fromUserId == self` and a type in the allowed client set
-  (`reply | accepted | participant`) — moderation notices are Admin-SDK only.
+  (`reply | accepted | participant | mention`). The rest are Admin-SDK only, and
+  each for a reason: moderation notices (`removed`, `blocked`) so nobody can
+  forge "you were banned"; the `event` fan-out because no client should address
+  someone else's inbox; and `follow`, because a follow is recorded on the
+  follower's own document, so the server can confirm it happened — a
+  client-written one would be an unverifiable claim that anybody could send
+  without following at all (`onUserFollowed`).
 - Reports: create requires verified + `reportedBy == self` + `status ==
   'pending'`; read/update/delete are moderator-only.
 - `hasBlockedMe(uid)` gates comment creates, reply creates and **every**
@@ -596,12 +664,39 @@ PKCE takes the secret's place. Consequences baked into the code:
   create that omits `points == 0`. It also claims a generated handle and records
   `acceptedTermsAt`/`acceptedTermsVersion` — the clickwrap notice sits directly
   above the button, so the tap is the consent (GDPR Art. 7(1)).
+- **`prompt=select_account` is not optional here.** The flow runs in a Custom
+  Tab / `SFSafariViewController`, which shares cookies with the device browser,
+  so without it a student who has opened their university portal once is signed
+  in as that account before the page is drawn — no picker, no "use another
+  account", and nothing in the app to change it, since the session belongs to
+  Microsoft rather than to us. It costs one tap for somebody with a single
+  account and is the difference between working and not for an audience that
+  has two.
 - **`app.json` carries `scheme: "app.yodin"`** for the redirect
   `app.yodin://auth/microsoft`. Native config: Expo Go cannot run this flow at
   all (the `auth.expo.io` proxy went away in SDK 48), so it needs a dev build or
   an APK.
-- Some tenants block multitenant apps or require admin consent. Those users see
-  "Need admin approval" and cannot sign in. That is Entra policy, not a bug.
+- **A tenant that has not approved the app is a dead end, and it does not look
+  like one.** This was written expecting "Need admin approval"; what actually
+  arrives is `AADSTS700016` — *"Application with identifier … was not found in
+  the directory …"* — on a tenant that disallows user consent, because the
+  service principal is only created at the moment somebody consents and nobody
+  there can. Confirmed in November 2026 against the Vistula tenant, with the
+  registration correctly set to *All Microsoft account users*.
+
+  The consequence is the part worth knowing. Entra shows that error on its own
+  page and **does not redirect back** — it will not send anything to the
+  redirect URI of an application it cannot find, which is right, and means no
+  error ever reaches the app. `promptAsync` sees only the browser closing, so a
+  blocked tenant is indistinguishable from a user backing out. The app used to
+  treat both as `'cancelled'` and say nothing whatsoever; now
+  `RegisterScreen.handleMicrosoft` answers with the neutral
+  `auth.microsoftIncomplete` instead, which has to read sensibly for both.
+
+  The fix is per tenant and outside the app: an admin opens
+  `https://login.microsoftonline.com/{tenantId}/adminconsent?client_id={clientId}`
+  once. That is Entra policy, not a bug — but with a university audience it is
+  a recurring one, so Microsoft sign-in cannot be relied on as the main way in.
 
 ⚠️ On iOS, App Store rule **4.8** triggers on the first third-party login
 provider: shipping this there also requires Sign in with Apple.
@@ -719,6 +814,23 @@ Traps that cost real time here, all learned the hard way:
   produced bundle**, hence the `-x` flags above. It does not hang — the daemon
   burns real CPU — so a log that is still being written is not progress;
   count `^> Task` lines against the module count (16) instead.
+- **Editing `.env` does not make Gradle rebuild the JS bundle.** The inputs of
+  `:app:createBundleReleaseJsAndAssets` are the JS sources; `.env` is not among
+  them, so after changing an `EXPO_PUBLIC_*` value the task reports
+  `UP-TO-DATE` and the APK silently ships the **old** value. The build says
+  `BUILD SUCCESSFUL` and nothing warns. Cost us a round of "the fix did not
+  work" on the Microsoft client id. Force it by deleting the generated bundle
+  first:
+
+  ```
+  rm -rf android/app/build/generated/assets/react/release \
+         android/app/build/intermediates/assets/release
+  ```
+
+  Then verify the value in the artifact rather than the file — extract
+  `assets/index.android.bundle` from the APK and grep it. Hermes stores
+  non-ASCII as UTF-16, so search both encodings or a Cyrillic string will look
+  absent when it is there.
 - **`expo prebuild` without `--clean` merges into the existing
   `AndroidManifest.xml`.** Config plugins only ever *add* permissions, so one
   dropped from a plugin's options survives from the previous generation and
