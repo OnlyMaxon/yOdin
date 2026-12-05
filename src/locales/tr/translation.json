@@ -323,5 +323,10 @@
     "acceptLabel": "Kullanım Koşulları'nı kabul ediyorum ve sakıncalı içeriğe ve kötü davranışa tolerans gösterilmediğini anlıyorum",
     "open": "Kullanım koşullarını aç",
     "required": "Devam etmek için kullanım koşullarını kabul edin."
+  },
+  "share": {
+    "action": "Paylaş",
+    "myProfile": "Profilimi paylaş",
+    "profile": "yOdin'de {{name}}"
   }
 }

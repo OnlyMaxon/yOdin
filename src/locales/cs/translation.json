@@ -324,5 +324,10 @@
     "acceptLabel": "Přijímám podmínky použití a rozumím, že nevhodný obsah a hrubé chování nejsou tolerovány",
     "open": "Otevřít podmínky použití",
     "required": "Pro pokračování přijmi podmínky použití."
+  },
+  "share": {
+    "action": "Sdílet",
+    "myProfile": "Sdílet můj profil",
+    "profile": "{{name}} na yOdin"
   }
 }

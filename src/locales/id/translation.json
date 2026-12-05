@@ -323,5 +323,10 @@
     "acceptLabel": "Saya menerima ketentuan penggunaan dan memahami bahwa konten yang tidak pantas dan perilaku kasar tidak ditoleransi",
     "open": "Buka ketentuan penggunaan",
     "required": "Terima ketentuan penggunaan untuk melanjutkan."
+  },
+  "share": {
+    "action": "Bagikan",
+    "myProfile": "Bagikan profil saya",
+    "profile": "{{name}} di yOdin"
   }
 }

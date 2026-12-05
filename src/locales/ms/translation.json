@@ -323,5 +323,10 @@
     "acceptLabel": "Saya menerima terma penggunaan dan memahami bahawa kandungan tidak wajar dan tingkah laku mengganggu tidak dibenarkan",
     "open": "Buka terma penggunaan",
     "required": "Terima terma penggunaan untuk meneruskan."
+  },
+  "share": {
+    "action": "Kongsi",
+    "myProfile": "Kongsi profil saya",
+    "profile": "{{name}} di yOdin"
   }
 }

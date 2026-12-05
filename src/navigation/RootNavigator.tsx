@@ -8,6 +8,7 @@ import { getUserProfile } from '../services/authService';
 import { useAuthStore } from '../store/useAuthStore';
 import { useBlockStore } from '../store/useBlockStore';
 import { registerForPush, configurePushHandler } from '../services/pushService';
+import { initDeepLinks } from '../services/deepLinks';
 import { isModerator } from '../config/moderation';
 import i18n from '../services/i18n';
 import { LightColors } from '../theme/colors';
@@ -21,6 +22,9 @@ const Stack = createNativeStackNavigator();
 type AppState = 'loading' | 'auth' | 'emailVerification' | 'onboarding' | 'main';
 
 configurePushHandler();
+// Both run in the module body, before any screen mounts: the URL that launched
+// the app is available immediately and is lost if nobody is listening yet.
+initDeepLinks();
 
 export default function RootNavigator() {
   const [appState, setAppState] = useState<AppState>('loading');

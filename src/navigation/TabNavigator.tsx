@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../hooks/useTheme';
-import { usePushNavigation } from '../hooks/usePushNavigation';
+import { useAppLinks } from '../hooks/useAppLinks';
 import { ColorPalette } from '../theme/colors';
 import { useNotificationStore } from '../store/useNotificationStore';
 import { useAuthStore } from '../store/useAuthStore';
@@ -132,10 +132,10 @@ export default function TabNavigator() {
   const setNotifications = useNotificationStore((s) => s.setNotifications);
   const uid = useAuthStore((s) => s.profile?.uid);
 
-  // Send a tapped push to what it is about. Here because this is the first
-  // component that exists only for a signed-in user and sits above the tab
-  // whose stack holds both destinations.
-  usePushNavigation();
+  // Send a tapped push, or an opened yodin.app link, to what it is about. Here
+  // because this is the first component that exists only for a signed-in user
+  // and sits above the tabs whose stacks hold every destination.
+  useAppLinks();
 
   // Keep notifications live for the whole signed-in session so the badge is
   // always accurate and updates in real time, without opening the tab.

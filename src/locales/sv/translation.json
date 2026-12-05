@@ -323,5 +323,10 @@
     "acceptLabel": "Jag godkänner användarvillkoren och förstår att stötande innehåll och kränkande beteende inte tolereras",
     "open": "Öppna användarvillkoren",
     "required": "Godkänn användarvillkoren för att fortsätta."
+  },
+  "share": {
+    "action": "Dela",
+    "myProfile": "Dela min profil",
+    "profile": "{{name}} på yOdin"
   }
 }

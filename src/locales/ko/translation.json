@@ -323,5 +323,10 @@
     "acceptLabel": "이용약관에 동의하며, 부적절한 콘텐츠와 괴롭힘 행위가 허용되지 않음을 이해합니다",
     "open": "이용약관 열기",
     "required": "계속하려면 이용약관에 동의해 주세요."
+  },
+  "share": {
+    "action": "공유",
+    "myProfile": "내 프로필 공유",
+    "profile": "yOdin의 {{name}}"
   }
 }

@@ -26,6 +26,8 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 firebase-debug.log
+# Deploy cache written by the Firebase CLI (hosting upload hashes).
+.firebase/
 firestore-debug.log
 
 # macOS

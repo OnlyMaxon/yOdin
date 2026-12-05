@@ -323,5 +323,10 @@
     "acceptLabel": "İstifadə şərtlərini qəbul edirəm və qəbuledilməz məzmunun və təhqiramiz davranışın yolverilməz olduğunu anlayıram",
     "open": "İstifadə şərtlərini aç",
     "required": "Davam etmək üçün istifadə şərtlərini qəbul edin."
+  },
+  "share": {
+    "action": "Paylaş",
+    "myProfile": "Profilimi paylaş",
+    "profile": "yOdin-də {{name}}"
   }
 }

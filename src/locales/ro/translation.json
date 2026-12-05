@@ -324,5 +324,10 @@
     "acceptLabel": "Accept termenii de utilizare și înțeleg că conținutul inacceptabil și comportamentul abuziv nu sunt tolerate",
     "open": "Deschide termenii de utilizare",
     "required": "Acceptă termenii de utilizare pentru a continua."
+  },
+  "share": {
+    "action": "Distribuie",
+    "myProfile": "Distribuie profilul meu",
+    "profile": "{{name}} pe yOdin"
   }
 }

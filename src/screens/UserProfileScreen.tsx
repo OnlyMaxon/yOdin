@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../hooks/useTheme';
 import { useAuthStore } from '../store/useAuthStore';
-import { countFollowers } from '../services/userService';
+import { countFollowers, profileLinkSegment } from '../services/userService';
 import { getUserProfile } from '../services/authService';
 import { fetchUserPosts } from '../services/postService';
 import { fetchUserDiscussions } from '../services/discussionService';
@@ -29,6 +29,8 @@ import Avatar from '../components/Avatar';
 import EmptyState from '../components/EmptyState';
 import FollowButton from '../components/FollowButton';
 import { useBlockStore } from '../store/useBlockStore';
+import { shareUrl } from '../services/share';
+import { shareProfileUrl } from '../config/links';
 import PostDetailModal from './PostDetailModal';
 
 export default function UserProfileScreen({ route, navigation }: any) {
@@ -60,6 +62,13 @@ export default function UserProfileScreen({ route, navigation }: any) {
 
   // Blocking is destructive enough to deserve a confirmation, and the
   // consequences are not obvious — so they are spelled out, not implied.
+  async function handleShare() {
+    if (!user) return;
+    const segment = await profileLinkSegment(userId, user.username);
+    const name = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
+    shareUrl(shareProfileUrl(segment), t('share.profile', { name }));
+  }
+
   function confirmBlock() {
     Alert.alert(
       t('block.confirmTitle', { name: user?.firstName ?? '' }),
@@ -251,6 +260,13 @@ export default function UserProfileScreen({ route, navigation }: any) {
                 ) : (
                   <>
                     <FollowButton targetUid={userId} large />
+                    <TouchableOpacity
+                      style={styles.moreButton}
+                      onPress={handleShare}
+                      accessibilityLabel={t('share.action')}
+                    >
+                      <Ionicons name="share-outline" size={18} color={colors.textSecondary} />
+                    </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.moreButton}
                       onPress={confirmBlock}

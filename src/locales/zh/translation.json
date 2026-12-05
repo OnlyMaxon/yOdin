@@ -323,5 +323,10 @@
     "acceptLabel": "我接受使用条款，并理解不当内容和骚扰行为不被容忍",
     "open": "打开使用条款",
     "required": "请先接受使用条款后继续。"
+  },
+  "share": {
+    "action": "分享",
+    "myProfile": "分享我的个人资料",
+    "profile": "{{name}} 在 yOdin"
   }
 }

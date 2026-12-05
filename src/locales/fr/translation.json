@@ -323,5 +323,10 @@
     "acceptLabel": "J'accepte les conditions d'utilisation et je comprends que les contenus répréhensibles et les comportements abusifs ne sont pas tolérés",
     "open": "Ouvrir les conditions d'utilisation",
     "required": "Veuillez accepter les conditions d'utilisation pour continuer."
+  },
+  "share": {
+    "action": "Partager",
+    "myProfile": "Partager mon profil",
+    "profile": "{{name}} sur yOdin"
   }
 }

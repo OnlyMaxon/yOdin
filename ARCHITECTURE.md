@@ -265,6 +265,87 @@ entitlement.
 
 ---
 
+### Shared links (`yodin.app`)
+
+Posting, a question and a profile each have a Share action, and each produces an
+`https://yodin.app/...` URL. With the app installed, iOS Universal Links and
+Android App Links hand that URL straight to the app; without it, the same URL is
+a web page with a preview card and store buttons.
+
+**The paths exist in four places and must stay in step.** Changing one of them
+alone silently half-breaks sharing:
+
+| path | built by | parsed by | declared to Apple / Google |
+|---|---|---|---|
+| `/p/<postId>` | `config/links.ts` | `services/deepLinks.ts` | `web/.well-known/*` |
+| `/q/<discussionId>` | same | same | same |
+| `/u/<handle-or-uid>` | same | same | same |
+
+**Why a separate domain and not `onlymaxon.com`.** An association file covers a
+whole *host*. Declaring `applinks:onlymaxon.com` would make the app a candidate
+for every path on it — including `/apps/yodin/auth/action`, the Firebase email
+action handler, which must keep opening in a browser. A separate host makes that
+impossible by construction rather than by careful path lists.
+
+**The web half** lives in `web/` and deploys with `firebase deploy --only
+hosting` to the project's own Hosting site:
+
+- `web/index.html` — the marketing page. English only, indexed.
+- `web/.well-known/apple-app-site-association` — path patterns, not a wildcard,
+  so the marketing page itself still opens in a browser. Served as
+  `application/json` with no redirect, enforced by a `headers` rule.
+  `"appAssociation": "NONE"` is **required** in `firebase.json`: Hosting
+  otherwise generates its own association file and shadows this one.
+- `web/.well-known/assetlinks.json` — needs **two** SHA-256 fingerprints: the
+  Play app-signing key (what is actually installed on phones) and the upload
+  keystore (locally installed APKs during testing). One alone fails half the
+  cases.
+
+**`functions/src/shareLink.ts`** answers `/p|q|u/**` through a Hosting rewrite.
+It exists as a function rather than a static page because posts and profiles are
+behind `request.auth != null` in the rules, so nothing client-side could read
+them for a preview. Consequences that are deliberate:
+
+- Pages are `noindex` but **crawlable**. `facebookexternalhit` and Googlebot both
+  obey `robots.txt`, so a `Disallow` would kill the link preview as well as the
+  indexing. A link preview is for whoever was handed the link; it is not a
+  decision to publish user content to search.
+- Preview images are **host-checked** against Storage and Google's avatar CDN. A
+  stored URL otherwise points a crawler anywhere.
+- A profile preview deliberately omits nationality and city. Both are visible to
+  signed-in users in the app, but a preview card gets pasted into group chats.
+- Missing or deleted content returns **404**, so a removed post stops previewing.
+- `Cache-Control: s-maxage=3600` means a widely forwarded link is served by the
+  Hosting CDN and the function stays asleep. That, not the per-invocation price,
+  is what keeps the cost at zero.
+- The Cloud Run service needs the `allUsers` invoker binding. `invoker: 'public'`
+  is set in code, but check it after the first deploy — this is exactly how
+  `deleteAccount` broke in production (§9).
+
+**The app half.** `services/deepLinks.ts` parses the URL — textually, because a
+custom scheme is not a hierarchical URL — and puts a target in
+`store/useLinkStore.ts`. `hooks/useAppLinks.ts` drains it from `TabNavigator`.
+
+> A link can arrive long before there is anywhere to send it. Tapped from cold,
+> the URL is delivered before React renders; `RootNavigator` is on `loading`,
+> then possibly on sign-in or onboarding, and a `navigate()` at a route that does
+> not exist yet is silently dropped. Hence the store: the target waits, and
+> `TabNavigator` — the first component that only exists for a signed-in user past
+> onboarding — acts on it. This is also why the same hook handles tapped pushes:
+> identical problem, one solution.
+
+A push target opens in the **Notifications** tab and a link target in the
+**Feed** tab, so Back lands where the user actually came from. That is the only
+reason `FeedStack` registers `PostDetail`.
+
+Profile links prefer the `@handle` and fall back to the uid: `users.username` is
+a denormalised copy, so `profileLinkSegment()` confirms it against the
+`usernames/` registry before putting it in a link, and `resolveHandleOrUid()`
+asks the registry on the way back in. A handle and a uid cannot be confused —
+a handle is `^[a-z0-9_]{3,20}$`, a uid is 28 characters or `ms:<tid>:<oid>`.
+
+---
+
 ## 6. Data model (`src/types/index.ts`)
 
 - **User** — profile fields (incl. `username` @handle + optional `bio`),
@@ -592,13 +673,15 @@ served as raw text.
 - `posts/{postId}/…` and `discussions/{discussionId}/…` — image <5 MB **or**
   video <20 MB.
 
-### Cloud Functions — 16, all in `europe-west1`
+### Cloud Functions — 20, all in `europe-west1`
 `index.ts` holds the 11 content triggers: Algolia create/update/delete sync;
 feedScore seeding & recompute; comment/reply counters; `engagement` maintenance;
 points award on accepted answer; `onReportUpdated` moderation pipeline.
 `accountDeletion.ts` adds `deleteAccount` + `onUserProfileCreated`,
 `blocking.ts` adds `onBlockCreated` + `onBlockDeleted` (§9), and
 `microsoftAuth.ts` adds the `microsoftSignIn` callable (below). `push.ts` and
+`shareLink.ts` adds the public `shareLink` request handler behind the Hosting
+rewrite (§5). `push.ts` and
 `apns.ts` add no function of their own — they are called from
 `onNotificationCreated` and `onPostCreated` (§5). Secrets (Algolia Write key,
 `EMAIL_HASH_KEY`, `MICROSOFT_CLIENT_ID`, `APPLE_SIWA_KEY` + `APPLE_SIWA_KEY_ID`,
@@ -895,6 +978,14 @@ bugs. Listed so nobody rediscovers them the hard way.
   so it needs an Android device to verify before anyone touches it.
 
 ### Security
+- **A released @handle can redirect an old share link to a different person.**
+  `changeUsername()` deletes the old registry entry and creates the new one, so
+  the freed handle is claimable. Links already shared as `yodin.app/u/<handle>`
+  then resolve to whoever took the name. Sharing confirms the handle against the
+  registry at the moment the link is built, which closes the stale-copy case but
+  not this one; the real fix is a tombstone on released handles, which would also
+  close handle squatting. Profile links by uid are unaffected.
+
 - **Storage writes are now owner-scoped** (implemented 2026-07-25; was the top
   open item). Post/discussion media uploads to `posts/{uid}/{postId}/…` and
   `discussions/{uid}/{discussionId}/…`; `storage.rules` allows create/update only

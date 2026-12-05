@@ -34,6 +34,8 @@ import EventDateBlock from '../components/EventDateBlock';
 import ReportSheet from '../components/ReportSheet';
 import { createParticipantNotification, notifyMentions } from '../services/notificationService';
 import { createReport } from '../services/reportService';
+import { shareUrl } from '../services/share';
+import { sharePostUrl } from '../config/links';
 import { isDeletedAuthor } from '../utils/author';
 import { useWithoutBlocked } from '../hooks/useWithoutBlocked';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -467,6 +469,13 @@ export default function PostDetailModal({ visible, postId, startWithComments, on
         <TouchableOpacity style={styles.actionBtn} onPress={() => inputRef.current?.focus()}>
           <Ionicons name="chatbubble-outline" size={20} color={colors.textSecondary} />
           {commentCount > 0 && <Text style={styles.actionCount}>{commentCount}</Text>}
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.actionBtn}
+          onPress={() => post && shareUrl(sharePostUrl(post.id), post.title)}
+          accessibilityLabel={t('share.action')}
+        >
+          <Ionicons name="share-outline" size={21} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
