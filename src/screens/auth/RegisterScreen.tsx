@@ -452,15 +452,25 @@ function makeStyles(topInset: number, c: import('../../theme/colors').ColorPalet
       width: 22,
       height: 22,
       borderRadius: 6,
-      borderWidth: 1.5,
-      borderColor: c.border,
+      // Not the usual `border` token: this is the one control on the screen
+      // that has to be noticed before it is used, and against the muted card
+      // it sits on, a lavender hairline read as decoration. `textPrimary` is
+      // near-black in light and near-white in dark, so it stays the strongest
+      // outline available in either theme without hardcoding a colour.
+      borderWidth: 2,
+      borderColor: c.textPrimary,
       alignItems: 'center',
       justifyContent: 'center',
     },
     checkboxOn: { backgroundColor: c.primary, borderColor: c.primary },
     termsText: { flex: 1, fontSize: Typography.fontSizeSM, color: c.textPrimary },
-    // Indented to line up under the checkbox label, not the checkbox itself.
-    termsLinks: { flexDirection: 'row', gap: 18 },
+    // Wraps, because the two labels together are wider than the card in
+    // several languages — Russian runs to "Открыть условия использования" plus
+    // "Конфиденциальность" — and an unwrapped row pushed the second link off
+    // the right edge instead of moving it to its own line. Separate row and
+    // column gaps so the wrapped case does not inherit the 18 meant for the
+    // space between them.
+    termsLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 6 },
     termsLink: {
       fontSize: Typography.fontSizeSM,
       color: c.primary,
