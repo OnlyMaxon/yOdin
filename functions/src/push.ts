@@ -105,6 +105,9 @@ export async function sendNotificationPush(
   // What the app needs to open the right screen on tap. FCM data values must
   // be strings.
   const data: Record<string, string> = { type };
+  // A follow carries no post or discussion — the thing to open is the person,
+  // so the sender's id is what the tap routes on.
+  if (n.fromUserId) data.fromUserId = String(n.fromUserId);
   if (n.postId) data.postId = String(n.postId);
   if (n.discussionId) data.discussionId = String(n.discussionId);
   if (n.discussionQuestion) data.discussionQuestion = String(n.discussionQuestion);

@@ -48,6 +48,7 @@ const TYPE_TEXT: Partial<Record<AppNotification['type'], string>> = {
   mention: 'notifications.mentioned',
   accepted: 'notifications.accepted',
   reply: 'notifications.replied',
+  follow: 'notifications.followed',
 };
 
 export default function NotificationsScreen({ navigation }: any) {
@@ -91,6 +92,13 @@ export default function NotificationsScreen({ navigation }: any) {
   function handleNotificationPress(item: AppNotification) {
     // Moderation notices (removed/blocked) aren't tappable — the content is gone.
     if (item.type === 'removed' || item.type === 'blocked') return;
+    // A follow points at a person, not a piece of content, so it is the one
+    // kind that routes to a profile. Checked before the postId/discussionId
+    // branches below, which it carries neither of.
+    if (item.type === 'follow') {
+      if (item.fromUserId) navigation.navigate('UserProfile', { userId: item.fromUserId });
+      return;
+    }
     // Route by what the notice points at (a post or a discussion) — covers
     // participant, mention (either), and reply/accepted (discussion).
     if (item.postId) {
@@ -118,6 +126,7 @@ export default function NotificationsScreen({ navigation }: any) {
       // calendar, so it doesn't read as "somebody joined yours".
       case 'event': return { icon: 'megaphone', color: colors.accent };
       case 'mention': return { icon: 'at', color: colors.pink };
+      case 'follow': return { icon: 'person-add', color: colors.primary };
       default: return null;
     }
   };

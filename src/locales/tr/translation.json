@@ -98,6 +98,7 @@
     "joinedEvent": "etkinliğine katılıyor",
     "postedEvent": "yeni bir etkinlik paylaştı",
     "mentioned": "senden bahsetti",
+    "followed": "sizi takip etmeye başladı",
     "contentRemoved": "İçeriğin, kuralları ihlal ettiği için bir moderatör tarafından kaldırıldı.",
     "blocked": "Tekrarlanan ihlaller nedeniyle {{count}} gün boyunca yorum yapamaz veya yanıtlayamazsın."
   },

@@ -98,6 +98,7 @@
     "joinedEvent": "kommer på ditt evenemang",
     "postedEvent": "publicerade ett nytt evenemang",
     "mentioned": "nämnde dig",
+    "followed": "följer dig nu",
     "contentRemoved": "Ditt innehåll togs bort av en moderator för regelbrott.",
     "blocked": "Du kan inte kommentera eller svara på {{count}} dagar på grund av upprepade överträdelser."
   },

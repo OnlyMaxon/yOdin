@@ -19,7 +19,9 @@ Four tabs:
 - **Feed** — global posts (news / events / places / lifestyle), event RSVP,
   category + nationality filters, smart-scored feed.
 - **Notifications** — realtime badge + list (replies, accepted answers, event
-  sign-ups, moderation notices).
+  sign-ups, mentions, new events from people you follow, new followers,
+  moderation notices). Note there is **no notification for a comment on a
+  post** — the most common action in the app produces none, in-app or pushed.
 - **Profile** — avatar, my posts / discussions, saved items, follow stats,
   settings, edit profile, and (for moderators) the Reports queue.
 
@@ -220,6 +222,29 @@ the app is killed, so the body cannot be written on the device the way the in-ap
 list writes it. `scripts/generate-push-strings.js` copies the handful of
 notification keys out of `src/locales` into `functions/src/pushStrings.ts` — run
 it after touching those strings, or a language quietly falls back to English.
+
+> **Android push needs an IAM role that nothing grants for you, and FCM
+> misnames the failure.** Until 2026-12-05 not one Android notification had
+> ever been delivered. The functions' runtime service account,
+> `411063608880-compute@developer.gserviceaccount.com`, held no role carrying
+> `cloudmessaging.messages.create`, so every send was refused — reported as
+> **`messaging/mismatched-credential`**, whose text ("make sure the credential
+> and registration token both belong to the same Firebase project") sends you
+> looking for a configuration mismatch that is not there. `google-services.json`,
+> the bundle's sender id and the functions all read `yodin-23362`, and the
+> stored token was fresh and well-formed.
+>
+> What settled it in one step: send to that same token from a laptop with
+> `serviceAccountKey.json`. It succeeded, so only the *function's* credential
+> could be at fault. Fixed by granting `roles/firebase.growthAdmin`.
+> `roles/firebasemessaging.admin` is refused at project level ("not supported
+> for this resource"), and of the roles that do carry the permission,
+> `firebase.admin` and the two service-agent roles would also hand that account
+> admin over Firestore, Auth and Storage.
+>
+> This is the second time this account has silently lacked a role — see the
+> `roles/datastore.user` incident. When anything server-side quietly does
+> nothing, check its roles before its code.
 
 Three parts of this exist only in a real build and **cannot be tested in Expo
 Go**: the permission prompt, the device token, and the `aps-environment`
@@ -547,7 +572,13 @@ served as raw text.
 - `points`, `feedScore`, `engagement`, counters are **not** client-writable.
 - Notifications: recipient reads/updates(`read`)/deletes; any user creates only
   with `fromUserId == self` and a type in the allowed client set
-  (`reply | accepted | participant`) — moderation notices are Admin-SDK only.
+  (`reply | accepted | participant | mention`). The rest are Admin-SDK only, and
+  each for a reason: moderation notices (`removed`, `blocked`) so nobody can
+  forge "you were banned"; the `event` fan-out because no client should address
+  someone else's inbox; and `follow`, because a follow is recorded on the
+  follower's own document, so the server can confirm it happened — a
+  client-written one would be an unverifiable claim that anybody could send
+  without following at all (`onUserFollowed`).
 - Reports: create requires verified + `reportedBy == self` + `status ==
   'pending'`; read/update/delete are moderator-only.
 - `hasBlockedMe(uid)` gates comment creates, reply creates and **every**
@@ -633,6 +664,14 @@ PKCE takes the secret's place. Consequences baked into the code:
   create that omits `points == 0`. It also claims a generated handle and records
   `acceptedTermsAt`/`acceptedTermsVersion` — the clickwrap notice sits directly
   above the button, so the tap is the consent (GDPR Art. 7(1)).
+- **`prompt=select_account` is not optional here.** The flow runs in a Custom
+  Tab / `SFSafariViewController`, which shares cookies with the device browser,
+  so without it a student who has opened their university portal once is signed
+  in as that account before the page is drawn — no picker, no "use another
+  account", and nothing in the app to change it, since the session belongs to
+  Microsoft rather than to us. It costs one tap for somebody with a single
+  account and is the difference between working and not for an audience that
+  has two.
 - **`app.json` carries `scheme: "app.yodin"`** for the redirect
   `app.yodin://auth/microsoft`. Native config: Expo Go cannot run this flow at
   all (the `auth.expo.io` proxy went away in SDK 48), so it needs a dev build or
@@ -775,6 +814,23 @@ Traps that cost real time here, all learned the hard way:
   produced bundle**, hence the `-x` flags above. It does not hang — the daemon
   burns real CPU — so a log that is still being written is not progress;
   count `^> Task` lines against the module count (16) instead.
+- **Editing `.env` does not make Gradle rebuild the JS bundle.** The inputs of
+  `:app:createBundleReleaseJsAndAssets` are the JS sources; `.env` is not among
+  them, so after changing an `EXPO_PUBLIC_*` value the task reports
+  `UP-TO-DATE` and the APK silently ships the **old** value. The build says
+  `BUILD SUCCESSFUL` and nothing warns. Cost us a round of "the fix did not
+  work" on the Microsoft client id. Force it by deleting the generated bundle
+  first:
+
+  ```
+  rm -rf android/app/build/generated/assets/react/release \
+         android/app/build/intermediates/assets/release
+  ```
+
+  Then verify the value in the artifact rather than the file — extract
+  `assets/index.android.bundle` from the APK and grep it. Hermes stores
+  non-ASCII as UTF-16, so search both encodings or a Cyrillic string will look
+  absent when it is there.
 - **`expo prebuild` without `--clean` merges into the existing
   `AndroidManifest.xml`.** Config plugins only ever *add* permissions, so one
   dropped from a plugin's options survives from the previous generation and

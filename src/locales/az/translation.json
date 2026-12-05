@@ -98,6 +98,7 @@
     "joinedEvent": "tədbirinizdə iştirak edir",
     "postedEvent": "yeni tədbir paylaşdı",
     "mentioned": "sizi qeyd etdi",
+    "followed": "sizi izləməyə başladı",
     "contentRemoved": "Məzmununuz qaydaları pozduğu üçün moderator tərəfindən silindi.",
     "blocked": "Təkrar pozuntulara görə {{count}} gün şərh və cavab yaza bilməzsiniz."
   },

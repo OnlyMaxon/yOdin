@@ -100,6 +100,7 @@
     "joinedEvent": "wybiera się na Twoje wydarzenie",
     "postedEvent": "dodał(a) nowe wydarzenie",
     "mentioned": "wspomniał(a) o Tobie",
+    "followed": "zaczął(ęła) Cię obserwować",
     "contentRemoved": "Twoja treść została usunięta przez moderatora za naruszenie zasad.",
     "blocked": "Nie możesz komentować ani odpowiadać przez {{count}} dni z powodu powtarzających się naruszeń."
   },

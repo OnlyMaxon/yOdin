@@ -98,6 +98,7 @@
     "joinedEvent": "akan hadir di acaramu",
     "postedEvent": "memposting acara baru",
     "mentioned": "menyebut Anda",
+    "followed": "mulai mengikuti Anda",
     "contentRemoved": "Kontenmu dihapus oleh moderator karena melanggar aturan.",
     "blocked": "Kamu tidak bisa berkomentar atau membalas selama {{count}} hari karena pelanggaran berulang."
   },
