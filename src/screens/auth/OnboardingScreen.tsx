@@ -184,6 +184,10 @@ export default function OnboardingScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="email"
+                // The same 320-character bound firestore.rules enforces, so an
+                // over-long address is stopped here instead of failing the
+                // save with a message that cannot explain itself.
+                maxLength={320}
               />
 
               <Text style={styles.label}>{t('auth.studentId')}</Text>

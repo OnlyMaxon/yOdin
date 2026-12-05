@@ -177,6 +177,11 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
 .flinks{display:flex;flex-wrap:wrap;gap:12px 26px;margin-bottom:18px}
 .flinks a{font-weight:500;transition:color .15s}
 .flinks a:hover{color:var(--brand)}
+/* The studio credit sits above the legal fine print and reads a step louder
+   than it: it is a signature, not a disclaimer. */
+.made{margin:0 0 14px;font-size:15px}
+.made a{font-weight:600;color:var(--brand);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}
+.made a:hover{border-bottom-color:currentColor}
 .legal{font-size:13px;line-height:1.6;opacity:.8;max-width:80ch;margin:0}
 
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
@@ -593,6 +598,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
       <a href="https://onlymaxon.com/apps/yodin/delete-account/">Delete your account</a>
       <a href="mailto:hello@onlymaxon.com">hello@onlymaxon.com</a>
     </div>
+    <p class="made">Made by <a href="https://onlymaxon.com" rel="noopener">Onlymaxon Studio</a></p>
     <p class="legal">© 2026 EA DIGITAL GROUP MMC. Apple and the Apple logo are trademarks of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
   </div>
 </footer>

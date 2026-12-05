@@ -153,7 +153,10 @@ export async function sendNotificationPush(
     // A missing or malformed key fails here, identically, for every
     // notification — and is otherwise completely silent.
     logger.error('push: APNs send failed outright', { toUserId, err: String(err) });
-    return { stale: [] as string[], failed: [] as string[] };
+    // Every token counts as failed, or the `delivered` line below would
+    // report the whole batch as delivered in exactly the case this log exists
+    // to catch.
+    return { stale: [] as string[], failed: apnsTokens.map(() => 'send-threw') };
   });
   stale.push(...apns.stale);
   delivered += apnsTokens.length - apns.failed.length;

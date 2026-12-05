@@ -101,8 +101,13 @@ export const onDiscussionCreated = onDocumentCreated(
 // it cannot enumerate someone's followers, nor should it be able to write into
 // other people's inboxes. The Admin SDK bypasses the rules that enforce that.
 //
-// No block filtering: blocking severs the follow in both directions (see
-// blocking.ts), so a blocked pair never shows up in this query to begin with.
+// Blocking severs the follow in both directions (see blocking.ts) — but only
+// at the moment of the block. `following` lives on the follower's own
+// document, so somebody who was blocked can write the id straight back in and
+// keep receiving this fan-out, which puts the author's name and the title of
+// their event on a lock screen the author blocked. The author's block list is
+// therefore read once per event — one query, not one per follower — and
+// anyone on it is dropped.
 //
 // Firestore caps a batch at 500 writes, so the fan-out is chunked. A failed
 // chunk is swallowed rather than retried — a missing notification is not worth
@@ -116,6 +121,22 @@ async function notifyFollowersOfEvent(
 ): Promise<void> {
   const authorId = str(data.authorId);
   if (!authorId || authorId === DELETED_ID) return;
+
+  // Ids only; the block documents themselves are never read. A read that fails
+  // abandons the fan-out rather than sending it unfiltered: these notices are
+  // already treated as droppable (a failed chunk below is swallowed), and a
+  // notice that does not arrive can be lived with where one that reaches a
+  // blocked person cannot.
+  const barred = await db
+    .collection(`users/${authorId}/blocked`)
+    .select()
+    .get()
+    .catch(() => null);
+  if (!barred) {
+    logger.warn('event: skipping fan-out, block list unreadable', { authorId });
+    return;
+  }
+  const excluded = new Set(barred.docs.map((d) => d.id));
 
   // `select()` with no fields fetches document ids only — the profiles
   // themselves are never read, which keeps a popular author's fan-out cheap.
@@ -143,7 +164,7 @@ async function notifyFollowersOfEvent(
   for (let i = 0; i < followers.docs.length; i += NOTIFY_CHUNK) {
     const batch = db.batch();
     for (const follower of followers.docs.slice(i, i + NOTIFY_CHUNK)) {
-      if (follower.id === authorId) continue;
+      if (follower.id === authorId || excluded.has(follower.id)) continue;
       batch.set(db.collection('notifications').doc(), { ...base, toUserId: follower.id });
     }
     await batch.commit().catch(() => {});
@@ -163,6 +184,14 @@ async function notifyFollowersOfEvent(
 // immediately unless an identity field changed, and carries 512MiB and a
 // 9-minute timeout for the sweep it may have to run. Following is neither.
 const FOLLOW_BURST = 20;
+
+// One notice per (follower → followed) pair, for as long as the recipient
+// keeps it. Deleting it is what allows a later follow to speak up again, which
+// is the right way round: they cleared it.
+const followNoticeId = (from: string, to: string) => `follow_${from}_${to}`;
+
+// gRPC status 6. `create` returns it when the document is already there.
+const ALREADY_EXISTS = 6;
 
 export const onUserFollowed = onDocumentUpdated('users/{uid}', async (event) => {
   const before = event.data?.before.data();
@@ -191,6 +220,39 @@ export const onUserFollowed = onDocumentUpdated('users/{uid}', async (event) => 
     return;
   }
 
+  // Blocking has to be enforced here, because it cannot be enforced in the
+  // rules: `following` lives on the follower's own document, and a rule cannot
+  // look inside an array to see whose id was just added. onBlockCreated breaks
+  // the follow in both directions once, at the moment of the block — but
+  // nothing stops the blocked person writing the id straight back in.
+  //
+  // Every notification a client writes is already checked this way
+  // (`hasBlockedMe` in firestore.rules). This one is written by the Admin SDK,
+  // which bypasses rules, so the same check belongs in the code. Without it a
+  // block leaves a working channel to the blocker's notification list — and
+  // their lock screen.
+  //
+  // A failed read counts as blocked. Staying quiet costs a notice; guessing
+  // the other way puts a push in front of someone who asked not to hear from
+  // this person.
+  const checked = await Promise.all(
+    added.map((toUserId) =>
+      db
+        .doc(`users/${toUserId}/blocked/${followerId}`)
+        .get()
+        .then((snap) => (snap.exists ? null : toUserId))
+        .catch(() => null),
+    ),
+  );
+  const targets = checked.filter((id): id is string => id !== null);
+  if (targets.length < added.length) {
+    logger.info('follow: notice withheld, recipient blocked the follower', {
+      followerId,
+      withheld: added.length - targets.length,
+    });
+  }
+  if (targets.length === 0) return;
+
   // The name is corrected again by onNotificationCreated, but taking it from
   // the profile here means the common case never needs correcting.
   const truth = await identityOf(followerId);
@@ -203,11 +265,28 @@ export const onUserFollowed = onDocumentUpdated('users/{uid}', async (event) => 
     read: false,
   };
 
-  const batch = db.batch();
-  for (const toUserId of added) {
-    batch.set(db.collection('notifications').doc(), { ...base, toUserId });
-  }
-  await batch.commit().catch(() => {});
+  // `create` rather than a batched `set` on a fresh id, so the pair's own
+  // document id is what makes a second notice impossible. Unfollowing and
+  // following again is one tap each and costs the follower nothing; against a
+  // random id it would write a new row — and fire a new push — every time
+  // round, which is a way to keep somebody's phone lighting up all evening.
+  //
+  // Each write stands alone: one pair already notified must not take the rest
+  // of a batch down with it. ALREADY_EXISTS is the deduplication working and
+  // is not logged; anything else is.
+  await Promise.all(
+    targets.map((toUserId) =>
+      db
+        .collection('notifications')
+        .doc(followNoticeId(followerId, toUserId))
+        .create({ ...base, toUserId })
+        .catch((err: { code?: number }) => {
+          if (err?.code !== ALREADY_EXISTS) {
+            logger.warn('follow: could not write notice', { followerId, err: String(err) });
+          }
+        }),
+    ),
+  );
 });
 
 // New post → seed its recency-based feed score (no onCreate Algolia for posts).
