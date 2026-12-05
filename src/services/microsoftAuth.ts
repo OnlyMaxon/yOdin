@@ -34,6 +34,21 @@ export async function signInWithMicrosoft(): Promise<void> {
     scopes: ['openid', 'profile', 'email'],
     responseType: AuthSession.ResponseType.Code,
     usePKCE: true,
+    // Without this the flow silently uses whichever account the device
+    // browser is already signed into, and there is no way back: the sign-in
+    // happens in a Custom Tab (Android) / SFSafariViewController (iOS), which
+    // shares cookies with the real browser, so a student who opened their
+    // university portal once is signed in as that account before the page is
+    // even drawn. No picker, no "use another account", and nothing in this app
+    // to change it — logging out would mean logging out of Microsoft itself.
+    //
+    // `select_account` makes Entra always offer the choice. It costs one tap
+    // for somebody with a single account, and it is the difference between
+    // working and not for everybody else — which here is most people, since
+    // the audience is students who have a university account and a personal
+    // one. It is also what makes a blocked university tenant diagnosable at
+    // all: you can try the same app with a personal account.
+    prompt: AuthSession.Prompt.SelectAccount,
     extraParams: { nonce },
   });
 
