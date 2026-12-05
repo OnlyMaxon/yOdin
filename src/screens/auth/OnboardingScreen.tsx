@@ -25,6 +25,51 @@ import { useTheme } from '../../hooks/useTheme';
 import { ColorPalette } from '../../theme/colors';
 import { Typography } from '../../theme/typography';
 
+// Mailbox providers that are somebody's personal mail, never a university's.
+//
+// A blocklist rather than a list of academic domains, because that list cannot
+// be written: academic addresses run from .edu through .ac.uk to .edu.az and
+// whatever each country chose, and a whitelist would be wrong by next term. The
+// question here is only "could this plausibly be an institution?", and for that
+// naming the twenty mailboxes everyone uses is both short and stable.
+//
+// `privaterelay.appleid.com` is what Apple hands over when somebody hides their
+// address at sign-in. It is a forwarding alias, so it is never what belongs in
+// this field.
+const CONSUMER_MAIL = new Set([
+  'gmail.com', 'googlemail.com',
+  'outlook.com', 'outlook.co.uk', 'hotmail.com', 'hotmail.co.uk', 'live.com', 'msn.com',
+  'yahoo.com', 'yahoo.co.uk', 'ymail.com',
+  'icloud.com', 'me.com', 'mac.com', 'privaterelay.appleid.com',
+  'aol.com', 'gmx.com', 'gmx.de', 'gmx.net', 'web.de',
+  'proton.me', 'protonmail.com', 'pm.me', 'tutanota.com',
+  'mail.com', 'zoho.com', 'fastmail.com',
+  'mail.ru', 'bk.ru', 'inbox.ru', 'list.ru', 'internet.ru',
+  'yandex.ru', 'yandex.com', 'ya.ru', 'rambler.ru',
+  'qq.com', '163.com', '126.com', 'sina.com', 'foxmail.com',
+  'naver.com', 'hanmail.net', 'daum.net',
+  'wp.pl', 'o2.pl', 'onet.pl', 'interia.pl', 'op.pl',
+]);
+
+// The address somebody signed in with, but only when it could be a university
+// one. A student who came in through Microsoft signed in with their *university*
+// account — that is the whole reason the university offers it — so the address
+// is already in hand and retyping it is pointless. Somebody who signed up with
+// a personal address gets an empty field instead of a prefilled wrong answer:
+// a prefill is a default, and most people accept a default without reading it,
+// so a wrong one would quietly fill the collection with personal mailboxes.
+//
+// Decided on the domain rather than on which provider signed them in, because
+// the provider does not settle it either way: a personal Microsoft account is
+// @outlook.com, and an email-and-password signup with a university address is
+// exactly as institutional as the Microsoft one.
+function prefillUniversityEmail(email: string | null | undefined): string {
+  if (!email) return '';
+  const at = email.lastIndexOf('@');
+  if (at < 1 || at === email.length - 1) return '';
+  return CONSUMER_MAIL.has(email.slice(at + 1).toLowerCase()) ? '' : email;
+}
+
 export default function OnboardingScreen() {
   const { t, i18n } = useTranslation();
   const cName = useCountryName();
@@ -42,7 +87,12 @@ export default function OnboardingScreen() {
   // the absence of one — the same reason nationality and location have no
   // default. Nothing here is verified; see saveStudentInfo.
   const [isStudent, setIsStudent] = useState<boolean | null>(null);
-  const [universityEmail, setUniversityEmail] = useState('');
+  // Computed once, on the render that mounts the screen: the signed-in address
+  // cannot change underneath an onboarding that has not finished yet, and a
+  // later recompute would undo whatever the user typed over it.
+  const [universityEmail, setUniversityEmail] = useState(
+    () => prefillUniversityEmail(auth.currentUser?.email),
+  );
   const [studentId, setStudentId] = useState('');
 
   // `label` is for the eye only — `c.name` remains the value saved to the
