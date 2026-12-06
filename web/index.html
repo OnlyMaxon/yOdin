@@ -155,7 +155,8 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.03em;font-
 }
 
 /* ── faq ──────────────────────────────────────────────────────────────── */
-.faq{max-width:820px}
+.faq{max-width:820px;margin-inline:auto}
+.faq .head{max-width:54ch;margin-inline:auto;text-align:center}
 details{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 24px;margin-bottom:12px;box-shadow:var(--shadow-sm);transition:border-color .2s}
 details[open]{border-color:color-mix(in srgb,var(--brand) 40%,var(--border))}
 summary{cursor:pointer;font-weight:600;font-size:16.5px;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px}
@@ -198,17 +199,69 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
   border-radius:40px;
   padding:8px;
   background:linear-gradient(150deg,#453266 0%,#1C1433 38%,#0E0A1C 100%);
-  box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 34px 54px -26px rgba(12,2,38,.85),0 10px 22px -12px rgba(12,2,38,.6);
+  /* An outer rim, a lit top edge and a shaded bottom one. Metal is only ever
+     read from where the light stops, so the edges do the work here. */
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.08),
+    0 2px 0 rgba(255,255,255,.16) inset,
+    0 -2px 0 rgba(0,0,0,.55) inset,
+    2px 0 0 rgba(255,255,255,.05) inset,
+    -2px 0 0 rgba(0,0,0,.42) inset,
+    0 34px 54px -26px rgba(12,2,38,.85),
+    0 10px 22px -12px rgba(12,2,38,.6);
   transform-style:preserve-3d;
 }
-.device::after{ /* glass sheen sweeping across the screen */
-  content:"";position:absolute;inset:8px;border-radius:33px;pointer-events:none;z-index:3;
+/* Side keys. Worth drawing rather than implying: at this size the silhouette
+   is most of what tells the eye it is a phone and not a screenshot. */
+.device::before{ /* volume rocker, left */
+  content:"";position:absolute;z-index:1;left:-2px;top:25%;
+  width:2.5px;height:13%;border-radius:2px 0 0 2px;
+  background:linear-gradient(90deg,#5B4589,#2A1F47);
+}
+.device::after{ /* power key, right, sitting below the rocker as it does */
+  content:"";position:absolute;z-index:1;right:-2px;top:33%;
+  width:2.5px;height:9%;border-radius:0 2px 2px 0;
+  background:linear-gradient(270deg,#5B4589,#2A1F47);
+}
+.screen::after{ /* glass sheen sweeping across the screen */
+  content:"";position:absolute;inset:0;border-radius:33px;pointer-events:none;z-index:3;
   background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.13) 46%,rgba(255,255,255,.03) 54%,transparent 62%);
   background-size:280% 100%;
   animation:sheen 9s ease-in-out infinite;
 }
-.screen{position:relative;height:100%;display:flex;flex-direction:column;border-radius:33px;overflow:hidden;background:#0F0A1E;color:#F2EEFB;font-size:9px;line-height:1.35}
-.notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:28%;height:10px;border-radius:99px;background:#0A0616;z-index:2}
+.screen::before{ /* home indicator */
+  content:"";position:absolute;z-index:4;bottom:5px;left:50%;transform:translateX(-50%);
+  width:30%;height:2.5px;border-radius:99px;background:rgba(237,231,250,.38);
+}
+.screen{position:relative;height:100%;display:flex;flex-direction:column;border-radius:33px;overflow:hidden;color:#F2EEFB;font-size:9px;line-height:1.35;
+  background:radial-gradient(130% 68% at 50% -6%,rgba(139,92,246,.20),transparent 58%),#0F0A1E;
+  box-shadow:0 0 0 1.5px #0A0616}
+.notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:28%;height:10px;border-radius:99px;background:#0A0616;z-index:5}
+.notch::before{ /* earpiece slit */
+  content:"";position:absolute;left:22%;top:50%;transform:translateY(-50%);
+  width:30%;height:2.4px;border-radius:99px;background:#1B1333;
+}
+.notch::after{ /* camera, caught slightly off its own centre the way a lens is */
+  content:"";position:absolute;right:15%;top:50%;transform:translateY(-50%);
+  width:4.2px;height:4.2px;border-radius:99px;
+  background:radial-gradient(circle at 34% 28%,#53407E,#0D0819 68%);
+  box-shadow:0 0 0 .6px rgba(255,255,255,.08);
+}
+
+/* The status bar is the cheapest realism there is: a phone without one reads
+   as a drawing of a phone. Laid out either side of the notch, as iOS does. */
+.statusbar{flex:none;display:flex;align-items:center;gap:4px;padding:9px 15px 0;font-size:7.5px;font-weight:700;letter-spacing:.01em;color:#EDE7FA}
+.statusbar .clock{margin-right:auto}
+.statusbar i{display:block;flex:none}
+.sig{width:9.5px;height:7px;background:
+  linear-gradient(#EDE7FA,#EDE7FA) 0 100%/2px 3px no-repeat,
+  linear-gradient(#EDE7FA,#EDE7FA) 3.7px 100%/2px 5px no-repeat,
+  linear-gradient(#EDE7FA,#EDE7FA) 7.4px 100%/2px 7px no-repeat}
+.wifi{width:9px;height:6.5px;border:1.5px solid #EDE7FA;border-bottom:0;border-radius:99px 99px 0 0;position:relative}
+.wifi::after{content:"";position:absolute;left:50%;bottom:-2.6px;transform:translateX(-50%);width:2px;height:2px;border-radius:99px;background:#EDE7FA}
+.batt{width:13px;height:6.6px;border:1px solid rgba(237,231,250,.7);border-radius:2.2px;position:relative}
+.batt::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:62%;border-radius:1.2px;background:#EDE7FA}
+.batt::after{content:"";position:absolute;right:-2.6px;top:1.7px;width:1.4px;height:3px;border-radius:0 1.4px 1.4px 0;background:rgba(237,231,250,.7)}
 
 @keyframes float{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
 @keyframes sheen{0%,62%{background-position:160% 0}100%{background-position:-60% 0}}
@@ -217,7 +270,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
 @keyframes chipB{0%,46%{background:var(--chip-off);color:#A295C8}50%,100%{background:var(--chip-on);color:#fff}}
 
 /* screen furniture */
-.scr-top{padding:22px 12px 8px;font-weight:700;font-size:13px;letter-spacing:-.02em}
+.scr-top{padding:7px 12px 8px;font-weight:700;font-size:13px;letter-spacing:-.02em}
 .chips{display:flex;gap:5px;padding:0 12px 8px;overflow:hidden}
 .chip{flex:none;padding:4px 9px;border-radius:99px;background:#1E1636;color:#A295C8;font-size:8.5px;font-weight:600;white-space:nowrap}
 .chip.on{background:#7C45E8;color:#fff}
@@ -233,27 +286,62 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
 .who{font-weight:600;font-size:8.5px}
 .meta{font-size:7.5px;color:#9B8FC4}
 .tag{margin-left:auto;padding:2px 7px;border-radius:99px;background:#241A3E;color:#C4B5F7;font-size:7px;font-weight:600}
-.media{height:52px;border-radius:9px;background:linear-gradient(130deg,#3B2A63,#241A3E 55%,#4C2F86)}
-.media.b{background:linear-gradient(130deg,#2F4668,#1E2C45 55%,#3A5A82)}
-.media.c{background:linear-gradient(130deg,#5A3A2E,#3A2620 55%,#7A4F3C)}
+/* A photograph, suggested rather than loaded: light falling from one corner,
+   a darker base, and three blocks that read as rooftops against it. Cheaper
+   than an image and it cannot be mistaken for a missing one. */
+.media{position:relative;height:52px;border-radius:9px;overflow:hidden;
+  background:
+    radial-gradient(72% 92% at 78% 14%,rgba(255,255,255,.22),transparent 62%),
+    linear-gradient(130deg,#3B2A63,#241A3E 55%,#4C2F86)}
+.media::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.45))}
+.media::after{content:"";position:absolute;left:11%;bottom:0;width:17%;height:54%;
+  border-radius:5px 5px 0 0;background:rgba(0,0,0,.30);
+  box-shadow:26px 0 0 -2px rgba(0,0,0,.24),48px 0 0 1px rgba(0,0,0,.28)}
+.media.b{background:
+  radial-gradient(72% 92% at 78% 14%,rgba(255,255,255,.20),transparent 62%),
+  linear-gradient(130deg,#2F4668,#1E2C45 55%,#3A5A82)}
+.media.c{background:
+  radial-gradient(72% 92% at 78% 14%,rgba(255,255,255,.20),transparent 62%),
+  linear-gradient(130deg,#5A3A2E,#3A2620 55%,#7A4F3C)}
 .ttl{font-weight:600;font-size:9px;letter-spacing:-.01em}
-.ln{height:4px;border-radius:99px;background:#241A3E}
-.ln.s{width:62%}
-.ln.m{width:84%}
 
-.answered{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;background:rgba(16,185,129,.16);color:#34D399;font-size:7px;font-weight:600}
+/* Real sentences, not skeleton bars. Grey bars are what an app shows while it
+   is still loading, so a mockup built from them looks like one that never
+   finished. */
+.sn{color:#9A8DC4;font-size:7.6px;line-height:1.45}
+
+/* The row under a post: what people actually did with it. */
+.eng{display:flex;align-items:center;gap:10px;color:#8B7EB8;font-size:7px;font-weight:600}
+.eng span{display:inline-flex;align-items:center;gap:3px}
+.eng svg{width:7.6px;height:7.6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eng .liked{color:#C4A6FF}
+.eng .liked svg{fill:#8B5CF6;stroke:#8B5CF6}
+
+.srch{display:flex;align-items:center;gap:5px;margin:0 12px 8px;padding:5px 8px;border-radius:8px;
+  background:#171026;border:1px solid #251B40;color:#7E71A8;font-size:7.5px;font-weight:500}
+.srch svg{flex:none;width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+.answered{display:inline-flex;align-items:center;gap:3.5px;padding:2px 7px;border-radius:99px;background:rgba(16,185,129,.16);color:#34D399;font-size:7px;font-weight:600}
+.answered svg{width:7px;height:7px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* An unanswered question is the state the forum exists to change, so it is
+   worth showing rather than hiding behind a blank line. */
+.waiting{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;background:#241A3E;color:#9183C2;font-size:7px;font-weight:600}
 .flagrow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:#171026;border:1px solid #251B40}
 .flag{flex:none;width:17px;height:12px;border-radius:3px;display:grid;place-items:center;font-size:6.5px;font-weight:700;letter-spacing:.02em;color:#D6C9F7;background:#2C2150}
 .pick{margin-left:auto;width:11px;height:11px;border-radius:3px;border:1.4px solid #3A2C5C}
 .pick.on{background:#7C45E8;border-color:#7C45E8}
 
-.tabbar{flex:none;height:34px;display:flex;align-items:center;justify-content:space-around;background:rgba(23,16,38,.92);border-top:1px solid #241A3E;backdrop-filter:blur(8px)}
-.tabbar i{width:11px;height:11px;border-radius:3px;background:#3A2C5C;display:block}
-.tabbar i.act{background:#8B5CF6}
+.tabbar{flex:none;height:40px;padding-bottom:7px;display:flex;align-items:center;justify-content:space-around;background:rgba(23,16,38,.92);border-top:1px solid #241A3E;backdrop-filter:blur(8px)}
+/* Four squares in a row is the single most template-looking thing a fake
+   phone can have — these are the app's actual tabs. */
+.tabbar i{display:grid;place-items:center;width:14px;height:14px}
+.tabbar i svg{width:14px;height:14px;fill:none;stroke:#4C3C74;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar i.act svg{stroke:#9B6BFF}
 .fab{width:24px;height:24px;border-radius:99px;background:linear-gradient(140deg,#8B5CF6,#6C35DE);display:grid;place-items:center;color:#fff;font-size:13px;line-height:1;font-weight:400;box-shadow:0 6px 14px -6px rgba(108,53,222,.9)}
 
 @media (prefers-reduced-motion:reduce){
-  .stage,.device::after,.reel,.chip{animation:none !important}
+  .stage,.screen::after,.reel,.chip{animation:none !important}
 }
 
 .hero-stage{justify-self:center;width:100%;max-width:290px}
@@ -356,6 +444,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
           <div class="device">
             <div class="screen">
               <div class="notch"></div>
+              <div class="statusbar"><span class="clock">9:41</span><i class="sig"></i><i class="wifi"></i><i class="batt"></i></div>
               <div class="scr-top">Feed</div>
               <div class="chips">
                 <span class="chip cyc-a">All</span>
@@ -364,34 +453,39 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
                 <span class="chip">Places</span>
               </div>
               <div class="chips"><span class="chip on">All nationalities</span></div>
+              <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Search your city</div>
               <div class="viewport">
                 <div class="reel" style="--scroll:-44%">
                   <div class="post">
                     <div class="row"><span class="av">VB</span><span class="who">Vlad B.</span><span class="meta">Poland</span><span class="tag">News</span></div>
                     <div class="media"></div>
                     <div class="ttl">The Royal Castle opens its hidden rooms</div>
-                    <div class="ln m"></div><div class="ln s"></div>
+                    <div class="sn">Free entry on Sunday morning, but the queue starts early.</div>
+                    <div class="eng"><span class="liked"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20Z"/></svg>128</span><span><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg>24</span></div>
                   </div>
                   <div class="post">
                     <div class="row"><span class="av">AN</span><span class="who">Anna N.</span><span class="meta">Ukraine</span><span class="tag">Events</span></div>
                     <div class="media b"></div>
                     <div class="ttl">Saturday language exchange</div>
-                    <div class="ln m"></div>
+                    <div class="sn">Polish and English, every table mixed. Second floor.</div>
+                    <div class="eng"><span><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20Z"/></svg>64</span><span><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg>11</span></div>
                   </div>
                   <div class="post">
                     <div class="row"><span class="av">MS</span><span class="who">Maria S.</span><span class="meta">Spain</span><span class="tag">Places</span></div>
                     <div class="media c"></div>
                     <div class="ttl">The bakery that opens at six</div>
-                    <div class="ln s"></div>
+                    <div class="sn">Bread is out by nine. Cash only.</div>
+                    <div class="eng"><span><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20Z"/></svg>91</span><span><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg>17</span></div>
                   </div>
                   <div class="post">
                     <div class="row"><span class="av">TD</span><span class="who">Tural D.</span><span class="meta">Azerbaijan</span><span class="tag">News</span></div>
                     <div class="ttl">New tram line opens on Monday</div>
-                    <div class="ln m"></div><div class="ln s"></div>
+                    <div class="sn">It cuts the ride to the centre down to twelve minutes.</div>
+                    <div class="eng"><span><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20Z"/></svg>203</span><span><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg>38</span></div>
                   </div>
                 </div>
               </div>
-              <div class="tabbar"><i></i><i class="act"></i><span class="fab">+</span><i></i><i></i></div>
+              <div class="tabbar"><i><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg></i><i class="act"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.3V20h13V9.3"/></svg></i><span class="fab">+</span><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></i></div>
             </div>
           </div>
         </div>
@@ -451,6 +545,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
             <div class="device">
               <div class="screen">
                 <div class="notch"></div>
+              <div class="statusbar"><span class="clock">9:41</span><i class="sig"></i><i class="wifi"></i><i class="batt"></i></div>
                 <div class="scr-top">Forum</div>
                 <div class="chips"><span class="chip cyc-a">Open</span><span class="chip cyc-b">Answered</span></div>
                 <div class="viewport">
@@ -458,31 +553,33 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
                     <div class="post">
                       <div class="row"><span class="av">KT</span><span class="who">Kateryna</span><span class="meta">2h</span></div>
                       <div class="ttl">Which district for a family with small kids?</div>
-                      <div class="row"><span class="answered">✓ 6 answers</span></div>
+                      <div class="row"><span class="answered"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>6 answers</span></div>
                     </div>
                     <div class="post">
                       <div class="row"><span class="av">OM</span><span class="who">Omar</span><span class="meta">5h</span></div>
                       <div class="ttl">Residence card — how long did yours take?</div>
-                      <div class="ln m"></div>
+                      <div class="sn">Applied in March, still nothing. Is that normal?</div>
+                      <div class="row"><span class="waiting">No answers yet</span></div>
                     </div>
                     <div class="post">
                       <div class="row"><span class="av">LI</span><span class="who">Li</span><span class="meta">1d</span></div>
                       <div class="ttl">A dentist who speaks English?</div>
-                      <div class="row"><span class="answered">✓ answered</span></div>
+                      <div class="row"><span class="answered"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>Answered</span></div>
                     </div>
                     <div class="post">
                       <div class="row"><span class="av">JS</span><span class="who">Júlia</span><span class="meta">1d</span></div>
                       <div class="ttl">Where do you buy groceries from home?</div>
-                      <div class="ln m"></div>
+                      <div class="sn">Looking for Hungarian paprika that is not sweet.</div>
+                      <div class="row"><span class="waiting">No answers yet</span></div>
                     </div>
                     <div class="post">
                       <div class="row"><span class="av">AR</span><span class="who">Arman</span><span class="meta">2d</span></div>
                       <div class="ttl">Best bank for a new arrival?</div>
-                      <div class="row"><span class="answered">✓ 11 answers</span></div>
+                      <div class="row"><span class="answered"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>11 answers</span></div>
                     </div>
                   </div>
                 </div>
-                <div class="tabbar"><i class="act"></i><i></i><span class="fab">+</span><i></i><i></i></div>
+                <div class="tabbar"><i class="act"><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.3V20h13V9.3"/></svg></i><span class="fab">+</span><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></i></div>
               </div>
             </div>
           </div>
@@ -494,6 +591,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
             <div class="device">
               <div class="screen">
                 <div class="notch"></div>
+              <div class="statusbar"><span class="clock">9:41</span><i class="sig"></i><i class="wifi"></i><i class="batt"></i></div>
                 <div class="scr-top">Nationality</div>
                 <div class="chips"><span class="chip on">242 countries</span></div>
                 <div class="viewport">
@@ -514,7 +612,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
                     <div class="flagrow"><span class="flag">PE</span><span class="who">Peru</span><span class="pick"></span></div>
                   </div>
                 </div>
-                <div class="tabbar"><i></i><i class="act"></i><span class="fab">+</span><i></i><i></i></div>
+                <div class="tabbar"><i><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg></i><i class="act"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.3V20h13V9.3"/></svg></i><span class="fab">+</span><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></i></div>
               </div>
             </div>
           </div>
@@ -526,6 +624,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
             <div class="device">
               <div class="screen">
                 <div class="notch"></div>
+              <div class="statusbar"><span class="clock">9:41</span><i class="sig"></i><i class="wifi"></i><i class="batt"></i></div>
                 <div class="scr-top">Events</div>
                 <div class="chips"><span class="chip cyc-b">This week</span><span class="chip cyc-a">Nearby</span></div>
                 <div class="viewport">
@@ -534,7 +633,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
                       <div class="row"><span class="tag">Sat · 18:00</span></div>
                       <div class="media b"></div>
                       <div class="ttl">Ukrainian film night</div>
-                      <div class="row"><span class="av">+9</span><span class="meta">going</span><span class="answered">I'm going</span></div>
+                      <div class="row"><span class="av">+9</span><span class="meta">going</span><span class="answered"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>I'm going</span></div>
                     </div>
                     <div class="post">
                       <div class="row"><span class="tag">Sun · 11:00</span></div>
@@ -554,7 +653,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;font-size:14.5px;c
                     </div>
                   </div>
                 </div>
-                <div class="tabbar"><i></i><i></i><span class="fab">+</span><i class="act"></i><i></i></div>
+                <div class="tabbar"><i><svg viewBox="0 0 24 24"><path d="M21 12a7 7 0 0 1-7 7H9l-4 3v-4.3A7 7 0 0 1 3 12a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7Z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.3V20h13V9.3"/></svg></i><span class="fab">+</span><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><i class="act"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></i></div>
               </div>
             </div>
           </div>
