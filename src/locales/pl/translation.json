@@ -57,7 +57,7 @@
     "registrationBlocked": "Tego adresu e-mail nie można teraz użyć do rejestracji. Jeśli to pomyłka, napisz na hello@onlymaxon.com."
   },
   "feed": {
-    "title": "Aktualności",
+    "title": "Tablica",
     "empty": "Brak dyskusji. Bądź pierwszy!",
     "replies_one": "{{count}} odpowiedź",
     "replies_few": "{{count}} odpowiedzi",

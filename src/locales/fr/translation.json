@@ -5,7 +5,7 @@
     "microsoftIncomplete": "La connexion Microsoft n'a pas abouti. Certaines universités doivent d'abord approuver l'application — vous pouvez vous inscrire avec une adresse e-mail.",
     "providerTermsNotice": "En créant un compte ou en vous connectant, vous acceptez les conditions d'utilisation et la politique de confidentialité. yOdin applique une tolérance zéro envers les contenus répréhensibles et les utilisateurs abusifs.",
     "welcome": "Bienvenue sur yOdin",
-    "subtitle": "Connectez-vous entre les cultures",
+    "subtitle": "Relier les cultures",
     "login": "Se connecter",
     "register": "Créer un compte",
     "email": "E-mail",
@@ -273,7 +273,7 @@
     "alreadyGone": "Ce contenu n’est plus disponible.",
     "typeComment": "Commentaire",
     "typeReply": "Réponse",
-    "blockedBanner": "Tu es temporairement bloqué pour commenter en raison de violations répétées."
+    "blockedBanner": "Tu ne peux temporairement plus commenter en raison de violations répétées."
   },
   "comments": {
     "title": "Commentaires",

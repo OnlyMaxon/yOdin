@@ -188,7 +188,7 @@
     "writeQuestion": "আপনার প্রশ্ন লিখুন।",
     "photoUploadFailed": "ছবি আপলোড ব্যর্থ। আবার চেষ্টা করুন।",
     "fillTitleAndDescription": "অনুগ্রহ করে বিষয় ও বিবরণ পূরণ করুন।",
-    "videoTooLong": "ভিডিও {{count}}সেকেন্ডের কম হতে হবে",
+    "videoTooLong": "ভিডিও {{count}} সেকেন্ডের কম হতে হবে",
     "videoTooLarge": "ভিডিওটি খুব বড় (সর্বোচ্চ {{count}} MB)",
     "videoUploadFailed": "ভিডিও আপলোড করা যায়নি",
     "selectCategory": "একটি বিভাগ বাছুন",
@@ -273,7 +273,7 @@
     "alreadyGone": "এই কনটেন্ট আর উপলব্ধ নেই।",
     "typeComment": "মন্তব্য",
     "typeReply": "উত্তর",
-    "blockedBanner": "বারবার লঙ্ঘনের কারণে আপনি সাময়িকভাবে মন্তব্য থেকে ব্লক।"
+    "blockedBanner": "বারবার লঙ্ঘনের কারণে আপনাকে সাময়িকভাবে মন্তব্য করা থেকে ব্লক করা হয়েছে।"
   },
   "comments": {
     "title": "মন্তব্য",

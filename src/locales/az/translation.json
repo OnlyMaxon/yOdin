@@ -238,7 +238,7 @@
     "helper": "Köməkçi",
     "expert": "Bilici",
     "master": "Usta",
-    "guru": "Quru",
+    "guru": "Guru",
     "points": "Xallar: {{count}}"
   },
   "report": {
@@ -256,7 +256,7 @@
       "falseInfo": "Yanlış məlumat",
       "scam": "Fırıldaqçılıq və ya aldatma",
       "selfHarm": "İntihar və ya özünə zərər",
-      "ip": "Müəllif hüquqlarının pozulması",
+      "ip": "Əqli mülkiyyət hüquqlarının pozulması",
       "other": "Başqa səbəb"
     }
   },

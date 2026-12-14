@@ -60,6 +60,7 @@
     "title": "פיד",
     "empty": "עדיין אין דיונים. היה הראשון!",
     "replies_one": "{{count}} תגובה",
+    "replies_two": "{{count}} תגובות",
     "replies_other": "{{count}} תגובות",
     "emptyPosts": "אין עדיין פוסטים. היו הראשונים!",
     "allNations": "כל הלאומים"
