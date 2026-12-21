@@ -217,16 +217,24 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
 
       // Notify whoever is being answered: the parent reply's author for a
       // threaded reply, otherwise the question author.
+      //
+      // Not awaited into the failure path, like notifyMentions below it. The
+      // rules only check the question author's block list when a reply is
+      // written, so answering someone who blocked you succeeds — and then the
+      // notification addressed to them is refused by `hasBlockedMe`. Awaited
+      // bare, that refusal threw past the optimistic insert below: the reply
+      // was already in Firestore, but the author was shown an error and an
+      // empty box, and usually wrote the whole thing again.
       const recipientId = replyingTo?.authorId ?? discussion.authorId;
       if (recipientId !== profile.uid) {
-        await createNotification({
+        createNotification({
           toUserId: recipientId,
           fromUserId: profile.uid,
           fromUserName: `${profile.firstName} ${profile.lastName}`,
           fromUserPhoto: profile.photoURL ?? '',
           discussionId,
           discussionQuestion: discussion.question,
-        });
+        }).catch(() => {});
       }
 
       notifyMentions({
@@ -299,7 +307,13 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
       await acceptReply(discussionId, reply.id, reply.text, reply.authorName);
       setAcceptedReply(discussionId, reply.id, reply.text, reply.authorName);
       if (reply.authorId !== profile.uid) {
-        await createNotification(
+        // Best-effort, like every other notification. Awaited bare it sat
+        // inside this try: the accept is already written and irreversible by
+        // then — the rules make acceptedReplyId immutable — so a refused
+        // notification would roll the accept back on screen and raise an alert
+        // over a thread that is, in fact, answered. The notification is the
+        // smaller half of this operation and must not speak for the larger.
+        createNotification(
           {
             toUserId: reply.authorId,
             fromUserId: profile.uid,
@@ -309,7 +323,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
             discussionQuestion: discussion.question,
           },
           'accepted',
-        );
+        ).catch(() => {});
       }
     } catch (e: any) {
       setDiscussion(prevDiscussion);
@@ -411,7 +425,8 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
   function renderReply({ item }: { item: Reply }) {
     const isMe = item.authorId === profile?.uid;
     const isAccepted = item.id === discussion?.acceptedReplyId;
-    const isHighlighted = item.id === highlightedId;    const liked = item.likes?.includes(profile?.uid ?? '') ?? false;
+    const isHighlighted = item.id === highlightedId;
+    const liked = item.likes?.includes(profile?.uid ?? '') ?? false;
     const disliked = item.dislikes?.includes(profile?.uid ?? '') ?? false;
     const likeCount = item.likes?.length ?? 0;
     const dislikeCount = item.dislikes?.length ?? 0;
@@ -596,7 +611,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
             {discussion?.question ?? questionParam ?? t('discussion.title')}
           </Text>
           {!loading ? (
-            <Text style={styles.headerSubtitle}>{t('feed.replies', { count: replies.length })}</Text>
+            <Text style={styles.headerSubtitle}>{t('feed.replies', { count: visibleReplies.length })}</Text>
           ) : null}
         </View>
         <TouchableOpacity

@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { DocumentSnapshot } from 'firebase/firestore';
 import { useAuthStore } from '../store/useAuthStore';
 import { useFeedStore } from '../store/useFeedStore';
-import { fetchDiscussions, fetchTopQuestion, saveDiscussion, unsaveDiscussion, PAGE_SIZE } from '../services/discussionService';
+import { fetchDiscussions, fetchTopQuestion, saveDiscussion, unsaveDiscussion, fetchSavedFlags, PAGE_SIZE } from '../services/discussionService';
 import { searchDiscussions, AlgoliaHit } from '../services/algoliaService';
 import { createReport } from '../services/reportService';
 import ReportSheet from '../components/ReportSheet';
@@ -76,7 +76,9 @@ export default function ForumScreen({ navigation }: any) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [topQuestion, setTopQuestion] = useState<Discussion | null>(null);
   const [reportTarget, setReportTarget] = useState<Discussion | null>(null);
-  // Client-side filter over the loaded questions by whether they're solved.
+  // Solved/unsolved filter. Applied server-side — it becomes a `where` clause
+  // in fetchDiscussions and an Algolia facet in searchDiscussions, so changing
+  // it refetches rather than filtering what is already loaded.
   const [answerFilter, setAnswerFilter] = useState<'all' | 'answered' | 'unanswered'>('all');
   // Which cards have their attachments panel expanded (keyed by discussion id).
   const [expandedAttach, setExpandedAttach] = useState<Record<string, boolean>>({});
@@ -223,9 +225,13 @@ export default function ForumScreen({ navigation }: any) {
     setLoading(true);
     try {
       const { discussions: data, lastDoc: last } = await fetchDiscussions(selectedNations, answerFilter, lastDoc);
-      const useRecommendations = selectedNations.length === 0 && answerFilter === 'all' && !!profile?.nationality;
+      // Same condition as loadFeed, deliberately: this used to carry an extra
+      // `&& !!profile?.nationality`, so a user without one got a weighted first
+      // page and an unweighted second. A missing nationality only zeroes the
+      // `isOwn` term — recency, engagement and following still rank fine.
+      const useRecommendations = selectedNations.length === 0 && answerFilter === 'all';
       const sorted = useRecommendations
-        ? weightedSort(data, { myNationality: profile!.nationality, following: profile!.following ?? [] }, (d) => d.replyCount ?? 0)
+        ? weightedSort(data, { myNationality: profile?.nationality ?? '', following: profile?.following ?? [] }, (d) => d.replyCount ?? 0)
         : data;
       appendDiscussions(sorted);
       setLastDoc(last);
@@ -300,6 +306,22 @@ export default function ForumScreen({ navigation }: any) {
   // O(1) membership test per card instead of a per-row discussions.some() scan
   // (that was O(n²) across the whole list on every render).
   const storeIdSet = useMemo(() => new Set(discussions.map((d) => d.id)), [discussions]);
+
+  // Fill in the saved state for search results that aren't in the store. Without
+  // it the bookmark on such a card always started hollow, whatever the question's
+  // real state, and clearing a saved question from search took two taps: the
+  // first re-saved it (arrayUnion, a no-op) and only corrected the icon.
+  // Existing entries win over the fetched ones so a tap mid-flight isn't undone.
+  useEffect(() => {
+    const uid = profile?.uid;
+    const ids = algoliaHits.map((h) => h.objectID).filter((id) => !storeIdSet.has(id));
+    if (!uid || ids.length === 0) return;
+    let active = true;
+    fetchSavedFlags(ids, uid)
+      .then((flags) => { if (active) setSavedOverrides((prev) => ({ ...flags, ...prev })); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [algoliaHits, storeIdSet, profile?.uid]);
 
   function renderCard({ item }: { item: Discussion }) {
     const inStore = storeIdSet.has(item.id);
