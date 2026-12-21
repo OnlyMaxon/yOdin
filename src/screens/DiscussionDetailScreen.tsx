@@ -394,8 +394,21 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
   const stickToEnd = useRef(false);
 
   // Jump to a quoted message and briefly flash it (Telegram-style).
+  //
+  // Indexed against the list that is actually rendered. It used to search
+  // `replies`, which still holds everything useWithoutBlocked filters out, so
+  // the index addressed the wrong row at best — and past the end of the data at
+  // worst, where VirtualizedList throws `scrollToIndex out of range`. The
+  // onScrollToIndexFailed handler below does not catch that one: it covers a
+  // cell that has not been measured yet, and this invariant fires before it.
+  // Two replies from a blocked author ahead of the quoted one were enough.
+  //
+  // A quote whose message is not in the rendered list now simply does not jump.
+  // The quote itself still shows — hiding it would leave holes in the thread,
+  // and how a blocked person's text should appear inside somebody else's quote
+  // is a separate question from this crash.
   function scrollToMessage(id: string) {
-    const idx = replies.findIndex((r) => r.id === id);
+    const idx = visibleReplies.findIndex((r) => r.id === id);
     if (idx < 0) return;
     listRef.current?.scrollToIndex({ index: idx, viewPosition: 0.4, animated: true });
     setHighlightedId(id);
