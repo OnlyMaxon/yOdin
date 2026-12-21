@@ -18,8 +18,16 @@ from asc import env, token, get, API, ROOT
 
 PRIMARY_CATEGORY = 'SOCIAL_NETWORKING'
 SECONDARY_CATEGORY = 'TRAVEL'
-VERSION_STRING = '1.1.0'
-BUILD_NUMBER = '7'
+
+# Read from app.json rather than pinned here. These two drove PATCHes against
+# the live listing while still saying 1.1.0 (7) at build 13 -- a stale constant
+# in this file does not fail, it quietly writes the wrong version number to the
+# App Store. app.json is the thing a release actually bumps, so it is the thing
+# to read.
+with open(os.path.join(ROOT, 'app.json'), encoding='utf-8') as _f:
+    _EXPO = json.load(_f)['expo']
+VERSION_STRING = _EXPO['version']
+BUILD_NUMBER = _EXPO['ios']['buildNumber']
 SUBTITLE = 'Community for people abroad'
 KEYWORDS = 'expat,abroad,community,forum,immigrant,relocation,questions,answers,events,locals,diaspora'
 SUPPORT_URL = 'https://onlymaxon.com/apps/yodin/'
