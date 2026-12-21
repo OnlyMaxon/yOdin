@@ -13,7 +13,8 @@
       "bundleIdentifier": "app.yodin",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       },
       "associatedDomains": [
         "applinks:yodin.app"
@@ -70,7 +71,8 @@
         "expo-media-library",
         {
           "photosPermission": "Allow yOdin to access your photos to attach them to discussions and posts.",
-          "isAccessMediaLocationEnabled": false
+          "isAccessMediaLocationEnabled": false,
+          "savePhotosPermission": false
         }
       ],
       [
@@ -81,7 +83,71 @@
           "microphonePermission": false
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "ar",
+              "az",
+              "bn",
+              "cs",
+              "de",
+              "en",
+              "es",
+              "fa",
+              "fr",
+              "he",
+              "hi",
+              "id",
+              "it",
+              "ja",
+              "ko",
+              "ms",
+              "nl",
+              "pl",
+              "pt",
+              "ro",
+              "ru",
+              "sv",
+              "th",
+              "tr",
+              "uk",
+              "vi",
+              "zh"
+            ],
+            "android": [
+              "ar",
+              "az",
+              "bn",
+              "cs",
+              "de",
+              "en",
+              "es",
+              "fa",
+              "fr",
+              "he",
+              "hi",
+              "id",
+              "it",
+              "ja",
+              "ko",
+              "ms",
+              "nl",
+              "pl",
+              "pt",
+              "ro",
+              "ru",
+              "sv",
+              "th",
+              "tr",
+              "uk",
+              "vi",
+              "zh"
+            ]
+          }
+        }
+      ],
       "expo-font",
       "@react-native-community/datetimepicker",
       "./plugins/withTransparentNavigationBar",
@@ -112,6 +178,35 @@
         "projectId": "667ca167-3af3-415c-a811-758ca5aea1a4"
       }
     },
-    "owner": "onlymaxons-team"
+    "owner": "onlymaxons-team",
+    "locales": {
+      "ar": "./native-locales/ar.json",
+      "az": "./native-locales/az.json",
+      "bn": "./native-locales/bn.json",
+      "cs": "./native-locales/cs.json",
+      "de": "./native-locales/de.json",
+      "en": "./native-locales/en.json",
+      "es": "./native-locales/es.json",
+      "fa": "./native-locales/fa.json",
+      "fr": "./native-locales/fr.json",
+      "he": "./native-locales/he.json",
+      "hi": "./native-locales/hi.json",
+      "id": "./native-locales/id.json",
+      "it": "./native-locales/it.json",
+      "ja": "./native-locales/ja.json",
+      "ko": "./native-locales/ko.json",
+      "ms": "./native-locales/ms.json",
+      "nl": "./native-locales/nl.json",
+      "pl": "./native-locales/pl.json",
+      "pt": "./native-locales/pt.json",
+      "ro": "./native-locales/ro.json",
+      "ru": "./native-locales/ru.json",
+      "sv": "./native-locales/sv.json",
+      "th": "./native-locales/th.json",
+      "tr": "./native-locales/tr.json",
+      "uk": "./native-locales/uk.json",
+      "vi": "./native-locales/vi.json",
+      "zh": "./native-locales/zh.json"
+    }
   }
 }

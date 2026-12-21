@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "אפשרו ל-yOdin גישה לתמונות שלכם כדי לצרף אותן לדיונים ולפוסטים.",
+    "NSCameraUsageDescription": "אפשרו ל-yOdin גישה למצלמה כדי לצלם תמונות לפוסטים, לדיונים ולתמונת הפרופיל."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Ge yOdin åtkomst till dina foton så att du kan bifoga dem i diskussioner och inlägg.",
+    "NSCameraUsageDescription": "Ge yOdin åtkomst till kameran så att du kan ta foton till dina inlägg, diskussioner och din profilbild."
+  }
+}

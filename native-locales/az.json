@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Fotoları müzakirələrə və paylaşımlara əlavə etmək üçün yOdin-ə şəkillərinizə giriş icazəsi verin.",
+    "NSCameraUsageDescription": "Paylaşımlar, müzakirələr və profil şəkli üçün foto çəkmək üçün yOdin-ə kameraya giriş icazəsi verin."
+  }
+}

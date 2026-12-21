@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "اسمح لـ yOdin بالوصول إلى صورك لإرفاقها بالنقاشات والمنشورات.",
+    "NSCameraUsageDescription": "اسمح لـ yOdin باستخدام الكاميرا لالتقاط صور لمنشوراتك ونقاشاتك وصورة ملفك الشخصي."
+  }
+}

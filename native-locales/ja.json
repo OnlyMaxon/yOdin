@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "ディスカッションや投稿に写真を添付するため、yOdin に写真へのアクセスを許可してください。",
+    "NSCameraUsageDescription": "投稿・ディスカッション・プロフィール写真を撮影するため、yOdin にカメラへのアクセスを許可してください。"
+  }
+}

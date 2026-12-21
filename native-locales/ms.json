@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Benarkan yOdin mengakses foto anda untuk dilampirkan pada perbincangan dan kiriman.",
+    "NSCameraUsageDescription": "Benarkan yOdin menggunakan kamera untuk mengambil foto bagi kiriman, perbincangan dan gambar profil anda."
+  }
+}

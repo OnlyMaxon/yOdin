@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "允许 yOdin 访问您的照片，以便将照片添加到讨论和帖子中。",
+    "NSCameraUsageDescription": "允许 yOdin 使用相机，以便为您的帖子、讨论和头像拍摄照片。"
+  }
+}

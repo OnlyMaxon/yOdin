@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Allow yOdin to access your photos to attach them to discussions and posts.",
+    "NSCameraUsageDescription": "Allow yOdin to use your camera to take a photo for your posts, discussions and profile picture."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Izinkan yOdin mengakses foto Anda untuk melampirkannya ke diskusi dan postingan.",
+    "NSCameraUsageDescription": "Izinkan yOdin menggunakan kamera untuk mengambil foto bagi postingan, diskusi, dan foto profil Anda."
+  }
+}

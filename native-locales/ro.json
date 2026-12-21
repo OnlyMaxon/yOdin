@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Permite-i aplicației yOdin accesul la fotografii, ca să le atașezi la discuții și postări.",
+    "NSCameraUsageDescription": "Permite-i aplicației yOdin accesul la cameră, ca să faci fotografii pentru postări, discuții și poza de profil."
+  }
+}
