@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from '@react-navigation/native';
 import { logoutUser, updateUserProfile, deleteOwnAccount, getUserProfile, getReauthMethod } from '../services/authService';
 import { useBlockStore } from '../store/useBlockStore';
-import { TERMS_URL, PRIVACY_URL, shareProfileUrl } from '../config/links';
+import { TERMS_URL, PRIVACY_URL, SUPPORT_EMAIL, supportMailUrl, shareProfileUrl } from '../config/links';
 import { shareUrl } from '../services/share';
 import { uploadAvatar } from '../services/storageService';
 import { deleteDiscussion, unsaveDiscussion, fetchUserDiscussions, fetchSavedDiscussions } from '../services/discussionService';
@@ -803,6 +803,25 @@ export default function ProfileScreen({ navigation }: any) {
           </TouchableOpacity>
         </View>
 
+        {/* Support. Its own group rather than a row in the one above, because
+            the note underneath is the actual content: a row alone would show an
+            address with no indication that anyone reads it or when. The address
+            is printed as well as linked so a device without a configured mail
+            app still leaves something to copy. */}
+        <View style={styles.menuGroup}>
+          <TouchableOpacity
+            style={[styles.menuItem, styles.menuItemLast]}
+            onPress={() => Linking.openURL(supportMailUrl).catch(() => {})}
+          >
+            <View style={[styles.menuIconWrap, { backgroundColor: colors.accent + '18' }]}>
+              <Ionicons name="help-buoy-outline" size={18} color={colors.accent} />
+            </View>
+            <Text style={styles.menuItemText}>{t('support.title')}</Text>
+            <Ionicons name="mail-outline" size={15} color={colors.textSecondary} />
+          </TouchableOpacity>
+          <Text style={styles.menuNote}>{t('support.note', { email: SUPPORT_EMAIL })}</Text>
+        </View>
+
         <View style={{ flex: 1 }} />
 
         {/* Logout */}
@@ -1554,6 +1573,18 @@ function makeStyles(c: ColorPalette, topInset: number) {
       fontSize: Typography.fontSizeSM,
       color: c.textPrimary,
       fontWeight: Typography.fontWeightMedium,
+    },
+    // Sits inside the group, under its row, separated by the same hairline the
+    // rows use so it reads as part of the block rather than loose text.
+    menuNote: {
+      paddingHorizontal: 14,
+      paddingTop: 10,
+      paddingBottom: 12,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: c.border,
+      fontSize: Typography.fontSizeXS,
+      lineHeight: 17,
+      color: c.textSecondary,
     },
     menuBadge: {
       minWidth: 20,

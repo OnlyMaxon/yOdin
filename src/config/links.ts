@@ -12,6 +12,14 @@ export const TERMS_URL = `${SITE}/terms/`;
 export const PRIVACY_URL = `${SITE}/privacy/`;
 export const DELETE_ACCOUNT_URL = `${SITE}/delete-account/`;
 
+// Where complaints and questions go. Kept out of the locale files on purpose:
+// an address is not prose, and a translator mangling one character makes it
+// silently undeliverable. The locales interpolate it as {{email}}, and the
+// Support row shows it in full so a device with no mail app configured still
+// leaves the user something they can read and copy.
+export const SUPPORT_EMAIL = 'help@yodin.app';
+export const supportMailUrl = `mailto:${SUPPORT_EMAIL}`;
+
 // Which published revision of the terms the signup gate is accepting. Stored
 // with each new profile (`User.acceptedTermsVersion`) so we can tell who agreed
 // to what.

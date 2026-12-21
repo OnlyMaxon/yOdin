@@ -328,5 +328,9 @@
     "action": "Bagikan",
     "myProfile": "Bagikan profil saya",
     "profile": "{{name}} di yOdin"
+  },
+  "support": {
+    "title": "Dukungan",
+    "note": "Punya keluhan atau pertanyaan? Tulis ke {{email}} — kami menjawab dalam 5 hari kerja."
   }
 }

@@ -328,5 +328,9 @@
     "action": "Share",
     "myProfile": "Share my profile",
     "profile": "{{name}} on yOdin"
+  },
+  "support": {
+    "title": "Support",
+    "note": "Have a complaint or a question? Write to {{email}} and we will answer within 5 working days."
   }
 }

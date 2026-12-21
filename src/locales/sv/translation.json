@@ -328,5 +328,9 @@
     "action": "Dela",
     "myProfile": "Dela min profil",
     "profile": "{{name}} på yOdin"
+  },
+  "support": {
+    "title": "Support",
+    "note": "Har du ett klagomål eller en fråga? Mejla {{email}} — vi svarar inom 5 arbetsdagar."
   }
 }

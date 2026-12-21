@@ -329,5 +329,9 @@
     "action": "Sdílet",
     "myProfile": "Sdílet můj profil",
     "profile": "{{name}} na yOdin"
+  },
+  "support": {
+    "title": "Podpora",
+    "note": "Máte stížnost nebo dotaz? Napište na {{email}} — odpovíme do 5 pracovních dnů."
   }
 }

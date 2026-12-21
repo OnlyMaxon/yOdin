@@ -328,5 +328,9 @@
     "action": "Delen",
     "myProfile": "Mijn profiel delen",
     "profile": "{{name}} op yOdin"
+  },
+  "support": {
+    "title": "Support",
+    "note": "Heb je een klacht of een vraag? Mail naar {{email}} — we reageren binnen 5 werkdagen."
   }
 }

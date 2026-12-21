@@ -328,5 +328,9 @@
     "action": "Paylaş",
     "myProfile": "Profilimi paylaş",
     "profile": "yOdin-də {{name}}"
+  },
+  "support": {
+    "title": "Dəstək",
+    "note": "Şikayətiniz və ya sualınız var? {{email}} ünvanına yazın — 5 iş günü ərzində cavab verəcəyik."
   }
 }

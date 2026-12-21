@@ -328,5 +328,9 @@
     "action": "Paylaş",
     "myProfile": "Profilimi paylaş",
     "profile": "yOdin'de {{name}}"
+  },
+  "support": {
+    "title": "Destek",
+    "note": "Şikayetiniz veya sorunuz mu var? {{email}} adresine yazın — 5 iş günü içinde yanıtlıyoruz."
   }
 }

@@ -330,5 +330,9 @@
     "action": "Udostępnij",
     "myProfile": "Udostępnij mój profil",
     "profile": "{{name}} w yOdin"
+  },
+  "support": {
+    "title": "Pomoc",
+    "note": "Masz skargę albo pytanie? Napisz na {{email}} — odpowiemy w ciągu 5 dni roboczych."
   }
 }

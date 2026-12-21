@@ -328,5 +328,9 @@
     "action": "Partilhar",
     "myProfile": "Partilhar o meu perfil",
     "profile": "{{name}} no yOdin"
+  },
+  "support": {
+    "title": "Suporte",
+    "note": "Tem uma reclamação ou uma dúvida? Escreva para {{email}} e respondemos em até 5 dias úteis."
   }
 }

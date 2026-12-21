@@ -328,5 +328,9 @@
     "action": "Kongsi",
     "myProfile": "Kongsi profil saya",
     "profile": "{{name}} di yOdin"
+  },
+  "support": {
+    "title": "Sokongan",
+    "note": "Ada aduan atau soalan? Tulis ke {{email}} — kami menjawab dalam masa 5 hari bekerja."
   }
 }
