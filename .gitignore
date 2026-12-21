@@ -78,3 +78,6 @@ __pycache__/
 # config. Regenerate with
 #   npx firebase apps:sdkconfig ANDROID 1:411063608880:android:54f61679ba5bbfea28eff5 --out google-services.json
 google-services.json
+
+# Local secret values for the Functions emulator (see tests/forum.triggers.test.js)
+functions/.secret.local

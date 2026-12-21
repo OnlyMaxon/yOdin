@@ -6,7 +6,10 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "npm run test:rules && npm run test:triggers",
+    "test:rules": "firebase emulators:exec --project demo-yodin --only firestore \"node tests/forum.rules.test.js && node tests/notifications.rules.test.js\"",
+    "test:triggers": "npm --prefix functions run build && firebase emulators:exec --project demo-yodin --only firestore,functions \"node tests/forum.triggers.test.js\""
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -49,6 +52,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/react": "~19.2.4",
     "babel-preset-expo": "~57.0.0",
     "eas-cli": "^26.0.0",
