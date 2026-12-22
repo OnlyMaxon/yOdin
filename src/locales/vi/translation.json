@@ -238,7 +238,7 @@
     "helper": "Người trợ giúp",
     "expert": "Chuyên gia",
     "master": "Bậc thầy",
-    "guru": "Bậc thầy",
+    "guru": "Guru",
     "points": "Điểm: {{count}}"
   },
   "report": {
