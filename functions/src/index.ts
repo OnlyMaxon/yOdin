@@ -246,8 +246,43 @@ export const onUserFollowed = onDocumentUpdated('users/{uid}', async (event) => 
   // A failed read counts as blocked. Staying quiet costs a notice; guessing
   // the other way puts a push in front of someone who asked not to hear from
   // this person.
+  //
+  // Both lists are read, the recipient's and the follower's own, because
+  // firestore.rules closes both directions for every notification a client
+  // writes (`hasBlockedMe` and `blockedByMe`). A notice is the one thing that
+  // travels towards a person rather than away from them, so blocking someone
+  // has to stop you ringing their phone as surely as it stops them ringing
+  // yours — and a follow is a doorbell. The app hides the Follow button on a
+  // profile you blocked, so this direction is only reachable by writing to
+  // `following` directly; that is precisely the case the rules cannot see and
+  // this function can.
+  //
+  // The follower's own list is one read for every target in the batch, so it
+  // goes first and can answer for all of them at once.
+  const ownBlocks = await db
+    .collection(`users/${followerId}/blocked`)
+    .select()
+    .get()
+    .catch(() => null);
+  if (!ownBlocks) {
+    logger.warn('follow: notices withheld, own block list unreadable', {
+      followerId,
+    });
+    return;
+  }
+  const iBlocked = new Set(ownBlocks.docs.map((d) => d.id));
+
+  const mutual = added.filter((id) => !iBlocked.has(id));
+  if (mutual.length < added.length) {
+    logger.info('follow: notice withheld, the follower blocked the recipient', {
+      followerId,
+      withheld: added.length - mutual.length,
+    });
+  }
+  if (mutual.length === 0) return;
+
   const checked = await Promise.all(
-    added.map((toUserId) =>
+    mutual.map((toUserId) =>
       db
         .doc(`users/${toUserId}/blocked/${followerId}`)
         .get()
@@ -256,10 +291,10 @@ export const onUserFollowed = onDocumentUpdated('users/{uid}', async (event) => 
     ),
   );
   const targets = checked.filter((id): id is string => id !== null);
-  if (targets.length < added.length) {
+  if (targets.length < mutual.length) {
     logger.info('follow: notice withheld, recipient blocked the follower', {
       followerId,
-      withheld: added.length - targets.length,
+      withheld: mutual.length - targets.length,
     });
   }
   if (targets.length === 0) return;

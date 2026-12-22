@@ -2,14 +2,14 @@
   "expo": {
     "name": "yOdin",
     "slug": "yodin",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "orientation": "portrait",
     "scheme": "app.yodin",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "buildNumber": "13",
+      "buildNumber": "14",
       "bundleIdentifier": "app.yodin",
       "usesAppleSignIn": true,
       "infoPlist": {
@@ -22,7 +22,7 @@
     },
     "android": {
       "package": "app.yodin",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#6C35DE"
