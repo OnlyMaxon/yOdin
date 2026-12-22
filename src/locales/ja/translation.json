@@ -328,5 +328,9 @@
     "action": "共有",
     "myProfile": "プロフィールを共有",
     "profile": "yOdin の {{name}}"
+  },
+  "support": {
+    "title": "サポート",
+    "note": "ご意見やご質問がありますか？{{email}} までご連絡ください。5営業日以内に返信します。"
   }
 }

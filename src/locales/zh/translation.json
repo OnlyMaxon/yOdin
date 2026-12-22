@@ -328,5 +328,9 @@
     "action": "分享",
     "myProfile": "分享我的个人资料",
     "profile": "{{name}} 在 yOdin"
+  },
+  "support": {
+    "title": "帮助与反馈",
+    "note": "有投诉或疑问？请发信至 {{email}}，我们会在 5 个工作日内回复。"
   }
 }

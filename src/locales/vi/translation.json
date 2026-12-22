@@ -328,5 +328,9 @@
     "action": "Chia sẻ",
     "myProfile": "Chia sẻ hồ sơ của tôi",
     "profile": "{{name}} trên yOdin"
+  },
+  "support": {
+    "title": "Hỗ trợ",
+    "note": "Bạn có khiếu nại hoặc câu hỏi? Hãy viết tới {{email}} — chúng tôi trả lời trong vòng 5 ngày làm việc."
   }
 }

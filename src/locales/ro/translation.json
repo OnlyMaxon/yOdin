@@ -329,5 +329,9 @@
     "action": "Distribuie",
     "myProfile": "Distribuie profilul meu",
     "profile": "{{name}} pe yOdin"
+  },
+  "support": {
+    "title": "Asistență",
+    "note": "Ai o reclamație sau o întrebare? Scrie la {{email}} — răspundem în 5 zile lucrătoare."
   }
 }

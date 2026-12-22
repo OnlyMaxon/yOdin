@@ -328,5 +328,9 @@
     "action": "공유",
     "myProfile": "내 프로필 공유",
     "profile": "yOdin의 {{name}}"
+  },
+  "support": {
+    "title": "고객지원",
+    "note": "불만이나 문의가 있으신가요? {{email}}으로 보내주시면 영업일 기준 5일 이내에 답변드립니다."
   }
 }
