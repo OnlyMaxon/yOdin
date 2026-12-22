@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Povolte aplikaci yOdin přístup k fotkám, abyste je mohli přikládat k diskuzím a příspěvkům.",
+    "NSCameraUsageDescription": "Povolte aplikaci yOdin přístup k fotoaparátu, abyste mohli pořídit fotku pro příspěvky, diskuze a profilový obrázek."
+  }
+}

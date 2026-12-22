@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Autorisez yOdin à accéder à vos photos pour les joindre à vos discussions et publications.",
+    "NSCameraUsageDescription": "Autorisez yOdin à utiliser votre appareil photo pour vos publications, vos discussions et votre photo de profil."
+  }
+}

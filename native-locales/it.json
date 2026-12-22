@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Consenti a yOdin di accedere alle tue foto per allegarle a discussioni e post.",
+    "NSCameraUsageDescription": "Consenti a yOdin di usare la fotocamera per scattare foto per i tuoi post, le discussioni e l'immagine del profilo."
+  }
+}

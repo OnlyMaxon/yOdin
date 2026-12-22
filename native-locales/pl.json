@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Zezwól aplikacji yOdin na dostęp do zdjęć, aby dołączać je do dyskusji i postów.",
+    "NSCameraUsageDescription": "Zezwól aplikacji yOdin na dostęp do aparatu, aby robić zdjęcia do postów, dyskusji i zdjęcia profilowego."
+  }
+}

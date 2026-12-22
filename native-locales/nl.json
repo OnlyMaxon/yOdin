@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Geef yOdin toegang tot je foto's om ze aan discussies en berichten toe te voegen.",
+    "NSCameraUsageDescription": "Geef yOdin toegang tot je camera om foto's te maken voor je berichten, discussies en profielfoto."
+  }
+}

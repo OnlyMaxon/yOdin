@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "আলোচনা ও পোস্টে ছবি যুক্ত করতে yOdin-কে আপনার ছবিতে প্রবেশাধিকার দিন।",
+    "NSCameraUsageDescription": "পোস্ট, আলোচনা ও প্রোফাইল ছবির জন্য ছবি তুলতে yOdin-কে ক্যামেরার অনুমতি দিন।"
+  }
+}

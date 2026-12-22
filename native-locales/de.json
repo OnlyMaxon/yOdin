@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Erlaube yOdin den Zugriff auf deine Fotos, um sie an Diskussionen und Beiträge anzuhängen.",
+    "NSCameraUsageDescription": "Erlaube yOdin den Zugriff auf deine Kamera, um Fotos für Beiträge, Diskussionen und dein Profilbild aufzunehmen."
+  }
+}

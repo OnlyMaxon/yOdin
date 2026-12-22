@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Permita que o yOdin acesse suas fotos para anexá-las a discussões e publicações.",
+    "NSCameraUsageDescription": "Permita que o yOdin use sua câmera para tirar fotos para suas publicações, discussões e foto de perfil."
+  }
+}

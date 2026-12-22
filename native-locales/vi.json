@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Cho phép yOdin truy cập ảnh của bạn để đính kèm vào thảo luận và bài viết.",
+    "NSCameraUsageDescription": "Cho phép yOdin dùng máy ảnh để chụp ảnh cho bài viết, thảo luận và ảnh hồ sơ của bạn."
+  }
+}
