@@ -217,16 +217,24 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
 
       // Notify whoever is being answered: the parent reply's author for a
       // threaded reply, otherwise the question author.
+      //
+      // Not awaited into the failure path, like notifyMentions below it. The
+      // rules only check the question author's block list when a reply is
+      // written, so answering someone who blocked you succeeds — and then the
+      // notification addressed to them is refused by `hasBlockedMe`. Awaited
+      // bare, that refusal threw past the optimistic insert below: the reply
+      // was already in Firestore, but the author was shown an error and an
+      // empty box, and usually wrote the whole thing again.
       const recipientId = replyingTo?.authorId ?? discussion.authorId;
       if (recipientId !== profile.uid) {
-        await createNotification({
+        createNotification({
           toUserId: recipientId,
           fromUserId: profile.uid,
           fromUserName: `${profile.firstName} ${profile.lastName}`,
           fromUserPhoto: profile.photoURL ?? '',
           discussionId,
           discussionQuestion: discussion.question,
-        });
+        }).catch(() => {});
       }
 
       notifyMentions({
@@ -299,7 +307,13 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
       await acceptReply(discussionId, reply.id, reply.text, reply.authorName);
       setAcceptedReply(discussionId, reply.id, reply.text, reply.authorName);
       if (reply.authorId !== profile.uid) {
-        await createNotification(
+        // Best-effort, like every other notification. Awaited bare it sat
+        // inside this try: the accept is already written and irreversible by
+        // then — the rules make acceptedReplyId immutable — so a refused
+        // notification would roll the accept back on screen and raise an alert
+        // over a thread that is, in fact, answered. The notification is the
+        // smaller half of this operation and must not speak for the larger.
+        createNotification(
           {
             toUserId: reply.authorId,
             fromUserId: profile.uid,
@@ -309,7 +323,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
             discussionQuestion: discussion.question,
           },
           'accepted',
-        );
+        ).catch(() => {});
       }
     } catch (e: any) {
       setDiscussion(prevDiscussion);
@@ -380,8 +394,21 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
   const stickToEnd = useRef(false);
 
   // Jump to a quoted message and briefly flash it (Telegram-style).
+  //
+  // Indexed against the list that is actually rendered. It used to search
+  // `replies`, which still holds everything useWithoutBlocked filters out, so
+  // the index addressed the wrong row at best — and past the end of the data at
+  // worst, where VirtualizedList throws `scrollToIndex out of range`. The
+  // onScrollToIndexFailed handler below does not catch that one: it covers a
+  // cell that has not been measured yet, and this invariant fires before it.
+  // Two replies from a blocked author ahead of the quoted one were enough.
+  //
+  // A quote whose message is not in the rendered list now simply does not jump.
+  // The quote itself still shows — hiding it would leave holes in the thread,
+  // and how a blocked person's text should appear inside somebody else's quote
+  // is a separate question from this crash.
   function scrollToMessage(id: string) {
-    const idx = replies.findIndex((r) => r.id === id);
+    const idx = visibleReplies.findIndex((r) => r.id === id);
     if (idx < 0) return;
     listRef.current?.scrollToIndex({ index: idx, viewPosition: 0.4, animated: true });
     setHighlightedId(id);
@@ -411,7 +438,8 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
   function renderReply({ item }: { item: Reply }) {
     const isMe = item.authorId === profile?.uid;
     const isAccepted = item.id === discussion?.acceptedReplyId;
-    const isHighlighted = item.id === highlightedId;    const liked = item.likes?.includes(profile?.uid ?? '') ?? false;
+    const isHighlighted = item.id === highlightedId;
+    const liked = item.likes?.includes(profile?.uid ?? '') ?? false;
     const disliked = item.dislikes?.includes(profile?.uid ?? '') ?? false;
     const likeCount = item.likes?.length ?? 0;
     const dislikeCount = item.dislikes?.length ?? 0;
@@ -596,7 +624,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
             {discussion?.question ?? questionParam ?? t('discussion.title')}
           </Text>
           {!loading ? (
-            <Text style={styles.headerSubtitle}>{t('feed.replies', { count: replies.length })}</Text>
+            <Text style={styles.headerSubtitle}>{t('feed.replies', { count: visibleReplies.length })}</Text>
           ) : null}
         </View>
         <TouchableOpacity

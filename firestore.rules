@@ -230,9 +230,20 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow delete: if request.auth != null
         && resource.data.toUserId == request.auth.uid;
+      // Both block lists are checked, not just the recipient's. Everywhere else
+      // a block is a filter — each side stops seeing the other's content, and
+      // one direction is all a reader needs. A notification is the one thing
+      // that travels the other way: it is the sender reaching into somebody
+      // else's inbox and onto their lock screen. So `hasBlockedMe` stops
+      // someone the recipient blocked, and `blockedByMe` stops the mirror case
+      // — mentioning, or replying to, a person you blocked yourself. Without
+      // the second, blocking someone still left you a way to put your name in
+      // front of them: type their @handle into a question and the push lands.
+      // Nobody reaches a handle like that by accident; it has to be typed.
       allow create: if request.auth != null
         && request.resource.data.fromUserId == request.auth.uid
         && !hasBlockedMe(request.resource.data.toUserId)
+        && !blockedByMe(request.resource.data.toUserId)
         && request.resource.data.toUserId is string
         && request.resource.data.fromUserName is string
         && request.resource.data.fromUserName.size() <= 100
@@ -331,6 +342,13 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(uid)/blocked/$(request.auth.uid));
     }
 
+    // The mirror of the above: did *I* block them. Named to match the client's
+    // own `blockedByMe`. Only notifications consult both lists — see the
+    // comment on their create rule for why that one is different.
+    function blockedByMe(uid) {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(uid));
+    }
+
     // Moderator status is carried by a Firebase custom claim on the ID token.
     function isModerator() {
       return request.auth != null && request.auth.token.moderator == true;
@@ -358,7 +376,16 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['acceptedReplyId', 'acceptedReplyText', 'acceptedReplyAuthorName', 'isAnswered'])
         && request.resource.data.isAnswered == true
-        && resource.data.get('acceptedReplyId', null) == null;
+        && resource.data.get('acceptedReplyId', null) == null
+        // The copy is bounded like the thing it copies. The reply itself is
+        // capped at 1000 characters on create, but this denormalized duplicate
+        // is written by the client as free-form text, so without these two the
+        // question author could grow their own question document to the 1 MB
+        // limit — and every forum page then pays for it, fifteen cards at a
+        // time, on a field the card only ever shows three lines of.
+        // 401 = firstName + ' ' + lastName at the sizes profileWithinLimits allows.
+        && request.resource.data.get('acceptedReplyText', '').size() <= 1000
+        && request.resource.data.get('acceptedReplyAuthorName', '').size() <= 401;
     }
 
     // savedBy update: user can only add or remove their own UID.

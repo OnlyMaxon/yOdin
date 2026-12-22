@@ -65,12 +65,23 @@ export const onDiscussionCreated = onDocumentCreated(
     // after that call simply does not run. The author correction is the half
     // that must not be skippable by an outage; a missing feed score only costs
     // the question some reach.
+    // Logged rather than swallowed: the rules force feedScore to 0 on create,
+    // so this write is the only thing that ever gives a question a real score.
+    // If it fails there is no retry anywhere, and the question stays at 0 —
+    // below every live question in the forum, which orders by feedScore — for
+    // the rest of its life, invisibly. A silent catch here is a question that
+    // simply never appears.
     await db.doc(`discussions/${event.params.docId}`)
       .update({
         feedScore: hotScore(0, createdMs(data)),
         ...(truth ? corrections(data, truth) : {}),
       })
-      .catch(() => {});
+      .catch((err: unknown) => {
+        logger.error('discussion created: feedScore not set, question will not surface', {
+          discussionId: event.params.docId,
+          err: String(err),
+        });
+      });
 
     await getClient().saveObject({
       indexName: INDEX,
@@ -367,6 +378,16 @@ export const onDiscussionUpdated = onDocumentUpdated(
       } catch {
         // Point award is best-effort; a failure must not block the Algolia sync.
       }
+    } else if (before.acceptedReplyId && !after.acceptedReplyId) {
+      // The other direction: onReplyDeleted reopened the question because its
+      // accepted answer was removed. The index keeps its own copy of that
+      // answer, and search results are built straight from the hit for any
+      // question not already in the client's store — so without this leg the
+      // removed text would go on being shown in search long after it had been
+      // cleared from the document.
+      updates.acceptedReplyId = '';
+      updates.acceptedReplyText = '';
+      updates.acceptedReplyAuthorName = '';
     }
 
     // Account deletion blanks the accepted answer's author without touching
@@ -462,12 +483,65 @@ export const onReplyDeleted = onDocumentDeleted(
   async (event) => {
     const r = event.data?.data();
     const votes = (r?.likes?.length ?? 0) + (r?.dislikes?.length ?? 0);
-    await db.doc(`discussions/${event.params.discussionId}`)
+    const discRef = db.doc(`discussions/${event.params.discussionId}`);
+    await discRef
       .update({
         replyCount: FieldValue.increment(-1),
         engagement: FieldValue.increment(-(1 + votes)),
       })
       .catch(() => {});
+
+    // Reopening the question when its accepted answer is deleted has to happen
+    // here, because no client can do it: `acceptedReplyUpdate` in
+    // firestore.rules only lets the field be written while it is still null, so
+    // once set it is immutable to the question author and to moderators alike.
+    //
+    // Left alone, a moderator removing a reported accepted answer leaves the
+    // removed text still rendered on the forum card, the question stuck in the
+    // "answered" filter, and the thread closed to new replies for good — the
+    // one action whose whole point is that the content disappears.
+    const snap = await discRef.get().catch(() => null);
+    if (!snap?.exists || snap.get('acceptedReplyId') !== event.params.replyId) return;
+
+    await discRef
+      .update({
+        acceptedReplyId: FieldValue.delete(),
+        acceptedReplyText: FieldValue.delete(),
+        acceptedReplyAuthorName: FieldValue.delete(),
+        isAnswered: false,
+      })
+      .catch((err: unknown) => {
+        logger.error('reply deleted: could not reopen the question', {
+          discussionId: event.params.discussionId,
+          err: String(err),
+        });
+      });
+
+    // And the reputation goes back with it. onDiscussionUpdated grants +1 on
+    // every transition of acceptedReplyId to a new value, so without this the
+    // reopen above would turn into a points faucet: accept, let the author
+    // delete the answer, accept again, repeat. Taking the point back also
+    // stands on its own — an answer a moderator removed should not keep
+    // earning reputation.
+    //
+    // Floored at zero in a transaction rather than a bare increment(-1),
+    // because the award itself is best-effort (its failure is swallowed in
+    // onDiscussionUpdated) and an unmatched decrement would otherwise show a
+    // negative score on the profile.
+    const authorId = str(r?.authorId);
+    if (!authorId || authorId === DELETED_ID) return;
+    const userRef = db.doc(`users/${authorId}`);
+    await db.runTransaction(async (tx) => {
+      const u = await tx.get(userRef);
+      if (!u.exists) return;
+      const points = Number(u.get('points') ?? 0);
+      tx.update(userRef, { points: Math.max(0, points - 1) });
+    }).catch((err: unknown) => {
+      logger.warn('reply deleted: could not take the point back', {
+        authorId,
+        err: String(err),
+      });
+    });
   },
 );
 

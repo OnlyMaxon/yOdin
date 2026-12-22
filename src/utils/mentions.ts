@@ -5,7 +5,13 @@
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 // A mention is @username preceded by start-of-text or a non-word char, so the
 // "@" inside an email (foo@bar) is not treated as a mention.
-const MENTION_RE = /(^|[^a-zA-Z0-9_])@([a-zA-Z0-9_]{3,20})/g;
+//
+// The trailing lookahead matters: usernames are capped at 20 characters, and
+// without it "@" followed by 21 word characters matched the first 20 and
+// notified whoever owns *that* handle — a different person from the one the
+// writer was typing at. Now an over-long run matches nothing, which is the
+// honest answer, since no such username can exist.
+const MENTION_RE = /(^|[^a-zA-Z0-9_])@([a-zA-Z0-9_]{3,20})(?![a-zA-Z0-9_])/g;
 
 const MAX_MENTIONS_PER_MESSAGE = 10;
 

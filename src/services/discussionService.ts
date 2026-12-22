@@ -17,6 +17,7 @@ import {
   arrayRemove,
   writeBatch,
   QueryConstraint,
+  documentId,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { deleteStorageFolder } from './storageService';
@@ -111,6 +112,26 @@ export async function fetchSavedDiscussions(uid: string): Promise<Discussion[]> 
     ),
   );
   return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Discussion));
+}
+
+// Whether `uid` has saved each of the given questions. Search results come from
+// Algolia, which carries no savedBy, so a question found by search that is not
+// already in the store has no saved state to render until this fills it in.
+// Batched by document id — one query per 30 ids, not one read per card.
+export async function fetchSavedFlags(
+  ids: string[],
+  uid: string,
+): Promise<Record<string, boolean>> {
+  const out: Record<string, boolean> = {};
+  for (let i = 0; i < ids.length; i += 30) {
+    const snap = await getDocs(
+      query(collection(db, 'discussions'), where(documentId(), 'in', ids.slice(i, i + 30))),
+    );
+    snap.docs.forEach((d) => {
+      out[d.id] = ((d.data().savedBy as string[] | undefined) ?? []).includes(uid);
+    });
+  }
+  return out;
 }
 
 export async function addReply(
