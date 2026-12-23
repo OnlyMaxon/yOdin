@@ -1,0 +1,14 @@
+# graphify project config — see `graphify --help` / rcfile docs.
+
+# Firebase Security Rules are not a language graphify knows, so `.rules` files
+# were silently unclassified: firestore.rules and storage.rules had ZERO nodes
+# in the graph, and the only rules material was the prose in ARCHITECTURE.md §10
+# — which can drift from the rule bodies it describes. That is the worst gap to
+# have, because for a security question the rule body IS the answer.
+#
+# The rules DSL is close enough to TypeScript that tree-sitter recovers every
+# top-level `function isVerified() { return ...; }` predicate with real line
+# numbers. It cannot parse `match /path {}` / `allow read: if ...` blocks and
+# reports a syntax error around the first one — that warning is expected and the
+# partial extraction is the point.
+language.rules=.ts
