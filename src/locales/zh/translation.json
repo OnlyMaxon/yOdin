@@ -192,7 +192,8 @@
     "videoTooLarge": "视频过大（最大 {{count}} MB）",
     "videoUploadFailed": "视频上传失败",
     "selectCategory": "请选择分类",
-    "galleryPermission": "在设置中启用相册访问权限"
+    "galleryPermission": "在设置中启用相册访问权限",
+    "cameraPermission": "在设置中启用相机访问权限"
   },
   "categories": {
     "all": "全部",
@@ -316,7 +317,9 @@
     "blockedTitle": "你已屏蔽该账号",
     "blockedExplainer": "对方的帖子和回复对你隐藏，也无法联系你。解除屏蔽后可重新查看其主页。",
     "failedTitle": "出了点问题",
-    "failed": "无法更新屏蔽状态，请重试。"
+    "failed": "无法更新屏蔽状态，请重试。",
+    "blockedByTitle": "该账号已屏蔽你",
+    "blockedByExplainer": "你将不再看到对方的帖子和回复，也无法回复或提及对方。"
   },
   "terms": {
     "title": "使用条款",

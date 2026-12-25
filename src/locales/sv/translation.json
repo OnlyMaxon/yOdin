@@ -192,7 +192,8 @@
     "videoTooLarge": "Videon är för stor (max {{count}} MB)",
     "videoUploadFailed": "Det gick inte att ladda upp videon",
     "selectCategory": "Välj en kategori",
-    "galleryPermission": "Aktivera galleriåtkomst i Inställningar"
+    "galleryPermission": "Aktivera galleriåtkomst i Inställningar",
+    "cameraPermission": "Aktivera kameraåtkomst i Inställningar"
   },
   "categories": {
     "all": "Allt",
@@ -316,7 +317,9 @@
     "blockedTitle": "Du har blockerat det här kontot",
     "blockedExplainer": "Personens inlägg och svar är dolda för dig, och hen når dig inte. Avblockera för att se profilen igen.",
     "failedTitle": "Något gick fel",
-    "failed": "Det gick inte att uppdatera blockeringen. Försök igen."
+    "failed": "Det gick inte att uppdatera blockeringen. Försök igen.",
+    "blockedByTitle": "Det här kontot har blockerat dig",
+    "blockedByExplainer": "Du ser inte längre personens inlägg och svar, och du kan inte svara eller nämna hen."
   },
   "terms": {
     "title": "Användarvillkor",

@@ -193,7 +193,8 @@
     "videoTooLarge": "Video je příliš velké (max. {{count}} MB)",
     "videoUploadFailed": "Video se nepodařilo nahrát",
     "selectCategory": "Vyber kategorii",
-    "galleryPermission": "Povolte přístup ke galerii v Nastavení"
+    "galleryPermission": "Povolte přístup ke galerii v Nastavení",
+    "cameraPermission": "Povolte přístup ke kameře v Nastavení"
   },
   "categories": {
     "all": "Vše",
@@ -317,7 +318,9 @@
     "blockedTitle": "Tento účet jsi zablokoval",
     "blockedExplainer": "Jeho příspěvky a odpovědi jsou pro tebe skryté a nemůže se k tobě dostat. Odblokuj ho, aby ses znovu dostal na profil.",
     "failedTitle": "Něco se pokazilo",
-    "failed": "Blokování se nepodařilo změnit. Zkus to prosím znovu."
+    "failed": "Blokování se nepodařilo změnit. Zkus to prosím znovu.",
+    "blockedByTitle": "Tento účet tě zablokoval",
+    "blockedByExplainer": "Jeho příspěvky a odpovědi už nevidíš a nemůžeš mu odpovědět ani ho zmínit."
   },
   "terms": {
     "title": "Podmínky použití",

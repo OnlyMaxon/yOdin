@@ -37,7 +37,6 @@ firestore-debug.log
 # Editor temp files
 *.swp
 *.swo
-
 # local env files
 .env
 .env.local
@@ -81,3 +80,9 @@ google-services.json
 
 # Local secret values for the Functions emulator (see tests/forum.triggers.test.js)
 functions/.secret.local
+
+# Code-audit write-ups. A working document for going through findings together,
+# not a deliverable: it names the holes that are still open and quotes their
+# exact file:line, so it reads as a map of where to attack. Local for the same
+# reason the service account key is. The glob covers later audits too.
+AUDIT-*.md

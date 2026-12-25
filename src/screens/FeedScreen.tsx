@@ -22,7 +22,7 @@ import { createReport } from '../services/reportService';
 import ReportSheet from '../components/ReportSheet';
 import { fetchTopQuestion } from '../services/discussionService';
 import { getFlagEmoji } from '../utils/flagEmoji';
-import { useCountryName, useStoredCountryName } from '../utils/countryName';
+import { useCountryName, useStoredCountryName, storedCountryFlag as storedFlag } from '../utils/countryName';
 import { formatTime } from '../utils/formatTime';
 import { Post, PostCategory, POST_CATEGORIES, Discussion, ReportReason } from '../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,7 +45,6 @@ import QuestionOfDayCard from '../components/QuestionOfDayCard';
 import EmptyState from '../components/EmptyState';
 import { weightedSort } from '../utils/weightedSort';
 import { useWithoutBlocked } from '../hooks/useWithoutBlocked';
-import { COUNTRIES } from '../data/countries';
 import { MAX_NATION_FILTER } from '../constants/nationFilter';
 
 const FILTERS: FeedFilter[] = ['all', ...POST_CATEGORIES];
@@ -63,7 +62,7 @@ export default function FeedScreen({ navigation }: any) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, insets.top), [colors, insets.top]);
-  const { profile } = useAuthStore();
+  const profile = useAuthStore((s) => s.profile);
   const { posts, filter, setFilter, setPosts, appendPosts, setLoading, isLoading, setHasMore, hasMore, removePost, setPostVote, togglePostSaved, toggleParticipant } = usePostStore();
   const visiblePosts = useWithoutBlocked(posts, (p) => p.authorId);
   const [refreshing, setRefreshing] = useState(false);
@@ -91,19 +90,41 @@ export default function FeedScreen({ navigation }: any) {
     const unsub = navigation.getParent()?.addListener('tabPress', () => {
       if (!navigation.isFocused()) return;
       prevScrollY.current = 0;
-      Animated.timing(filterAnim, { toValue: 1, duration: 200, useNativeDriver: false }).start();
+      // Through the same guard, or the ref would still read "hidden" while the bar
+      // was visible — and the next scroll down would then decline to hide it.
+      setFilterShown(true);
     });
     return unsub;
   }, [navigation]);
 
+  // The bar animates maxHeight, which is a layout property and therefore cannot
+  // run on the native driver at all — so every frame of it costs JS-thread time,
+  // on the same thread that is laying out incoming cells. Moving it to a
+  // transform would make it native, but that changes the layout: maxHeight lets
+  // the list below rise as the bar collapses, a translate would leave a gap. Not
+  // a change to make without a device to look at.
+  //
+  // What is safe is not starting the animation when it is already where it is
+  // going. This fired on every qualifying scroll event — sixty times a second
+  // while scrolling — restarting a timing animation that was already at its
+  // target. Now it runs twice per direction change.
+  const filterShown = useRef(true);
+
+  function setFilterShown(show: boolean) {
+    if (filterShown.current === show) return;
+    filterShown.current = show;
+    Animated.timing(filterAnim, {
+      toValue: show ? 1 : 0,
+      duration: show ? 200 : 180,
+      useNativeDriver: false,
+    }).start();
+  }
+
   function handleScroll(e: any) {
     const y = e.nativeEvent.contentOffset.y;
     const diff = y - prevScrollY.current;
-    if (diff > 8 && y > 40) {
-      Animated.timing(filterAnim, { toValue: 0, duration: 180, useNativeDriver: false }).start();
-    } else if (diff < -8) {
-      Animated.timing(filterAnim, { toValue: 1, duration: 200, useNativeDriver: false }).start();
-    }
+    if (diff > 8 && y > 40) setFilterShown(false);
+    else if (diff < -8) setFilterShown(true);
     prevScrollY.current = y;
   }
 
@@ -497,7 +518,7 @@ export default function FeedScreen({ navigation }: any) {
                 onPress={() => toggleNation(nation)}
               >
                 <Text style={[styles.chipText, styles.chipTextActive]}>
-                  {COUNTRIES.find((c) => c.name === nation)?.flag ?? '🏳️'} {storedName(nation)}  ✕
+                  {storedFlag(nation)} {storedName(nation)}  ✕
                 </Text>
               </TouchableOpacity>
             ))}

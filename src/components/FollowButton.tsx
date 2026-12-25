@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import Text from './AppText';
 import { useTranslation } from 'react-i18next';
@@ -13,10 +13,10 @@ interface Props {
   large?: boolean;
 }
 
-export default function FollowButton({ targetUid, large }: Props) {
+function FollowButton({ targetUid, large }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const profile = useAuthStore((s) => s.profile);
   const setProfile = useAuthStore((s) => s.setProfile);
   const [busy, setBusy] = useState(false);
@@ -93,3 +93,5 @@ function makeStyles(c: ColorPalette) {
     txtFollowing: { color: c.textSecondary },
   });
 }
+
+export default React.memo(FollowButton);

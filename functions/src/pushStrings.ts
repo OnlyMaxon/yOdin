@@ -168,6 +168,16 @@ export const PUSH_STRINGS: Record<string, Record<string, string>> = {
     removed: "Kandungan anda telah dibuang oleh moderator kerana melanggar peraturan.",
     blocked: "Anda tidak boleh mengulas atau membalas selama {{count}} hari kerana pelanggaran berulang.",
   },
+  ne: {
+    reply: "ले तपाईंको छलफलमा जवाफ दिनुभयो",
+    accepted: "ले तपाईंको जवाफ स्वीकार गर्नुभयो",
+    participant: "तपाईंको कार्यक्रममा आउँदै",
+    event: "ले नयाँ कार्यक्रम राख्नुभयो",
+    mention: "ले तपाईंलाई उल्लेख गर्नुभयो",
+    follow: "ले तपाईंलाई फलो गर्न थाल्नुभयो",
+    removed: "नियम उल्लंघन गरेकाले तपाईंको सामग्री मोडरेटरले हटाए।",
+    blocked: "पटक-पटकको उल्लंघनका कारण तपाईं {{count}} दिनसम्म टिप्पणी वा जवाफ दिन सक्नुहुन्न।",
+  },
   nl: {
     reply: "heeft gereageerd op jouw discussie",
     accepted: "heeft je antwoord geaccepteerd",
@@ -257,6 +267,16 @@ export const PUSH_STRINGS: Record<string, Record<string, string>> = {
     follow: "підписався на вас",
     removed: "Твій вміст видалено модератором за порушення правил.",
     blocked: "Ти не можеш коментувати чи відповідати {{count}} днів через повторні порушення.",
+  },
+  ur: {
+    reply: "نے آپ کی گفتگو میں جواب دیا",
+    accepted: "نے آپ کا جواب منظور کیا",
+    participant: "آپ کی تقریب میں آ رہے ہیں",
+    event: "نے نئی تقریب شائع کی",
+    mention: "نے آپ کا ذکر کیا",
+    follow: "نے آپ کو فالو کرنا شروع کیا",
+    removed: "قواعد کی خلاف ورزی پر آپ کا مواد ایک موڈریٹر نے ہٹا دیا۔",
+    blocked: "بار بار خلاف ورزی کی وجہ سے آپ {{count}} دن تک تبصرہ یا جواب نہیں کر سکتے۔",
   },
   vi: {
     reply: "đã trả lời cuộc thảo luận của bạn",

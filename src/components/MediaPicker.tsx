@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Image,
@@ -33,7 +33,7 @@ interface Props {
 export default function MediaPicker({ images, onChangeImages, video, onChangeVideo, maxPhotos }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [busy, setBusy] = useState(false);
 

@@ -55,6 +55,17 @@ export default function UserProfileScreen({ route, navigation }: any) {
   const followedAtLoad = useRef(false);
 
   const blockedByMe = useBlockStore((st) => st.blocked.includes(userId));
+  // The other direction, which this screen used to ignore entirely. `blockedBy`
+  // was read nowhere outside useWithoutBlocked, so lists hid a blocker's content
+  // while their profile served all of it: their posts, their questions, their
+  // whole history. Reachable from an old notification, a mention, a shared
+  // yodin.app/u/ link, or a mutual's follower list.
+  //
+  // Terms of Use §5 and the privacy policy both say the two of you stop seeing
+  // each other's content, so the content goes. The header stays: you have to be
+  // able to see whose profile you landed on, and the same name, handle, bio and
+  // avatar are already public on the share page for anyone at all.
+  const blockedMe = useBlockStore((st) => st.blockedBy.includes(userId));
   const blockAction = useBlockStore((st) => st.block);
   const unblockAction = useBlockStore((st) => st.unblock);
 
@@ -259,7 +270,13 @@ export default function UserProfileScreen({ route, navigation }: any) {
                   </TouchableOpacity>
                 ) : (
                   <>
-                    <FollowButton targetUid={userId} large />
+                    {/* No Follow when they blocked you: their content is hidden
+                        from you either way, onBlockCreated has already severed
+                        the follow, and onUserFollowed withholds the notice — so
+                        the button would write to your own `following` array and
+                        do nothing else. Blocking back and sharing still make
+                        sense and stay. */}
+                    {!blockedMe && <FollowButton targetUid={userId} large />}
                     <TouchableOpacity
                       style={styles.moreButton}
                       onPress={handleShare}
@@ -289,11 +306,15 @@ export default function UserProfileScreen({ route, navigation }: any) {
             </TouchableOpacity>
           </View>
 
-          {blockedByMe ? (
+          {blockedByMe || blockedMe ? (
             <View style={styles.blockedBox}>
               <Ionicons name="hand-left-outline" size={32} color={colors.textSecondary} />
-              <Text style={styles.blockedTitle}>{t('block.blockedTitle')}</Text>
-              <Text style={styles.blockedText}>{t('block.blockedExplainer')}</Text>
+              <Text style={styles.blockedTitle}>
+                {blockedByMe ? t('block.blockedTitle') : t('block.blockedByTitle')}
+              </Text>
+              <Text style={styles.blockedText}>
+                {blockedByMe ? t('block.blockedExplainer') : t('block.blockedByExplainer')}
+              </Text>
             </View>
           ) : (
           <FlatList

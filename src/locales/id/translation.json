@@ -192,7 +192,8 @@
     "videoTooLarge": "Video terlalu besar (maks. {{count}} MB)",
     "videoUploadFailed": "Gagal mengunggah video",
     "selectCategory": "Pilih kategori",
-    "galleryPermission": "Aktifkan akses galeri di Pengaturan"
+    "galleryPermission": "Aktifkan akses galeri di Pengaturan",
+    "cameraPermission": "Aktifkan akses kamera di Pengaturan"
   },
   "categories": {
     "all": "Semua",
@@ -316,7 +317,9 @@
     "blockedTitle": "Kamu memblokir akun ini",
     "blockedExplainer": "Postingan dan balasannya disembunyikan darimu, dan dia tidak bisa menghubungimu. Buka blokir untuk melihat profilnya lagi.",
     "failedTitle": "Terjadi kesalahan",
-    "failed": "Blokir tidak dapat diperbarui. Silakan coba lagi."
+    "failed": "Blokir tidak dapat diperbarui. Silakan coba lagi.",
+    "blockedByTitle": "Akun ini memblokir kamu",
+    "blockedByExplainer": "Kamu tidak lagi melihat postingan dan balasannya, dan tidak bisa membalas atau menyebut dia."
   },
   "terms": {
     "title": "Ketentuan penggunaan",

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   createMaterialTopTabNavigator,
   MaterialTopTabBarProps,
@@ -49,7 +49,7 @@ function TabBar({
 }: MaterialTopTabBarProps & { onCreate: (route: string) => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.bottom);
+  const styles = useMemo(() => makeStyles(colors, insets.bottom), [colors, insets.bottom]);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
 
   // Hide the whole bar on full-screen detail routes (e.g. the discussion thread

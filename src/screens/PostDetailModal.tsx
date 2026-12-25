@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -59,8 +59,8 @@ export default function PostDetailModal({ visible, postId, startWithComments, on
   const cName = useCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.top, insets.bottom);
-  const { profile } = useAuthStore();
+  const styles = useMemo(() => makeStyles(colors, insets.top, insets.bottom), [colors, insets.top, insets.bottom]);
+  const profile = useAuthStore((s) => s.profile);
   const storePost = usePostStore((s) => (postId ? s.posts.find((p) => p.id === postId) : undefined));
   const post = storePost ?? (fallbackPost && fallbackPost.id === postId ? fallbackPost : undefined);
   const setPostVote = usePostStore((s) => s.setPostVote);
@@ -381,12 +381,18 @@ export default function PostDetailModal({ visible, postId, startWithComments, on
     <View>
       {post.videoURL || (post.imageURLs && post.imageURLs.length > 0) ? (
         <View style={styles.photoWrap}>
+          {/* No onImagePress on purpose: the carousel opens its own fullscreen
+              viewer only when that prop is absent. The feed passes one (a tap
+              there opens the post, like the rest of the card), and this sheet
+              used to pass an empty function — which read as "handled" and left
+              the photo dead to the touch, with the viewer unreachable from
+              anywhere in the app. A question's photos already behave this way:
+              the forum card passes onPress, the thread does not. */}
           <MediaCarousel
             images={post.imageURLs}
             videoURL={post.videoURL}
             videoPoster={post.videoPoster}
             videoInline
-            onImagePress={() => {}}
           />
         </View>
       ) : null}

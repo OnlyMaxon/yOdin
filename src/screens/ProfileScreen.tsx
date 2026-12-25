@@ -85,6 +85,8 @@ const LANGUAGES = [
   { code: 'th', label: 'ภาษาไทย', flag: '🇹🇭' },
   { code: 'ms', label: 'Melayu', flag: '🇲🇾' },
   { code: 'bn', label: 'বাংলা', flag: '🇧🇩' },
+  { code: 'ur', label: 'اردو', flag: '🇵🇰' },
+  { code: 'ne', label: 'नेपाली', flag: '🇳🇵' },
 ] as const;
 
 export default function ProfileScreen({ navigation }: any) {
@@ -98,7 +100,10 @@ export default function ProfileScreen({ navigation }: any) {
   const styles = useMemo(() => makeStyles(colors, insets.top), [colors, insets.top]);
   const preference = useThemeStore((s) => s.preference);
   const setPreference = useThemeStore((s) => s.setPreference);
-  const { profile, setProfile, reset, isModerator } = useAuthStore();
+  const profile = useAuthStore((s) => s.profile);
+  const setProfile = useAuthStore((s) => s.setProfile);
+  const reset = useAuthStore((s) => s.reset);
+  const isModerator = useAuthStore((s) => s.isModerator);
   const { removeDiscussion, toggleSaved } = useFeedStore();
   const { removePost, togglePostSaved } = usePostStore();
   const [tab, setTab] = useState<'posts' | 'discussions'>('posts');

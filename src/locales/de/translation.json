@@ -192,7 +192,8 @@
     "videoTooLarge": "Video ist zu groß (max. {{count}} MB)",
     "videoUploadFailed": "Video konnte nicht hochgeladen werden",
     "selectCategory": "Bitte wähle eine Kategorie",
-    "galleryPermission": "Galerie-Zugriff in den Einstellungen aktivieren"
+    "galleryPermission": "Galerie-Zugriff in den Einstellungen aktivieren",
+    "cameraPermission": "Kamera-Zugriff in den Einstellungen aktivieren"
   },
   "categories": {
     "all": "Alle",
@@ -316,7 +317,9 @@
     "blockedTitle": "Du hast dieses Konto blockiert",
     "blockedExplainer": "Beiträge und Antworten dieser Person sind für dich ausgeblendet, und sie kann dich nicht erreichen. Hebe die Blockierung auf, um das Profil wieder zu sehen.",
     "failedTitle": "Etwas ist schiefgelaufen",
-    "failed": "Die Blockierung konnte nicht geändert werden. Bitte versuche es erneut."
+    "failed": "Die Blockierung konnte nicht geändert werden. Bitte versuche es erneut.",
+    "blockedByTitle": "Dieses Konto hat dich blockiert",
+    "blockedByExplainer": "Beiträge und Antworten dieser Person siehst du nicht mehr, und du kannst ihr weder antworten noch sie erwähnen."
   },
   "terms": {
     "title": "Nutzungsbedingungen",

@@ -192,7 +192,8 @@
     "videoTooLarge": "Video çok büyük (en fazla {{count}} MB)",
     "videoUploadFailed": "Video yüklenemedi",
     "selectCategory": "Bir kategori seç",
-    "galleryPermission": "Cihaz Ayarlarından galeri erişimine izin verin"
+    "galleryPermission": "Cihaz Ayarlarından galeri erişimine izin verin",
+    "cameraPermission": "Cihaz Ayarlarından kamera erişimine izin verin"
   },
   "categories": {
     "all": "Tümü",
@@ -316,7 +317,9 @@
     "blockedTitle": "Bu hesabı engellediniz",
     "blockedExplainer": "Gönderileri ve yanıtları sizden gizli, size ulaşamıyor. Profili yeniden görmek için engeli kaldırın.",
     "failedTitle": "Bir şeyler ters gitti",
-    "failed": "Engelleme güncellenemedi. Lütfen tekrar deneyin."
+    "failed": "Engelleme güncellenemedi. Lütfen tekrar deneyin.",
+    "blockedByTitle": "Bu hesap sizi engelledi",
+    "blockedByExplainer": "Artık gönderilerini ve yanıtlarını görmüyorsunuz, ona yanıt veremez veya ondan bahsedemezsiniz."
   },
   "terms": {
     "title": "Kullanım koşulları",

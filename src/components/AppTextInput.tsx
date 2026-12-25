@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { TextInput as RNTextInput, StyleSheet, TextInputProps } from 'react-native';
 
 // Same Inter weight→family map as AppText, for input fields so typed text and
@@ -18,12 +18,19 @@ const FAMILY: Record<string, string> = {
 // carry the same weight or the composer looks lighter than the thread above it.
 const DEFAULT_WEIGHT = '500';
 
+// Memoised the same way AppText is, and for the same reason — a composer
+// re-renders its screen on every keystroke, and the flatten was running again
+// on each one.
 const AppTextInput = React.forwardRef<RNTextInput, TextInputProps>(({ style, ...props }, ref) => {
-  const flat = (StyleSheet.flatten(style) ?? {}) as { fontWeight?: string | number };
-  const weight = flat.fontWeight != null ? String(flat.fontWeight) : DEFAULT_WEIGHT;
-  const { fontWeight: _drop, ...rest } = flat;
-  return <RNTextInput ref={ref} {...props} style={[rest, { fontFamily: FAMILY[weight] ?? FAMILY[DEFAULT_WEIGHT] }]} />;
+  const resolved = useMemo(() => {
+    const flat = (StyleSheet.flatten(style) ?? {}) as { fontWeight?: string | number };
+    const weight = flat.fontWeight != null ? String(flat.fontWeight) : DEFAULT_WEIGHT;
+    const { fontWeight: _drop, ...rest } = flat;
+    return [rest, { fontFamily: FAMILY[weight] ?? FAMILY[DEFAULT_WEIGHT] }];
+  }, [style]);
+
+  return <RNTextInput ref={ref} {...props} style={resolved} />;
 });
 AppTextInput.displayName = 'AppTextInput';
 
-export default AppTextInput;
+export default React.memo(AppTextInput);

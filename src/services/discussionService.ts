@@ -13,9 +13,9 @@ import {
   doc,
   setDoc,
   updateDoc,
+  deleteDoc,
   arrayUnion,
   arrayRemove,
-  writeBatch,
   QueryConstraint,
   documentId,
 } from 'firebase/firestore';
@@ -207,12 +207,21 @@ export async function acceptReply(
   });
 }
 
+// Only the question document. Everything under it is removed by
+// onDiscussionDeleted, which calls recursiveDelete through the Admin SDK.
+//
+// This used to batch every reply together with the question, and that could not
+// work past about twenty answers from other people: deleting someone else's
+// reply reaches the `get()` on the question in firestore.rules, and Firestore
+// allows 20 document access calls per batched write. A popular question
+// therefore refused to delete at all, and the app could only say "something
+// went wrong". The 500-write batch ceiling sat behind that as a second wall.
+//
+// The server sweep has neither limit. Its cost is that the replies disappear a
+// moment after the question rather than with it — invisible in practice, since
+// the question is what the list renders.
 export async function deleteDiscussion(discussionId: string, authorId: string): Promise<void> {
-  const repliesSnap = await getDocs(collection(db, 'discussions', discussionId, 'replies'));
-  const batch = writeBatch(db);
-  repliesSnap.docs.forEach((replyDoc) => batch.delete(replyDoc.ref));
-  batch.delete(doc(db, 'discussions', discussionId));
-  await batch.commit();
+  await deleteDoc(doc(db, 'discussions', discussionId));
   // Clean up attached media from storage (best-effort). Media lives under the
   // author's uid-scoped folder: discussions/{authorId}/{discussionId}/…
   deleteStorageFolder(`discussions/${authorId}/${discussionId}`).catch(() => {});

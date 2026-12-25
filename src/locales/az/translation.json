@@ -192,7 +192,8 @@
     "videoTooLarge": "Video çox böyükdür (maks. {{count}} MB)",
     "videoUploadFailed": "Video yüklənmədi",
     "selectCategory": "Kateqoriya seçin",
-    "galleryPermission": "Cihaz parametrlərindən qalereya girişinə icazə verin"
+    "galleryPermission": "Cihaz parametrlərindən qalereya girişinə icazə verin",
+    "cameraPermission": "Cihaz parametrlərindən kamera girişinə icazə verin"
   },
   "categories": {
     "all": "Hamısı",
@@ -316,7 +317,9 @@
     "blockedTitle": "Bu hesabı bloklamısınız",
     "blockedExplainer": "Onun paylaşımları və cavabları sizdən gizlədilib, o sizinlə əlaqə saxlaya bilmir. Profili yenidən görmək üçün bloku açın.",
     "failedTitle": "Nəsə səhv getdi",
-    "failed": "Bloku dəyişmək mümkün olmadı. Yenidən cəhd edin."
+    "failed": "Bloku dəyişmək mümkün olmadı. Yenidən cəhd edin.",
+    "blockedByTitle": "Bu hesab sizi bloklayıb",
+    "blockedByExplainer": "Onun paylaşımlarını və cavablarını artıq görmürsünüz, ona cavab verə və ya onu qeyd edə bilmirsiniz."
   },
   "terms": {
     "title": "İstifadə şərtləri",

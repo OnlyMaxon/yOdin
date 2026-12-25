@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -42,7 +42,7 @@ export default function NationFilterDrawer({ visible, onClose, selected, onToggl
   const cName = useCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.top, insets.bottom);
+  const styles = useMemo(() => makeStyles(colors, insets.top, insets.bottom), [colors, insets.top, insets.bottom]);
 
   const [render, setRender] = useState(visible);
   const [search, setSearch] = useState('');
@@ -60,12 +60,6 @@ export default function NationFilterDrawer({ visible, onClose, selected, onToggl
     }
   }, [visible]);
 
-  if (!render) return null;
-
-  // The Firestore `in` clause behind this filter holds a fixed number of
-  // values, so past that point further countries cannot be added.
-  const atCap = selected.length >= MAX_NATION_FILTER;
-
   // Own nationality first, then the rest alphabetically — filtered by search.
   //
   // `label` is what the row shows, `c.name` stays the value: it is the key the
@@ -73,15 +67,30 @@ export default function NationFilterDrawer({ visible, onClose, selected, onToggl
   // matches either one, so typing "Германия" or "Germany" both find it, and
   // the sort runs on the label so the list is alphabetical in the language on
   // screen rather than in English order with Cyrillic names.
-  const q = search.trim().toLowerCase();
-  const list = COUNTRIES
-    .map((c) => ({ ...c, label: cName(c.code, c.name) }))
-    .filter((c) => c.label.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
-    .sort((a, b) => {
-      if (a.name === myNationality) return -1;
-      if (b.name === myNationality) return 1;
-      return a.label.localeCompare(b.label, i18n.language);
-    });
+  //
+  // Memoised, and above the early return because a hook has to be. This is 242
+  // countries through map + filter + a locale-aware sort, and it used to run on
+  // every render — including each keystroke in the search field right above it,
+  // whose own state change causes that render. OnboardingScreen and
+  // ProfileScreen already memoise the identical computation; this is the copy
+  // that was missed, and the only one of the three in a hot path.
+  const list = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return COUNTRIES
+      .map((c) => ({ ...c, label: cName(c.code, c.name) }))
+      .filter((c) => c.label.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+      .sort((a, b) => {
+        if (a.name === myNationality) return -1;
+        if (b.name === myNationality) return 1;
+        return a.label.localeCompare(b.label, i18n.language);
+      });
+  }, [search, cName, i18n.language, myNationality]);
+
+  if (!render) return null;
+
+  // The Firestore `in` clause behind this filter holds a fixed number of
+  // values, so past that point further countries cannot be added.
+  const atCap = selected.length >= MAX_NATION_FILTER;
 
   const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [-DRAWER_W, 0] });
 

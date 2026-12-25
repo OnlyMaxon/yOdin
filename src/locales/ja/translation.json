@@ -192,7 +192,8 @@
     "videoTooLarge": "動画が大きすぎます（最大{{count}}MB）",
     "videoUploadFailed": "動画をアップロードできませんでした",
     "selectCategory": "カテゴリを選択",
-    "galleryPermission": "設定でギャラリーへのアクセスを許可してください"
+    "galleryPermission": "設定でギャラリーへのアクセスを許可してください",
+    "cameraPermission": "設定でカメラへのアクセスを許可してください"
   },
   "categories": {
     "all": "すべて",
@@ -316,7 +317,9 @@
     "blockedTitle": "このアカウントをブロックしています",
     "blockedExplainer": "この人の投稿と返信は非表示になり、あなたに連絡することもできません。プロフィールを再び見るにはブロックを解除してください。",
     "failedTitle": "問題が発生しました",
-    "failed": "ブロックを更新できませんでした。もう一度お試しください。"
+    "failed": "ブロックを更新できませんでした。もう一度お試しください。",
+    "blockedByTitle": "このアカウントにブロックされています",
+    "blockedByExplainer": "この人の投稿と返信は表示されなくなり、返信もメンションもできません。"
   },
   "terms": {
     "title": "利用規約",

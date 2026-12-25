@@ -193,7 +193,8 @@
     "videoTooLarge": "Videoclipul e prea mare (max. {{count}} MB)",
     "videoUploadFailed": "Videoclipul nu a putut fi încărcat",
     "selectCategory": "Alege o categorie",
-    "galleryPermission": "Activați accesul la galerie în Setări"
+    "galleryPermission": "Activați accesul la galerie în Setări",
+    "cameraPermission": "Activați accesul la cameră în Setări"
   },
   "categories": {
     "all": "Tot",
@@ -317,7 +318,9 @@
     "blockedTitle": "Ai blocat acest cont",
     "blockedExplainer": "Postările și răspunsurile lui sunt ascunse pentru tine, iar el nu te poate contacta. Deblochează pentru a vedea din nou profilul.",
     "failedTitle": "Ceva n-a mers bine",
-    "failed": "Blocarea nu a putut fi actualizată. Încearcă din nou."
+    "failed": "Blocarea nu a putut fi actualizată. Încearcă din nou.",
+    "blockedByTitle": "Acest cont te-a blocat",
+    "blockedByExplainer": "Nu îi mai vezi postările și răspunsurile și nu îi poți răspunde sau să îl menționezi."
   },
   "terms": {
     "title": "Termeni de utilizare",

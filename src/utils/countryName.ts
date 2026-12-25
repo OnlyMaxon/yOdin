@@ -36,6 +36,16 @@ export function useCountryName() {
   );
 }
 
+// The flag for a stored country name, through the same map and for the same
+// reason as useStoredCountryName below it.
+//
+// The chips above the feed and the forum render both halves side by side, and
+// only the name had been moved off the linear scan — the flag next to it was
+// still `COUNTRIES.find(c => c.name === nation)` on every render, per chip.
+export function storedCountryFlag(stored: string): string {
+  return BY_NAME.get(stored)?.flag ?? '🏳️';
+}
+
 // For the places that hold only the stored name and no code — the selected
 // nationality chips above the feed and the forum. A map lookup, because the
 // alternative at those call sites was scanning all 242 countries per chip.

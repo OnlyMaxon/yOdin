@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import Text from './AppText';
 import AppImage from './AppImage';
@@ -25,7 +25,16 @@ export default function Avatar({ photoURL, name, size = 44, onPress, style }: Pr
       .slice(0, 2)
       .toUpperCase() || '?';
 
-  const dim = { width: size, height: size, borderRadius: size / 2 } as const;
+  // Memoised, because this object is handed to AppImage as its `style`. Rebuilt
+  // every render it gave expo-image a new style identity each time, which is
+  // what made attached images replay their fade transition — the flicker
+  // DiscussionDetailScreen works around by memoising its whole question header.
+  // React.memo on this component would not help: every call site passes an
+  // inline `onPress` arrow, so a shallow prop compare can never match.
+  const dim = useMemo(
+    () => ({ width: size, height: size, borderRadius: size / 2 }) as const,
+    [size],
+  );
 
   const inner = photoURL ? (
     <AppImage source={{ uri: photoURL }} style={dim} contentFit="cover" />

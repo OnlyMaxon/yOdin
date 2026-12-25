@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -23,7 +23,7 @@ export default function ForgotPasswordScreen({ navigation }: any) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(insets.top, colors);
+  const styles = useMemo(() => makeStyles(insets.top, colors), [insets.top, colors]);
 
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');

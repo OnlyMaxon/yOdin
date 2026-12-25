@@ -192,7 +192,8 @@
     "videoTooLarge": "O vídeo é muito grande (máx. {{count}} MB)",
     "videoUploadFailed": "Não foi possível enviar o vídeo",
     "selectCategory": "Escolha uma categoria",
-    "galleryPermission": "Ative o acesso à galeria nas Configurações"
+    "galleryPermission": "Ative o acesso à galeria nas Configurações",
+    "cameraPermission": "Ative o acesso à câmera nas Configurações"
   },
   "categories": {
     "all": "Tudo",
@@ -316,7 +317,9 @@
     "blockedTitle": "Você bloqueou esta conta",
     "blockedExplainer": "As publicações e respostas desta pessoa estão ocultas para você, e ela não consegue entrar em contato. Desbloqueie para voltar a ver o perfil.",
     "failedTitle": "Algo deu errado",
-    "failed": "Não foi possível atualizar o bloqueio. Tente novamente."
+    "failed": "Não foi possível atualizar o bloqueio. Tente novamente.",
+    "blockedByTitle": "Esta conta bloqueou você",
+    "blockedByExplainer": "Você não vê mais as publicações e respostas desta pessoa, e não pode responder nem mencioná-la."
   },
   "terms": {
     "title": "Termos de uso",

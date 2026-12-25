@@ -5,6 +5,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   serverTimestamp,
   doc,
   writeBatch,
@@ -18,6 +19,18 @@ import { resolveUsernames } from './userService';
 
 // Realtime subscription: keeps the unread badge and list live for as long as the
 // user is signed in. Returns an unsubscribe function.
+//
+// Capped, because this listener is open for the whole session and was not:
+// every notification the account had ever received was downloaded at launch and
+// held in memory, and the list re-rendered over all of them on each change.
+// Nothing trims the collection either — cleanupOldNotifications only removes
+// ones already read.
+//
+// The cost of the cap is the badge: past this many unread, it shows the cap
+// rather than the true number. Nobody scrolls two hundred notices, and the
+// alternative was an unbounded read on every cold start.
+const FEED_LIMIT = 200;
+
 export function subscribeNotifications(
   uid: string,
   onChange: (notifications: AppNotification[]) => void,
@@ -26,6 +39,7 @@ export function subscribeNotifications(
     collection(db, 'notifications'),
     where('toUserId', '==', uid),
     orderBy('createdAt', 'desc'),
+    limit(FEED_LIMIT),
   );
   return onSnapshot(
     q,
@@ -108,20 +122,38 @@ export async function notifyMentions(params: {
   );
 }
 
+// Firestore refuses a batch of more than 500 writes, and nothing bounded the
+// number of ids reaching these two: unread notices accumulate without a ceiling
+// (cleanupOldNotifications only prunes ones already *read*), so an active user
+// who left the tab alone eventually passed 500. The whole batch then failed —
+// the badge went out optimistically, the write never landed, and the live
+// listener put every one of them back. Every time, with no way out of it.
+const WRITE_CHUNK = 450;
+
+function chunked<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+// Sequential rather than Promise.all: these are housekeeping writes behind an
+// optimistic UI, and firing a thousand of them at once is how a slow connection
+// turns into a stall. A chunk that fails stops the rest — the listener
+// reconciles whatever did land.
 export async function markNotificationsRead(ids: string[]): Promise<void> {
-  if (ids.length === 0) return;
-  const batch = writeBatch(db);
-  ids.forEach((id) => {
-    batch.update(doc(db, 'notifications', id), { read: true });
-  });
-  await batch.commit();
+  for (const slice of chunked(ids, WRITE_CHUNK)) {
+    const batch = writeBatch(db);
+    slice.forEach((id) => batch.update(doc(db, 'notifications', id), { read: true }));
+    await batch.commit();
+  }
 }
 
 export async function deleteReadNotifications(ids: string[]): Promise<void> {
-  if (ids.length === 0) return;
-  const batch = writeBatch(db);
-  ids.forEach((id) => batch.delete(doc(db, 'notifications', id)));
-  await batch.commit();
+  for (const slice of chunked(ids, WRITE_CHUNK)) {
+    const batch = writeBatch(db);
+    slice.forEach((id) => batch.delete(doc(db, 'notifications', id)));
+    await batch.commit();
+  }
 }
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;

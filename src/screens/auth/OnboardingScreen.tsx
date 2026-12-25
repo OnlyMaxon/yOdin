@@ -75,8 +75,8 @@ export default function OnboardingScreen() {
   const cName = useCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.top);
-  const { setProfile } = useAuthStore();
+  const styles = useMemo(() => makeStyles(colors, insets.top), [colors, insets.top]);
+  const setProfile = useAuthStore((s) => s.setProfile);
   const [nationality, setNationality] = useState<Country | null>(null);
   const [location, setLocation] = useState<Country | null>(null);
   const [modalType, setModalType] = useState<'nationality' | 'location' | null>(null);

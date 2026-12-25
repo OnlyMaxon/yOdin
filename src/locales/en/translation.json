@@ -192,7 +192,8 @@
     "videoTooLarge": "Video is too large (max {{count}} MB)",
     "videoUploadFailed": "Couldn’t upload the video",
     "selectCategory": "Please choose a category",
-    "galleryPermission": "Enable gallery access in your device Settings"
+    "galleryPermission": "Enable gallery access in your device Settings",
+    "cameraPermission": "Enable camera access in your device Settings"
   },
   "categories": {
     "all": "All",
@@ -316,7 +317,9 @@
     "blockedTitle": "You blocked this account",
     "blockedExplainer": "Their posts and replies are hidden from you, and they can't reach you. Unblock to see their profile again.",
     "failedTitle": "Something went wrong",
-    "failed": "Could not update the block. Please try again."
+    "failed": "Could not update the block. Please try again.",
+    "blockedByTitle": "This account blocked you",
+    "blockedByExplainer": "You can no longer see their posts and replies, and you cannot reply to them or mention them."
   },
   "terms": {
     "title": "Terms of Use",

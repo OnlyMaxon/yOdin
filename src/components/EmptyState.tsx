@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Text from './AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,9 +16,9 @@ interface Props {
 // Shared empty-state block: a soft tinted circle with a brand-colored icon and
 // a caption. Replaces the ad-hoc emoji placeholders across the app for a
 // consistent, on-palette look.
-export default function EmptyState({ icon, text, topOffset = 80 }: Props) {
+function EmptyState({ icon, text, topOffset = 80 }: Props) {
   const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={[styles.wrap, { paddingTop: topOffset }]}>
       <View style={styles.iconCircle}>
@@ -50,3 +50,5 @@ function makeStyles(c: ColorPalette) {
     },
   });
 }
+
+export default React.memo(EmptyState);

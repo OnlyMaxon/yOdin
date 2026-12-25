@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -39,10 +39,15 @@ export default function MediaCarousel({ images, videoURL, videoPoster, videoInli
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const imgs = images ?? [];
-  const items: Item[] = [
+  // Memoised: this is the FlatList's `data`, and rebuilding the array on every
+  // render gave it a new identity every time — so the carousel inside a feed
+  // card re-rendered on any state change anywhere on the screen. `images`
+  // rather than `imgs` as the dependency: the latter is a fresh [] on every
+  // render when the prop is absent, which would defeat the memo it feeds.
+  const items: Item[] = useMemo(() => [
     ...imgs.map((uri) => ({ type: 'image' as const, uri })),
     ...(videoURL ? [{ type: 'video' as const, uri: videoURL, poster: videoPoster }] : []),
-  ];
+  ], [images, videoURL, videoPoster]);
   if (items.length === 0) return null;
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);

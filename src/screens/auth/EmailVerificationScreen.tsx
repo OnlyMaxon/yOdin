@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -13,6 +13,7 @@ import { ColorPalette } from '../../theme/colors';
 import { Typography } from '../../theme/typography';
 import { auth } from '../../services/firebase';
 import { resendVerificationEmail, logoutUser } from '../../services/authService';
+import { getErrorMessage } from '../../services/errorHandler';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const RESEND_COOLDOWN = 60;
@@ -21,7 +22,7 @@ export default function EmailVerificationScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.top, insets.bottom);
+  const styles = useMemo(() => makeStyles(colors, insets.top, insets.bottom), [colors, insets.top, insets.bottom]);
   const setPendingEmailVerification = useAuthStore((s) => s.setPendingEmailVerification);
 
   const email = auth.currentUser?.email ?? '';
@@ -30,6 +31,7 @@ export default function EmailVerificationScreen() {
   const [resending, setResending] = useState(false);
   const [checking, setChecking] = useState(false);
   const [notYet, setNotYet] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -39,10 +41,18 @@ export default function EmailVerificationScreen() {
 
   async function handleResend() {
     setResending(true);
+    setError('');
     try {
       await resendVerificationEmail();
       setHasSent(true);
       setCooldown(RESEND_COOLDOWN);
+    } catch (e) {
+      // Without this the rejection went nowhere: neither `hasSent` nor the
+      // cooldown was set and nothing was shown, so the button simply did
+      // nothing. The usual cause is auth/too-many-requests, and it is easy
+      // to reach: signup already sent one of these, and the button still
+      // reads "send" on first render.
+      setError(getErrorMessage(e, t));
     } finally {
       setResending(false);
     }
@@ -96,6 +106,7 @@ export default function EmailVerificationScreen() {
           }
         </TouchableOpacity>
 
+        {error ? <Text style={styles.notYet}>{error}</Text> : null}
         {notYet ? <Text style={styles.notYet}>{t('auth.notVerifiedYet')}</Text> : null}
 
         <TouchableOpacity

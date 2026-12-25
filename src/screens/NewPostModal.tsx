@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -46,8 +46,8 @@ export default function NewPostModal({ visible, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.bottom);
-  const { profile } = useAuthStore();
+  const styles = useMemo(() => makeStyles(colors, insets.bottom), [colors, insets.bottom]);
+  const profile = useAuthStore((s) => s.profile);
   const { prependPost, filter } = usePostStore();
   const showToast = useToastStore((s) => s.show);
   const [title, setTitle] = useState('');

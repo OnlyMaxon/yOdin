@@ -192,7 +192,8 @@
     "videoTooLarge": "La vidéo est trop lourde (max {{count}} Mo)",
     "videoUploadFailed": "Échec de l’envoi de la vidéo",
     "selectCategory": "Choisis une catégorie",
-    "galleryPermission": "Autorisez l'accès à la galerie dans les Réglages"
+    "galleryPermission": "Autorisez l'accès à la galerie dans les Réglages",
+    "cameraPermission": "Autorisez l'accès à l'appareil photo dans les Réglages"
   },
   "categories": {
     "all": "Tout",
@@ -316,7 +317,9 @@
     "blockedTitle": "Vous avez bloqué ce compte",
     "blockedExplainer": "Ses publications et réponses vous sont masquées, et elle ne peut pas vous joindre. Débloquez-la pour revoir son profil.",
     "failedTitle": "Une erreur est survenue",
-    "failed": "Impossible de modifier le blocage. Veuillez réessayer."
+    "failed": "Impossible de modifier le blocage. Veuillez réessayer.",
+    "blockedByTitle": "Ce compte vous a bloqué",
+    "blockedByExplainer": "Vous ne voyez plus ses publications ni ses réponses, et vous ne pouvez ni lui répondre ni la mentionner."
   },
   "terms": {
     "title": "Conditions d'utilisation",

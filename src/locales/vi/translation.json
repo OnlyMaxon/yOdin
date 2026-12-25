@@ -192,7 +192,8 @@
     "videoTooLarge": "Video quá lớn (tối đa {{count}} MB)",
     "videoUploadFailed": "Không thể tải video lên",
     "selectCategory": "Chọn một danh mục",
-    "galleryPermission": "Bật quyền truy cập thư viện trong Cài đặt"
+    "galleryPermission": "Bật quyền truy cập thư viện trong Cài đặt",
+    "cameraPermission": "Bật quyền truy cập máy ảnh trong Cài đặt"
   },
   "categories": {
     "all": "Tất cả",
@@ -316,7 +317,9 @@
     "blockedTitle": "Bạn đã chặn tài khoản này",
     "blockedExplainer": "Bài đăng và câu trả lời của họ bị ẩn với bạn, và họ không thể liên hệ với bạn. Bỏ chặn để xem lại hồ sơ.",
     "failedTitle": "Đã xảy ra lỗi",
-    "failed": "Không thể cập nhật trạng thái chặn. Vui lòng thử lại."
+    "failed": "Không thể cập nhật trạng thái chặn. Vui lòng thử lại.",
+    "blockedByTitle": "Tài khoản này đã chặn bạn",
+    "blockedByExplainer": "Bạn không còn thấy bài đăng và câu trả lời của họ, và không thể trả lời hoặc nhắc đến họ."
   },
   "terms": {
     "title": "Điều khoản sử dụng",

@@ -28,7 +28,15 @@ initDeepLinks();
 
 export default function RootNavigator() {
   const [appState, setAppState] = useState<AppState>('loading');
-  const { profile, setProfile, setFirebaseUser, pendingEmailVerification, setPendingEmailVerification, setIsModerator } = useAuthStore();
+  // Selectors, not a whole-store destructure. This is the root of the tree:
+  // subscribing to every field meant any store write re-rendered the entire app,
+  // and FollowButton writes a new profile object on every follow.
+  const profile = useAuthStore((s) => s.profile);
+  const setProfile = useAuthStore((s) => s.setProfile);
+  const setFirebaseUser = useAuthStore((s) => s.setFirebaseUser);
+  const pendingEmailVerification = useAuthStore((s) => s.pendingEmailVerification);
+  const setPendingEmailVerification = useAuthStore((s) => s.setPendingEmailVerification);
+  const setIsModerator = useAuthStore((s) => s.setIsModerator);
 
   // Single routing decision for a signed-in user. Email verification is
   // mandatory: an unverified account is held on the verification screen and

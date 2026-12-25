@@ -402,12 +402,23 @@ export const onDiscussionUpdated = onDocumentUpdated(
       // Award the reputation point here, server-side. The client cannot be
       // trusted to do this (it could increment any user's points arbitrarily).
       // We read the accepted reply to learn its author, then grant exactly +1.
+      //
+      // Never to the person who asked. The app hides the accept button on your
+      // own answer (`canAccept` in DiscussionDetailScreen), but that is a
+      // client-side guard on a server-side award: the rules let the question's
+      // author accept any reply under it, their own included, so a hand-rolled
+      // write earned a point for asking and answering yourself. Repeatable with
+      // every new question, and deleting the question afterwards kept the point
+      // — the refund in onReplyDeleted returns early once the parent is gone.
+      // Checked here rather than in the rules because the rules cannot see who
+      // wrote the reply an id points at without spending a document read on
+      // every accept.
       try {
         const replySnap = await db
           .doc(`discussions/${event.params.docId}/replies/${after.acceptedReplyId}`)
           .get();
         const authorId = replySnap.get('authorId') as string | undefined;
-        if (authorId) {
+        if (authorId && authorId !== str(after.authorId)) {
           await db.doc(`users/${authorId}`).update({ points: FieldValue.increment(1) });
         }
       } catch {
@@ -565,6 +576,11 @@ export const onReplyDeleted = onDocumentDeleted(
     // negative score on the profile.
     const authorId = str(r?.authorId);
     if (!authorId || authorId === DELETED_ID) return;
+    // Mirrors the award exactly. No point is granted when the question's author
+    // accepts their own answer, so taking one back here would charge them for
+    // something they were never given — the floor at zero hides it on a new
+    // account and silently costs a point on an established one.
+    if (authorId === str(snap.get('authorId'))) return;
     const userRef = db.doc(`users/${authorId}`);
     await db.runTransaction(async (tx) => {
       const u = await tx.get(userRef);
@@ -639,6 +655,86 @@ function banDurationMs(banCount: number): number {
   if (banCount === 2) return 7 * DAY_MS;
   return 30 * DAY_MS;
 }
+
+// ── Report integrity ─────────────────────────────────────────────────────────
+// Everything a report says about its target is written by whoever filed it, and
+// firestore.rules checks none of it: only `reportedBy`, `targetType` and
+// `status` are constrained. `targetAuthorId` is the dangerous one — it is what
+// onReportUpdated strikes, and five strikes are a comment ban. A reporter could
+// file against their own harmless comment while naming somebody else as its
+// author, and the moderator's one tap landed the strike on that person. The
+// moderator cannot catch it either: the author id is not on screen, and the
+// content they open is whatever `targetId` points at.
+//
+// So the claim is replaced with the truth at creation, the same way
+// authorIdentity.ts replaces a forged author on a post. Creation is the only
+// moment this can be done: `removeReportedContent` deletes the content *before*
+// flipping the status to 'removed', so by the time onReportUpdated runs there is
+// nothing left to read.
+//
+// A target that cannot be resolved leaves an empty author rather than the
+// claimed one. onReportUpdated already returns on a falsy id, so the report
+// stays reviewable and removable while striking nobody — which is the right way
+// round for a report against something already gone.
+const TARGET_SHAPE: Record<string, RegExp> = {
+  post: /^posts\/[^/]+$/,
+  discussion: /^discussions\/[^/]+$/,
+  comment: /^posts\/[^/]+\/comments\/[^/]+$/,
+  reply: /^discussions\/[^/]+\/replies\/[^/]+$/,
+};
+
+// The path is rebuilt from `targetType` + `targetId` rather than trusted, and
+// a supplied `targetPath` only survives if it matches the shape for its type
+// *and* ends in the same id. Otherwise a report could carry a path to one
+// document and an id pointing at another, and the two halves of the moderator's
+// action — what they read and what gets deleted — would disagree.
+function reportTargetPath(data: FirebaseFirestore.DocumentData): string | null {
+  const type = str(data.targetType);
+  const id = str(data.targetId);
+  const shape = TARGET_SHAPE[type];
+  if (!shape || !id || id.includes('/')) return null;
+
+  if (type === 'post') return `posts/${id}`;
+  if (type === 'discussion') return `discussions/${id}`;
+
+  // A nested comment or reply cannot be addressed without its parent, and only
+  // the client knows it, so here the supplied path is the input — validated,
+  // not trusted.
+  const path = str(data.targetPath);
+  if (!shape.test(path) || path.split('/').pop() !== id) return null;
+  return path;
+}
+
+export const onReportCreated = onDocumentCreated('reports/{reportId}', async (event) => {
+  const snap = event.data;
+  if (!snap) return;
+  const data = snap.data();
+  const claimed = str(data.targetAuthorId);
+
+  const path = reportTargetPath(data);
+  const target = path ? await db.doc(path).get().catch(() => null) : null;
+  const truth = target?.exists ? str(target.get('authorId')) : '';
+
+  if (truth === claimed) return;
+  // Logged whenever the two differ, because a mismatch is either an attempt at
+  // this or a client bug, and both are worth seeing. The claimed id is recorded
+  // and the report's own id with it, so a pattern from one account is findable.
+  logger.warn('report: target author corrected', {
+    reportId: event.params.reportId,
+    reportedBy: str(data.reportedBy),
+    claimed,
+    resolved: truth || '(unresolved)',
+  });
+  await snap.ref.update({ targetAuthorId: truth, targetPath: path ?? '' }).catch((err: unknown) => {
+    // The claim stands if this write fails, so say so plainly: this is the one
+    // path where a forged author could still reach onReportUpdated.
+    logger.error('report: correction FAILED, the claimed author is still on the report', {
+      reportId: event.params.reportId,
+      claimed,
+      err: String(err),
+    });
+  });
+});
 
 export const onReportUpdated = onDocumentUpdated('reports/{reportId}', async (event) => {
   const before = event.data?.before.data();

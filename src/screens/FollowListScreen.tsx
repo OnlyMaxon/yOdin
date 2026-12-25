@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -29,7 +29,7 @@ export default function FollowListScreen({ route, navigation }: any) {
   const cName = useCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.top);
+  const styles = useMemo(() => makeStyles(colors, insets.top), [colors, insets.top]);
 
   const [tab, setTab] = useState<Tab>(initialTab ?? 'followers');
   const [followers, setFollowers] = useState<User[] | null>(null);

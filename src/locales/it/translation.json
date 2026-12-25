@@ -192,7 +192,8 @@
     "videoTooLarge": "Il video è troppo grande (max {{count}} MB)",
     "videoUploadFailed": "Impossibile caricare il video",
     "selectCategory": "Scegli una categoria",
-    "galleryPermission": "Abilita l'accesso alla galleria nelle Impostazioni"
+    "galleryPermission": "Abilita l'accesso alla galleria nelle Impostazioni",
+    "cameraPermission": "Abilita l'accesso alla fotocamera nelle Impostazioni"
   },
   "categories": {
     "all": "Tutto",
@@ -316,7 +317,9 @@
     "blockedTitle": "Hai bloccato questo account",
     "blockedExplainer": "I suoi post e le sue risposte sono nascosti per te e non può contattarti. Sbloccalo per rivedere il profilo.",
     "failedTitle": "Qualcosa è andato storto",
-    "failed": "Impossibile aggiornare il blocco. Riprova."
+    "failed": "Impossibile aggiornare il blocco. Riprova.",
+    "blockedByTitle": "Questo account ti ha bloccato",
+    "blockedByExplainer": "Non vedi più i suoi post e le sue risposte e non puoi rispondergli né menzionarlo."
   },
   "terms": {
     "title": "Condizioni d'uso",

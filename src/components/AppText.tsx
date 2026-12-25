@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text as RNText, StyleSheet, TextProps } from 'react-native';
 
 // Custom fonts don't derive their own weights, so each Inter weight is a
@@ -24,9 +24,22 @@ const DEFAULT_WEIGHT = '500';
 // instead of RN Text; existing `fontWeight` styles keep working and pick the
 // right cut. fontWeight is stripped from the flattened style so the platform
 // doesn't also synthesize a fake-bold on top of the already-weighted family.
-export default function Text({ style, ...props }: TextProps) {
-  const flat = (StyleSheet.flatten(style) ?? {}) as { fontWeight?: string | number };
-  const weight = flat.fontWeight != null ? String(flat.fontWeight) : DEFAULT_WEIGHT;
-  const { fontWeight: _drop, ...rest } = flat;
-  return <RNText {...props} style={[rest, { fontFamily: FAMILY[weight] ?? FAMILY[DEFAULT_WEIGHT] }]} />;
+//
+// Both the flatten and the component are memoised, because this is the text
+// node of the whole app: a feed of fifteen cards holds well over a hundred of
+// them, and every one of them was running StyleSheet.flatten and allocating a
+// fresh style array on every render of the screen above it. The flatten is
+// keyed on `style`, so the common `style={styles.x}` case — a stable
+// StyleSheet reference — now computes once instead of per render.
+function Text({ style, ...props }: TextProps) {
+  const resolved = useMemo(() => {
+    const flat = (StyleSheet.flatten(style) ?? {}) as { fontWeight?: string | number };
+    const weight = flat.fontWeight != null ? String(flat.fontWeight) : DEFAULT_WEIGHT;
+    const { fontWeight: _drop, ...rest } = flat;
+    return [rest, { fontFamily: FAMILY[weight] ?? FAMILY[DEFAULT_WEIGHT] }];
+  }, [style]);
+
+  return <RNText {...props} style={resolved} />;
 }
+
+export default React.memo(Text);

@@ -76,21 +76,34 @@ function SwipeToReply({
   const tx = useRef(new Animated.Value(0)).current;
   const dragX = useRef(0);
 
-  const pan = Gesture.Pan()
-    .enabled(enabled)
-    .runOnJS(true)
-    .activeOffsetX(14)
-    .failOffsetY([-16, 16])
-    .onUpdate((e) => {
-      const x = Math.max(0, Math.min(e.translationX, SWIPE_MAX));
-      dragX.current = x;
-      tx.setValue(x);
-    })
-    .onEnd(() => {
-      if (dragX.current >= SWIPE_THRESHOLD) onReply();
-      dragX.current = 0;
-      Animated.spring(tx, { toValue: 0, useNativeDriver: true, bounciness: 8, speed: 18 }).start();
-    });
+  // Read through a ref so the gesture can be built once: without it the handler
+  // closes over the first render's onReply forever. Same shape as useSheetDrag,
+  // which already does this.
+  const onReplyRef = useRef(onReply);
+  onReplyRef.current = onReply;
+
+  // Memoised. This renders once per message in the thread, and an unmemoised
+  // Gesture.Pan() meant a fresh handler for every row on every render — and the
+  // composer re-renders this screen on each keystroke.
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(enabled)
+        .runOnJS(true)
+        .activeOffsetX(14)
+        .failOffsetY([-16, 16])
+        .onUpdate((e) => {
+          const x = Math.max(0, Math.min(e.translationX, SWIPE_MAX));
+          dragX.current = x;
+          tx.setValue(x);
+        })
+        .onEnd(() => {
+          if (dragX.current >= SWIPE_THRESHOLD) onReplyRef.current();
+          dragX.current = 0;
+          Animated.spring(tx, { toValue: 0, useNativeDriver: true, bounciness: 8, speed: 18 }).start();
+        }),
+    [enabled, tx],
+  );
 
   const iconStyle = {
     opacity: tx.interpolate({ inputRange: [0, SWIPE_THRESHOLD], outputRange: [0, 1], extrapolate: 'clamp' as const }),
@@ -130,7 +143,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, insets.top, insets.bottom), [colors, insets.top, insets.bottom]);
-  const { profile } = useAuthStore();
+  const profile = useAuthStore((s) => s.profile);
   const { incrementReplyCount, toggleSaved, setAcceptedReply } = useFeedStore();
   const [discussion, setDiscussion] = useState<Discussion | null>(null);
   const [replies, setReplies] = useState<Reply[]>([]);
@@ -162,9 +175,16 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
   const listRef = useRef<FlatList>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
+  // Keyed on the id, not mounted once. All four tab stacks register both
+  // DiscussionDetail and UserProfile, and `navigation.navigate` to a route
+  // already in the stack does not push a second copy — it returns to the
+  // existing screen and swaps its params. So question A → its author's profile
+  // → one of their other questions landed back on this instance with B's id in
+  // route.params and A still in state: B's title in the header, A's body and
+  // A's answers below it.
   useEffect(() => {
     loadAll();
-  }, []);
+  }, [discussionId]);
 
   async function loadAll() {
     setLoading(true);

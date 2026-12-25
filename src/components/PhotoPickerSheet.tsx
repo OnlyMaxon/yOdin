@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Dimensions,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Text from './AppText';
 // SDK 57 promoted the redesigned query API to the package root, so the old
@@ -53,7 +54,7 @@ export default function PhotoPickerSheet({ visible, maxSelect, onDone, onCancel 
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.top, insets.bottom);
+  const styles = useMemo(() => makeStyles(colors, insets.top, insets.bottom), [colors, insets.top, insets.bottom]);
 
   const [permission, requestPermission] = MediaLibrary.usePermissions();
   const [assets, setAssets] = useState<MediaLibrary.Asset[]>([]);
@@ -129,7 +130,13 @@ export default function PhotoPickerSheet({ visible, maxSelect, onDone, onCancel 
 
   async function openCamera() {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') return;
+    // Say why nothing happened. Returning silently made the camera tile read as
+    // a dead button — the same thing that was already fixed for the video tile
+    // in MediaPicker.addVideo and not carried across to this one.
+    if (status !== 'granted') {
+      Alert.alert(t('errors.cameraPermission'));
+      return;
+    }
     const result = await ImagePicker.launchCameraAsync({ quality: 0.9 });
     if (!result.canceled && result.assets[0]) {
       const a = result.assets[0];

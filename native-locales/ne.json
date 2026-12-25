@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "छलफल र पोस्टमा जोड्न yOdin लाई आफ्ना फोटोमा पहुँच दिनुहोस्।",
+    "NSCameraUsageDescription": "आफ्ना पोस्ट, छलफल र प्रोफाइल फोटोका लागि फोटो खिच्न yOdin लाई क्यामेरा प्रयोग गर्न दिनुहोस्।"
+  }
+}

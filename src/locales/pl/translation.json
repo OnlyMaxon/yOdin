@@ -194,7 +194,8 @@
     "videoTooLarge": "Wideo jest za duże (maks. {{count}} MB)",
     "videoUploadFailed": "Nie udało się przesłać wideo",
     "selectCategory": "Wybierz kategorię",
-    "galleryPermission": "Włącz dostęp do galerii w Ustawieniach urządzenia"
+    "galleryPermission": "Włącz dostęp do galerii w Ustawieniach urządzenia",
+    "cameraPermission": "Włącz dostęp do aparatu w Ustawieniach urządzenia"
   },
   "categories": {
     "all": "Wszystko",
@@ -318,7 +319,9 @@
     "blockedTitle": "Zablokowałeś to konto",
     "blockedExplainer": "Posty i odpowiedzi tej osoby są dla Ciebie ukryte i nie może się z Tobą skontaktować. Odblokuj, aby znowu zobaczyć profil.",
     "failedTitle": "Coś poszło nie tak",
-    "failed": "Nie udało się zmienić blokady. Spróbuj ponownie."
+    "failed": "Nie udało się zmienić blokady. Spróbuj ponownie.",
+    "blockedByTitle": "To konto Cię zablokowało",
+    "blockedByExplainer": "Nie widzisz już postów i odpowiedzi tej osoby i nie możesz jej odpowiedzieć ani o niej wspomnieć."
   },
   "terms": {
     "title": "Warunki korzystania",

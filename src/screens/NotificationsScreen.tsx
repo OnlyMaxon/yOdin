@@ -132,14 +132,22 @@ export default function NotificationsScreen({ navigation }: any) {
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const filtered = notifications.filter((n) =>
-    filter === 'all'
-      ? true
-      : filter === 'unread'
-        ? !n.read
-        : filter === 'events'
-          ? EVENT_TYPES.includes(n.type)
-          : n.type === filter,
+  // Memoised because of what it feeds: useWithoutBlocked has `items` in its own
+  // dependency list, so handing it a freshly built array on every render meant
+  // the memo inside that hook never once hit. The feed and the forum pass the
+  // store's array straight through, which is why it works there and not here.
+  const filtered = useMemo(
+    () =>
+      notifications.filter((n) =>
+        filter === 'all'
+          ? true
+          : filter === 'unread'
+            ? !n.read
+            : filter === 'events'
+              ? EVENT_TYPES.includes(n.type)
+              : n.type === filter,
+      ),
+    [notifications, filter],
   );
   // Someone you blocked should not reach you through a notification either.
   const visible = useWithoutBlocked(filtered, (n) => n.fromUserId);

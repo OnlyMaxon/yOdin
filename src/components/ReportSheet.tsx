@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity, ScrollView, Animated } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSheetDrag } from '../hooks/useSheetDrag';
@@ -24,7 +24,7 @@ export default function ReportSheet({ visible, onClose, onSubmit }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.bottom);
+  const styles = useMemo(() => makeStyles(colors, insets.bottom), [colors, insets.bottom]);
   // The Modal animates the sheet in and out by itself; this value exists only
   // so the drag can move it, and is reset each time the sheet reopens.
   const slideAnim = useRef(new Animated.Value(0)).current;

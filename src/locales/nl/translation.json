@@ -192,7 +192,8 @@
     "videoTooLarge": "Video is te groot (max. {{count}} MB)",
     "videoUploadFailed": "Video kon niet worden geüpload",
     "selectCategory": "Kies een categorie",
-    "galleryPermission": "Schakel galerijmachtiging in via Instellingen"
+    "galleryPermission": "Schakel galerijmachtiging in via Instellingen",
+    "cameraPermission": "Schakel cameramachtiging in via Instellingen"
   },
   "categories": {
     "all": "Alles",
@@ -316,7 +317,9 @@
     "blockedTitle": "Je hebt dit account geblokkeerd",
     "blockedExplainer": "Hun berichten en reacties zijn voor jou verborgen en ze kunnen je niet bereiken. Deblokkeer om het profiel weer te zien.",
     "failedTitle": "Er ging iets mis",
-    "failed": "De blokkering kon niet worden bijgewerkt. Probeer het opnieuw."
+    "failed": "De blokkering kon niet worden bijgewerkt. Probeer het opnieuw.",
+    "blockedByTitle": "Dit account heeft jou geblokkeerd",
+    "blockedByExplainer": "Je ziet hun berichten en reacties niet meer en kunt niet reageren of ze noemen."
   },
   "terms": {
     "title": "Gebruiksvoorwaarden",

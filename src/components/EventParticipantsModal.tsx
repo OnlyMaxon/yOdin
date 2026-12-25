@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -36,7 +36,7 @@ export default function EventParticipantsModal({ visible, participantIds, onClos
   const cName = useCountryName();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = makeStyles(colors, insets.bottom);
+  const styles = useMemo(() => makeStyles(colors, insets.bottom), [colors, insets.bottom]);
   const [users, setUsers] = useState<User[] | null>(null);
 
   useEffect(() => {

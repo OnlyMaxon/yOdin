@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import Text from './AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,7 +21,7 @@ interface Props {
 export default function QuestionOfDayCard({ discussion, onPress, promoted }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const initials = discussion.authorName?.split(' ').map((w) => w[0]).join('').toUpperCase() ?? '?';
 

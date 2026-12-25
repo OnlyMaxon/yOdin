@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Text from './AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,10 +15,10 @@ interface Props {
 
 // Compact "day / month" block + a locale-formatted when/where line, shared by the
 // feed card and the post detail so events read as events at a glance.
-export default function EventDateBlock({ date, location }: Props) {
+function EventDateBlock({ date, location }: Props) {
   const { i18n } = useTranslation();
   const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const d = new Date(date);
   const day = String(d.getDate());
@@ -69,3 +69,5 @@ function makeStyles(c: ColorPalette) {
     where: { flex: 1, fontSize: Typography.fontSizeSM, color: c.textSecondary },
   });
 }
+
+export default React.memo(EventDateBlock);
