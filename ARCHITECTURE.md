@@ -41,7 +41,8 @@ Four tabs:
 - **React Navigation v7** — Native Stack + Material Top Tabs (`tabBarPosition:
   "bottom"`).
 - **Zustand v5** — global client state.
-- **i18next + expo-localization** — 27 languages, RTL-aware.
+- **i18next + expo-localization** — 29 languages, lazily loaded; the layout is
+  pinned left-to-right and only text direction follows the content (§11).
 - **expo-image-picker / expo-image-manipulator / expo-media-library** — media
   capture, optimization, and a custom Telegram-style photo picker.
 - **expo-video / expo-video-thumbnails** — inline video playback + posters.
@@ -142,9 +143,12 @@ App
   count/list.
 - `algoliaService.ts` — forum search (lazy client; no-op without keys).
 - `errorHandler.ts` — maps Firebase auth codes → i18n keys.
-- `i18n.ts` — 27 languages, device-locale default, RTL handling.
+- `i18n.ts` — 29 languages (English static, the rest behind lazy `require`),
+  device-locale default, layout direction pinned LTR.
 - `utils/author.ts` — `isDeletedAuthor()`. One predicate, not a check copied into
   every screen that renders an author (§9).
+- `utils/textDirection.ts` — `isRtlText()` + the shared RTL text style, for the
+  `userContent` path described in §11.
 
 ### Media pipeline
 `PhotoPickerSheet` (expo-media-library grid + system camera) → `optimizeImage`
@@ -831,6 +835,31 @@ architecture, so Inter is applied through drop-in wrappers:
 - Fonts load in `App.tsx` via `useFonts` (`expo-font` + `@expo-google-fonts/inter`),
   gated before first render. Inter is a native asset → shows instantly in Expo Go,
   but a standalone/sideload build must be **rebuilt** to include it.
+
+**Text direction — the layout does NOT mirror (important convention):**
+Urdu, Arabic, Hebrew and Farsi are right-to-left, and the app deliberately does
+*not* call `I18nManager.forceRTL`. It did once, and on a device that took the UI
+apart: React Native mirrors `left`/`right` in every style but leaves `transform`
+untouched, so both left drawers above — `position: 'absolute', left: 0` slid in
+with `translateX: -WIDTH` — anchored to the right edge and then animated
+themselves off-screen, and every hand-placed absolute child (the tab badge at
+`right: -9`) went with them.
+- `services/i18n.ts` pins the direction at module load with `allowRTL(false)` +
+  `forceRTL(false)`. **Both are needed.** `isRTL` resolves as
+  `forced || (allowRTL && the language is RTL)` and `allowRTL` *defaults to
+  true*, so declaring `ur` in `app.json`'s `supportedLocales` is on its own
+  enough for iOS to mirror the whole app with no JS involved.
+- Those flags are native and read once at startup, so a session that began
+  mirrored stays mirrored for its lifetime. `App.tsx` shows
+  `settings.restartMessage` once, for exactly that launch.
+- Direction lives on the **text** instead: pass `userContent` to `AppText` /
+  `AppTextInput`, and `utils/textDirection` right-aligns it when the string's
+  first strong character is RTL. Keyed on the string rather than the interface
+  language — an Arabic post reads right-to-left for an English reader, and an
+  English post reads left-to-right for an Urdu one.
+- **UI chrome keeps its left alignment on purpose.** In a layout that is not
+  mirrored, right-aligning a label inside a `flex: 1` row (the author name
+  beside an avatar) only detaches it from the thing it labels.
 
 **Other conventions:**
 - Every screen builds dynamic styles with `makeStyles(colors, insets…)`;

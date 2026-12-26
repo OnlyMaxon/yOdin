@@ -5,7 +5,43 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { I18nManager } from 'react-native';
 import en from '../locales/en/translation.json';
 
-const RTL_LANGS: readonly string[] = ['ar', 'he', 'fa', 'ur'];
+// ── Why the layout is pinned left-to-right ───────────────────────────────────
+// Urdu, Arabic, Hebrew and Farsi are written right-to-left, and the obvious
+// move is I18nManager.forceRTL. It was here, and on a device it took the app
+// apart. forceRTL mirrors the *layout*, not the text, and this UI is not built
+// to be mirrored: React Native swaps `left`/`right` in every style
+// (swapLeftAndRightInRTL is on by default) while leaving `transform` untouched,
+// so anything pinned one way and animated the other comes apart. The nation
+// drawer is the clearest case — `position: 'absolute', left: 0` slid in with
+// `translateX: -DRAWER_W` — which under RTL anchors to the right edge and then
+// animates itself off-screen. Shadow offsets and every hand-placed absolute
+// child (the tab badge at `right: -9`) split the same way.
+//
+// Pinning has to be explicit rather than merely "don't call forceRTL", because
+// both platforms turn mirroring on by themselves: isRTL resolves as
+// `forced || (allowRTL && the language is RTL)` and **allowRTL defaults to
+// true** — RCTI18nUtil.m returns YES when the key is absent, I18nUtil.kt reads
+// the pref with `true` as its default. Declaring `ur` in app.json's
+// supportedLocales is on its own enough for iOS to mirror the whole app, with
+// no JS involved at all.
+//
+// The text still reads right-to-left: both platforms resolve a paragraph's
+// base direction from its first strong character, so Urdu and Arabic shape and
+// order correctly inside an LTR layout. What that does not give them is
+// alignment, which is handled per string by `contentDirection` in
+// utils/textDirection and applied to free-form content only. UI chrome stays
+// left-aligned deliberately — right-aligning a label inside a row whose avatar
+// is still on the left only detaches the two.
+I18nManager.allowRTL(false);
+I18nManager.forceRTL(false);
+
+// Both flags are persisted natively (NSUserDefaults / SharedPreferences) and
+// read once at startup — `I18nManager.isRTL` is a constant captured at module
+// load, not a live value — so writing them cannot un-mirror the session that is
+// already running. Anyone whose app is mirrored right now (an Arabic device
+// locale was enough) gets one more mirrored launch and is correct from the next
+// one. That is what `settings.restartMessage` is for.
+export const layoutNeedsRestart = I18nManager.isRTL;
 
 export const SUPPORTED_LANGS = [
   'en', 'ru', 'az', 'zh', 'es', 'ar', 'hi', 'pt', 'fr', 'de',
@@ -95,27 +131,19 @@ i18n.use(initReactI18next).init({
 
 export async function initLanguage(): Promise<void> {
   const saved = await AsyncStorage.getItem(LANG_STORAGE_KEY);
-  const activeLang = (saved && SUPPORTED_LANGS.includes(saved as AppLang))
-    ? (saved as AppLang)
-    : (i18n.language as AppLang);
   if (saved && SUPPORTED_LANGS.includes(saved as AppLang)) {
-    ensureLoaded(activeLang);
-    await i18n.changeLanguage(activeLang);
+    ensureLoaded(saved as AppLang);
+    await i18n.changeLanguage(saved as AppLang);
   }
-  const isRTL = RTL_LANGS.includes(activeLang);
-  I18nManager.allowRTL(isRTL);
-  I18nManager.forceRTL(isRTL);
 }
 
-export async function setAppLanguage(lang: AppLang): Promise<boolean> {
-  const wasRTL = I18nManager.isRTL;
-  const willBeRTL = RTL_LANGS.includes(lang);
+// No restart to report: the layout direction is pinned at module load and never
+// depends on the chosen language, so switching to Urdu re-renders in place like
+// every other language.
+export async function setAppLanguage(lang: AppLang): Promise<void> {
   ensureLoaded(lang);
   await i18n.changeLanguage(lang);
   await AsyncStorage.setItem(LANG_STORAGE_KEY, lang);
-  I18nManager.allowRTL(willBeRTL);
-  I18nManager.forceRTL(willBeRTL);
-  return wasRTL !== willBeRTL;
 }
 
 export default i18n;

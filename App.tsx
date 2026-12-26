@@ -1,4 +1,4 @@
-import i18n, { initLanguage } from './src/services/i18n';
+import i18n, { initLanguage, layoutNeedsRestart } from './src/services/i18n';
 import { enableScreens } from 'react-native-screens';
 enableScreens();
 
@@ -9,7 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Appearance, StatusBar } from 'react-native';
+import { Alert, Appearance, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SystemUI from 'expo-system-ui';
@@ -104,6 +104,18 @@ export default function App() {
       .then(() => setReady(true))
       .catch(() => setReady(true));
   }, []);
+
+  // A launch that is still mirrored needs one restart to come back. The layout
+  // direction lives in a native flag that is read once at startup, so the
+  // pinning in services/i18n cannot take effect on the session that is already
+  // running — it lands on the next one. Anyone updating from a build that
+  // mirrored (or simply holding an Arabic device locale, which was enough on
+  // its own) would otherwise just see a broken app and no reason for it. Fires
+  // at most once, because by then the flag has been written.
+  useEffect(() => {
+    if (!ready || !layoutNeedsRestart) return;
+    Alert.alert(i18n.t('settings.restartTitle'), i18n.t('settings.restartMessage'));
+  }, [ready]);
 
   if (!ready || !fontsLoaded) return null;
 

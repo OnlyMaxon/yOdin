@@ -356,7 +356,7 @@ export default function PostDetailModal({ visible, postId, startWithComments, on
               ? t('common.deletedAccount')
               : `${item.authorName}  ${getFlagEmoji(item.authorCountryCode)}`}
           </Text>
-          {item.text ? <Text style={styles.commentText}>{item.text}</Text> : null}
+          {item.text ? <Text userContent style={styles.commentText}>{item.text}</Text> : null}
           <Text style={styles.commentTime}>{formatTime(item.createdAt, t)}</Text>
         </View>
         <TouchableOpacity
@@ -414,8 +414,8 @@ export default function PostDetailModal({ visible, postId, startWithComments, on
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.postTitle}>{post.title}</Text>
-      <Text style={styles.postDescription}>{post.description}</Text>
+      <Text userContent style={styles.postTitle}>{post.title}</Text>
+      <Text userContent style={styles.postDescription}>{post.description}</Text>
 
       {post.category === 'events' && post.eventDate ? (
         <EventDateBlock date={post.eventDate} location={post.location} />
@@ -561,6 +561,7 @@ export default function PostDetailModal({ visible, postId, startWithComments, on
                 <TextInput
                   ref={inputRef}
                   style={styles.input}
+                  userContent
                   placeholder={t('comments.placeholder')}
                   placeholderTextColor={colors.textSecondary}
                   value={text}

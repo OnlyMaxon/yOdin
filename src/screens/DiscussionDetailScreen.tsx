@@ -514,12 +514,12 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
                 <Text style={[styles.quoteAuthor, isMe && !isAccepted && styles.quoteTextMe]} numberOfLines={1}>
                   {parent.authorName}
                 </Text>
-                <Text style={[styles.quoteText, isMe && !isAccepted && styles.quoteTextMe]} numberOfLines={1}>
+                <Text userContent style={[styles.quoteText, isMe && !isAccepted && styles.quoteTextMe]} numberOfLines={1}>
                   {parent.text}
                 </Text>
               </TouchableOpacity>
             )}
-            <Text style={[styles.msgText, isMe && !isAccepted && styles.msgTextMe]}>{item.text}</Text>
+            <Text userContent style={[styles.msgText, isMe && !isAccepted && styles.msgTextMe]}>{item.text}</Text>
           </TouchableOpacity>
 
           <View style={[styles.msgActions, isMe ? styles.msgActionsMe : styles.msgActionsOther]}>
@@ -599,7 +599,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
             </View>
           )}
         </TouchableOpacity>
-        <Text style={styles.questionText}>{discussion.question}</Text>
+        <Text userContent style={styles.questionText}>{discussion.question}</Text>
         {(discussion.videoURL || (discussion.imageURLs && discussion.imageURLs.length > 0)) ? (
           <View style={styles.attachBlock}>
             <TouchableOpacity
@@ -666,7 +666,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
       {loading ? (
         <>
           <View style={[styles.questionBlock, { margin: 16 }]}>
-            <Text style={styles.questionText}>{questionParam}</Text>
+            <Text userContent style={styles.questionText}>{questionParam}</Text>
           </View>
           <View style={styles.center}>
             <ActivityIndicator color={colors.primary} size="large" />
@@ -741,6 +741,7 @@ export default function DiscussionDetailScreen({ route, navigation }: any) {
           <TextInput
             ref={inputRef}
             style={styles.input}
+            userContent
             placeholder={t('discussion.replyPlaceholder')}
             placeholderTextColor={colors.textSecondary}
             value={text}

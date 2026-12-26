@@ -375,8 +375,8 @@ export default function FeedScreen({ navigation }: any) {
             run to 100 characters and a description to 1000, which otherwise put
             a fifteen-line card next to a one-line one. The full text is on the
             post screen, which opening the card already reaches. */}
-        <Text style={styles.postTitle} numberOfLines={TITLE_LINES}>{item.title}</Text>
-        <Text style={styles.postDescription} numberOfLines={DESCRIPTION_LINES}>
+        <Text userContent style={styles.postTitle} numberOfLines={TITLE_LINES}>{item.title}</Text>
+        <Text userContent style={styles.postDescription} numberOfLines={DESCRIPTION_LINES}>
           {item.description}
         </Text>
 

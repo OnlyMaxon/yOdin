@@ -593,7 +593,7 @@ export default function ProfileScreen({ navigation }: any) {
             <Ionicons name="location-sharp" size={13} color={colors.textSecondary} style={{ marginRight: 4 }} />
             <Text style={styles.location}>{storedName(profile?.location ?? '')}</Text>
           </View>
-          {profile?.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
+          {profile?.bio ? <Text userContent style={styles.bio}>{profile.bio}</Text> : null}
 
           <View style={styles.statsCard}>
             <View style={styles.statItem}>
@@ -957,6 +957,7 @@ export default function ProfileScreen({ navigation }: any) {
                   style={[styles.editInput, styles.editBioInput]}
                   value={editBio}
                   onChangeText={(v) => setEditBio(v.slice(0, 160))}
+                  userContent
                   placeholder={t('editProfile.bioHint')}
                   placeholderTextColor={colors.textSecondary}
                   multiline
@@ -1061,15 +1062,12 @@ export default function ProfileScreen({ navigation }: any) {
               <TouchableOpacity
                 style={styles.countryItem}
                 onPress={async () => {
-                const restartRequired = await setAppLanguage(item.code as AppLang);
+                await setAppLanguage(item.code as AppLang);
                 // The server writes push text, so it needs to know which
                 // language to write it in.
                 if (profile?.uid) syncUserLanguage(profile.uid, item.code);
                 setLangModal(false);
                 setLangSearch('');
-                if (restartRequired) {
-                  Alert.alert(t('settings.restartTitle'), t('settings.restartMessage'));
-                }
               }}
               >
                 <Text style={styles.countryFlag}>{item.flag}</Text>

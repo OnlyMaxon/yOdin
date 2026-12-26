@@ -387,7 +387,7 @@ export default function ForumScreen({ navigation }: any) {
             {!isOwner && <FollowButton targetUid={item.authorId} />}
           </View>
         </View>
-        <Text style={styles.question}>{item.question}</Text>
+        <Text userContent style={styles.question}>{item.question}</Text>
         {attachCount > 0 ? (
           <View style={styles.attachBlock}>
             <TouchableOpacity
@@ -429,7 +429,7 @@ export default function ForumScreen({ navigation }: any) {
               <Ionicons name="checkmark-circle" size={14} color={colors.success} />
               <Text style={styles.answerLabel}>{t('discussion.acceptedAnswer')}</Text>
             </View>
-            <Text style={styles.answerText} numberOfLines={3}>{item.acceptedReplyText}</Text>
+            <Text userContent style={styles.answerText} numberOfLines={3}>{item.acceptedReplyText}</Text>
             <Text style={styles.answerAuthor}>
               — {item.acceptedReplyAuthorName || t('common.deletedAccount')}
             </Text>

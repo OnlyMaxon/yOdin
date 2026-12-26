@@ -39,7 +39,7 @@ export default function QuestionOfDayCard({ discussion, onPress, promoted }: Pro
         ) : null}
       </View>
 
-      <Text style={styles.question} numberOfLines={3}>{discussion.question}</Text>
+      <Text userContent style={styles.question} numberOfLines={3}>{discussion.question}</Text>
 
       <View style={styles.footer}>
         <View style={styles.avatar}>

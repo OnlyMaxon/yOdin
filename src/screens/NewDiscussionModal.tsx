@@ -203,6 +203,7 @@ export default function NewDiscussionModal({ visible, onClose }: Props) {
             <View style={styles.inputWrapper}>
               <TextInput
                 style={styles.input}
+                userContent
                 placeholder={t('newDiscussion.placeholder')}
                 placeholderTextColor={colors.textSecondary}
                 value={question}

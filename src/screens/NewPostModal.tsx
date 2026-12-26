@@ -286,6 +286,7 @@ export default function NewPostModal({ visible, onClose }: Props) {
 
             <TextInput
               style={styles.titleInput}
+              userContent
               placeholder={t('newPost.topicPlaceholder')}
               placeholderTextColor={colors.textSecondary}
               value={title}
@@ -296,6 +297,7 @@ export default function NewPostModal({ visible, onClose }: Props) {
 
             <TextInput
               style={styles.descriptionInput}
+              userContent
               placeholder={t('newPost.descriptionPlaceholder')}
               placeholderTextColor={colors.textSecondary}
               value={description}

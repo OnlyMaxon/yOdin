@@ -252,7 +252,7 @@ export default function UserProfileScreen({ route, navigation }: any) {
               <Ionicons name="location-sharp" size={13} color={colors.textSecondary} style={{ marginRight: 4 }} />
               <Text style={styles.location}>{storedName(user.location)}</Text>
             </View>
-            {user.bio ? <Text style={styles.bio}>{user.bio}</Text> : null}
+            {user.bio ? <Text userContent style={styles.bio}>{user.bio}</Text> : null}
             <View style={styles.rankRow}>
               <View style={styles.rankBadge}>
                 <Ionicons name="ribbon" size={12} color={colors.secondaryText} />
