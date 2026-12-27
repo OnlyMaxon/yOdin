@@ -46,15 +46,12 @@
     "verifyEmailTitle": "اپنا ای میل تصدیق کریں",
     "verifyEmailSubtitle": "ہم نے تصدیقی لنک {{email}} پر بھیجا ہے۔ اکاؤنٹ فعال کرنے کے لیے لنک پر ٹیپ کریں۔",
     "resendEmail": "دوبارہ بھیجیں",
-    "emailResent": "بھیج دیا!",
-    "continueToApp": "ایپ میں جائیں",
     "iHaveVerified": "میں نے تصدیق کر لی — آگے",
     "notVerifiedYet": "ای میل ابھی تصدیق نہیں ہوا۔ اپنے اِن باکس میں لنک کھولیں، پھر یہاں ٹیپ کریں۔",
     "useAnotherAccount": "دوسرا اکاؤنٹ استعمال کریں",
-    "openEmailApp": "ای میل ایپ کھولیں",
     "sendEmail": "ای میل بھیجیں",
     "registrationBlockedTitle": "رجسٹریشن دستیاب نہیں",
-    "registrationBlocked": "اس ای میل پتے سے ابھی رجسٹر نہیں کیا جا سکتا۔ اگر آپ کو لگتا ہے کہ یہ غلطی ہے تو hello@onlymaxon.com پر لکھیں۔"
+    "registrationBlocked": "اس ای میل پتے سے ابھی رجسٹر نہیں کیا جا سکتا۔ اگر آپ کو لگتا ہے کہ یہ غلطی ہے تو help@yodin.app پر لکھیں۔"
   },
   "feed": {
     "title": "فیڈ",
@@ -94,7 +91,6 @@
     "empty": "ابھی کوئی اطلاع نہیں",
     "replied": "نے آپ کی گفتگو میں جواب دیا",
     "accepted": "نے آپ کا جواب منظور کیا",
-    "clearRead": "پڑھے ہوئے صاف کریں",
     "joinedEvent": "آپ کی تقریب میں آ رہے ہیں",
     "postedEvent": "نے نئی تقریب شائع کی",
     "mentioned": "نے آپ کا ذکر کیا",
@@ -120,7 +116,6 @@
     "noDiscussions": "ابھی کوئی گفتگو نہیں",
     "noSaved": "کوئی محفوظ گفتگو نہیں",
     "languages": "زبانیں",
-    "addLanguage": "زبان شامل کریں",
     "settings": "ترتیبات",
     "logout": "سائن آؤٹ"
   },
@@ -215,7 +210,6 @@
     "withLimit": "محدود",
     "limitPlaceholder": "زیادہ سے زیادہ",
     "media": "میڈیا",
-    "addMedia": "تصویر / ویڈیو",
     "maxPhotos": "زیادہ سے زیادہ {{count}} تصاویر",
     "selectPhotos": "تصاویر منتخب کریں",
     "done": "ہو گیا",

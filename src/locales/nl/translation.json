@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Verifieer je e-mail",
     "verifyEmailSubtitle": "We hebben een verificatielink gestuurd naar {{email}}. Tik op de link om je account te activeren.",
     "resendEmail": "E-mail opnieuw sturen",
-    "emailResent": "Verstuurd!",
-    "continueToApp": "Doorgaan naar app",
     "iHaveVerified": "Geverifieerd — doorgaan",
     "notVerifiedYet": "E-mail nog niet geverifieerd. Open de link in je inbox en tik hier.",
     "useAnotherAccount": "Ander account gebruiken",
-    "openEmailApp": "E-mailapp openen",
     "sendEmail": "E-mail verzenden",
     "registrationBlockedTitle": "Registratie niet beschikbaar",
-    "registrationBlocked": "Met dit e-mailadres kun je je op dit moment niet registreren. Denk je dat dit een vergissing is, mail dan naar hello@onlymaxon.com."
+    "registrationBlocked": "Met dit e-mailadres kun je je op dit moment niet registreren. Denk je dat dit een vergissing is, mail dan naar help@yodin.app."
   },
   "feed": {
     "title": "Feed",
@@ -94,7 +91,6 @@
     "empty": "Nog geen meldingen",
     "replied": "heeft gereageerd op jouw discussie",
     "accepted": "heeft je antwoord geaccepteerd",
-    "clearRead": "Gelezen wissen",
     "joinedEvent": "gaat naar je evenement",
     "postedEvent": "heeft een nieuw evenement geplaatst",
     "mentioned": "heeft je genoemd",
@@ -120,7 +116,6 @@
     "noDiscussions": "Nog geen discussies",
     "noSaved": "Geen opgeslagen discussies",
     "languages": "Talen",
-    "addLanguage": "Taal toevoegen",
     "settings": "Instellingen",
     "logout": "Uitloggen"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Beperkt",
     "limitPlaceholder": "Max",
     "media": "Media",
-    "addMedia": "Foto / video",
     "maxPhotos": "Tot {{count}} foto's",
     "selectPhotos": "Foto's kiezen",
     "done": "Klaar",

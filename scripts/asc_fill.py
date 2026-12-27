@@ -45,7 +45,7 @@ Moderation of user-generated content (guideline 1.2):
 - Review: reports land in a moderator queue; moderators are granted by a server-side Firebase custom claim, which the security rules verify, and can remove content and apply escalating restrictions up to a ban.
 - Blocking: any user can block another; blocked users cannot interact, and the block is enforced in the security rules, not only in the UI.
 - Terms: the community rules prohibit objectionable content, and accepting them is a gate on sign-up (the accepted revision is recorded per account).
-- Contact: hello@onlymaxon.com, published in-app and on the listing.
+- Contact: help@yodin.app, published in-app and on the listing.
 
 Account deletion (5.1.1(v)): Profile > Delete account. It re-proves the session first (password, Sign in with Apple, or Microsoft, matching how the account was created), then a server function erases the account, its content and its media, and revokes the Apple refresh token. There is also a web path: https://onlymaxon.com/apps/yodin/delete-account/
 

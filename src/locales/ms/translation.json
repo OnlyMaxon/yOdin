@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Sahkan E-mel Anda",
     "verifyEmailSubtitle": "Kami menghantar pautan pengesahan ke {{email}}. Ketik pautan untuk mengaktifkan akaun anda.",
     "resendEmail": "Hantar Semula E-mel",
-    "emailResent": "Dihantar!",
-    "continueToApp": "Teruskan ke Aplikasi",
     "iHaveVerified": "Disahkan — teruskan",
     "notVerifiedYet": "E-mel belum disahkan. Buka pautan dalam peti masuk, kemudian ketik di sini.",
     "useAnotherAccount": "Guna akaun lain",
-    "openEmailApp": "Buka Aplikasi E-mel",
     "sendEmail": "Hantar e-mel",
     "registrationBlockedTitle": "Pendaftaran tidak tersedia",
-    "registrationBlocked": "Alamat e-mel ini tidak boleh digunakan untuk mendaftar buat masa ini. Jika anda rasa ini satu kesilapan, hubungi hello@onlymaxon.com."
+    "registrationBlocked": "Alamat e-mel ini tidak boleh digunakan untuk mendaftar buat masa ini. Jika anda rasa ini satu kesilapan, hubungi help@yodin.app."
   },
   "feed": {
     "title": "Suapan",
@@ -94,7 +91,6 @@
     "empty": "Tiada pemberitahuan lagi",
     "replied": "membalas perbincangan anda",
     "accepted": "menerima jawapan anda",
-    "clearRead": "Padam yang dibaca",
     "joinedEvent": "akan hadir ke acara anda",
     "postedEvent": "menyiarkan acara baharu",
     "mentioned": "menyebut anda",
@@ -120,7 +116,6 @@
     "noDiscussions": "Tiada perbincangan lagi",
     "noSaved": "Tiada perbincangan tersimpan",
     "languages": "Bahasa",
-    "addLanguage": "Tambah bahasa",
     "settings": "Tetapan",
     "logout": "Log Keluar"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Terhad",
     "limitPlaceholder": "Maks",
     "media": "Media",
-    "addMedia": "Foto / video",
     "maxPhotos": "Sehingga {{count}} foto",
     "selectPhotos": "Pilih Foto",
     "done": "Selesai",

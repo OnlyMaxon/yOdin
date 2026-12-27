@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Подтвердите email",
     "verifyEmailSubtitle": "Мы отправили ссылку для подтверждения на {{email}}. Нажмите на ссылку, чтобы активировать аккаунт.",
     "resendEmail": "Отправить снова",
-    "emailResent": "Отправлено!",
-    "continueToApp": "Продолжить",
     "iHaveVerified": "Я подтвердил — продолжить",
     "notVerifiedYet": "Email ещё не подтверждён. Откройте ссылку из письма и нажмите здесь.",
     "useAnotherAccount": "Войти под другим аккаунтом",
-    "openEmailApp": "Открыть почту",
     "sendEmail": "Отправить письмо",
     "registrationBlockedTitle": "Регистрация недоступна",
-    "registrationBlocked": "С этого адреса сейчас нельзя зарегистрироваться. Если это ошибка, напишите на hello@onlymaxon.com."
+    "registrationBlocked": "С этого адреса сейчас нельзя зарегистрироваться. Если это ошибка, напишите на help@yodin.app."
   },
   "feed": {
     "title": "Лента",
@@ -96,7 +93,6 @@
     "empty": "Уведомлений пока нет",
     "replied": "ответил на вашу дискуссию",
     "accepted": "принял(а) ваш ответ",
-    "clearRead": "Удалить прочитанные",
     "joinedEvent": "участвует в вашем мероприятии",
     "postedEvent": "опубликовал(а) новое мероприятие",
     "mentioned": "упомянул(а) вас",
@@ -122,7 +118,6 @@
     "noDiscussions": "Дискуссий пока нет",
     "noSaved": "Нет сохранённых дискуссий",
     "languages": "Языки",
-    "addLanguage": "Добавить язык",
     "settings": "Настройки",
     "logout": "Выйти"
   },
@@ -217,7 +212,6 @@
     "withLimit": "С лимитом",
     "limitPlaceholder": "Кол-во",
     "media": "Медиа",
-    "addMedia": "Фото / видео",
     "maxPhotos": "До {{count}} фото",
     "selectPhotos": "Выберите фото",
     "done": "Готово",

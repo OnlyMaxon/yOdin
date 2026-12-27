@@ -46,15 +46,12 @@
     "verifyEmailTitle": "ईमेल सत्यापित करें",
     "verifyEmailSubtitle": "{{email}} पर सत्यापन लिंक भेजा गया। खाता सक्रिय करने के लिए लिंक पर टैप करें।",
     "resendEmail": "ईमेल पुनः भेजें",
-    "emailResent": "भेजा गया!",
-    "continueToApp": "ऐप में जाएं",
     "iHaveVerified": "सत्यापित — जारी रखें",
     "notVerifiedYet": "ईमेल अभी सत्यापित नहीं है। इनबॉक्स में लिंक खोलें, फिर यहाँ टैप करें।",
     "useAnotherAccount": "दूसरा खाता इस्तेमाल करें",
-    "openEmailApp": "ईमेल ऐप खोलें",
     "sendEmail": "ईमेल भेजें",
     "registrationBlockedTitle": "पंजीकरण उपलब्ध नहीं",
-    "registrationBlocked": "इस ईमेल पते से इस समय पंजीकरण नहीं किया जा सकता। अगर आपको लगता है कि यह गलती है, तो hello@onlymaxon.com पर लिखें।"
+    "registrationBlocked": "इस ईमेल पते से इस समय पंजीकरण नहीं किया जा सकता। अगर आपको लगता है कि यह गलती है, तो help@yodin.app पर लिखें।"
   },
   "feed": {
     "title": "फ़ीड",
@@ -94,7 +91,6 @@
     "empty": "अभी कोई सूचना नहीं",
     "replied": "ने आपकी चर्चा का जवाब दिया",
     "accepted": "ने आपका उत्तर स्वीकार किया",
-    "clearRead": "पढ़े हुए हटाएं",
     "joinedEvent": "आपके इवेंट में आ रहा है",
     "postedEvent": "ने एक नया इवेंट पोस्ट किया",
     "mentioned": "ने आपको मेंशन किया",
@@ -120,7 +116,6 @@
     "noDiscussions": "अभी कोई चर्चा नहीं",
     "noSaved": "कोई सहेजी गई चर्चा नहीं",
     "languages": "भाषाएं",
-    "addLanguage": "भाषा जोड़ें",
     "settings": "सेटिंग्स",
     "logout": "लॉग आउट"
   },
@@ -215,7 +210,6 @@
     "withLimit": "सीमित",
     "limitPlaceholder": "अधिकतम",
     "media": "मीडिया",
-    "addMedia": "फ़ोटो / वीडियो",
     "maxPhotos": "{{count}} फ़ोटो तक",
     "selectPhotos": "फ़ोटो चुनें",
     "done": "हो गया",

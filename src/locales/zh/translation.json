@@ -46,15 +46,12 @@
     "verifyEmailTitle": "验证您的邮箱",
     "verifyEmailSubtitle": "已向 {{email}} 发送验证链接，点击链接激活账户。",
     "resendEmail": "重新发送",
-    "emailResent": "已发送！",
-    "continueToApp": "进入应用",
     "iHaveVerified": "已验证 — 继续",
     "notVerifiedYet": "邮箱尚未验证。请打开收件箱中的链接，然后点击这里。",
     "useAnotherAccount": "使用其他账号",
-    "openEmailApp": "打开邮件应用",
     "sendEmail": "发送邮件",
     "registrationBlockedTitle": "无法注册",
-    "registrationBlocked": "该邮箱地址目前无法用于注册。如果你认为这是误判，请发信至 hello@onlymaxon.com。"
+    "registrationBlocked": "该邮箱地址目前无法用于注册。如果你认为这是误判，请发信至 help@yodin.app。"
   },
   "feed": {
     "title": "动态",
@@ -94,7 +91,6 @@
     "empty": "暂无通知",
     "replied": "回复了您的讨论",
     "accepted": "采纳了你的回答",
-    "clearRead": "清除已读",
     "joinedEvent": "将参加你的活动",
     "postedEvent": "发布了新活动",
     "mentioned": "提到了你",
@@ -120,7 +116,6 @@
     "noDiscussions": "暂无讨论",
     "noSaved": "没有已保存的讨论",
     "languages": "语言",
-    "addLanguage": "添加语言",
     "settings": "设置",
     "logout": "退出登录"
   },
@@ -215,7 +210,6 @@
     "withLimit": "限制人数",
     "limitPlaceholder": "最多",
     "media": "媒体",
-    "addMedia": "照片 / 视频",
     "maxPhotos": "最多 {{count}} 张照片",
     "selectPhotos": "选择照片",
     "done": "完成",

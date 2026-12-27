@@ -8,7 +8,7 @@ Warsaw, Poland, who is the controller of the personal data described here. The
 App is built by the OnlyMaxon studio and distributed on Google Play by
 **EA DIGITAL GROUP, MMC**. This policy explains what personal data the App
 collects, why, and what rights you have. Contact us any time at
-**hello@onlymaxon.com**.
+**help@yodin.app**.
 
 By creating an account you agree to this policy and to the
 [terms of use](https://onlymaxon.com/apps/yodin/terms/), which set out the
@@ -129,7 +129,7 @@ rather spell them out than hide behind a blanket denial:
   is undone automatically.
 
 Neither decision has legal effects, and both are reversible. If you believe one
-was applied wrongly, write to **hello@onlymaxon.com** and a person will look at
+was applied wrongly, write to **help@yodin.app** and a person will look at
 it.
 
 ---
@@ -235,7 +235,7 @@ Depending on where you live, you have the right to:
 - **Withdraw consent** where processing is based on consent
 - **Complain** to your national data-protection authority
 
-To exercise any of these, write to **hello@onlymaxon.com**. We respond within 30
+To exercise any of these, write to **help@yodin.app**. We respond within 30
 days.
 
 ### Deleting your account
@@ -267,7 +267,7 @@ published at
 yOdin is for adults: you must be at least 18 years old to create an account. The
 App is not directed at children or teenagers, and we do not knowingly collect
 data from them. If you believe someone under 18 has created an account, contact
-us at **hello@onlymaxon.com** and we will remove it.
+us at **help@yodin.app** and we will remove it.
 
 ---
 
@@ -294,7 +294,7 @@ use the App after a change means you accept the updated policy.
 **Jalil Orujli**
 Chmielna 69
 Warsaw, Poland
-Email: **hello@onlymaxon.com**
+Email: **help@yodin.app**
 
 <!--
 Data-protection officer, if you appoint one:

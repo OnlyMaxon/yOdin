@@ -352,6 +352,26 @@ export const onPostCreated = onDocumentCreated('posts/{docId}', async (event) =>
   }
 });
 
+// Post deleted → take its comments with it
+export const onPostDeleted = onDocumentDeleted('posts/{docId}', async (event) => {
+  // `deletePost` removes only the post document, so the `comments`
+  // subcollection used to survive its parent: invisible in the app, since
+  // nothing reads comments without a post, but still stored and still billed —
+  // and any report filed against one of them stayed open, pointing at content
+  // no moderator could reach. Questions already had this (`onDiscussionDeleted`
+  // sweeps `replies`); posts did not.
+  //
+  // `recursiveDelete` rather than a client batch for the same reason as there:
+  // a batch is capped at 500 writes and 20 rule reads, which a busy post can
+  // exceed, and the Admin SDK has neither limit.
+  //
+  // Each deletion still fires `onCommentDeleted`, whose `commentCount`
+  // decrement then fails against the now-missing post and is swallowed by its
+  // own `.catch`. Harmless, and the same already happens for replies — worth
+  // knowing only because it costs one invocation per comment.
+  await db.recursiveDelete(db.collection(`posts/${event.params.docId}/comments`)).catch(() => {});
+});
+
 // Discussion deleted → remove from Algolia
 export const onDiscussionDeleted = onDocumentDeleted(
   { document: 'discussions/{docId}', secrets: [ALGOLIA_APP_ID, ALGOLIA_WRITE_KEY] },

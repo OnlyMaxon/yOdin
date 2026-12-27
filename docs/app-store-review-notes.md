@@ -2,9 +2,16 @@
 
 Apple-side companion to `docs/play-store-listing.md`. Everything below is either
 verified against the code or copied from the Play answers where Apple asks the
-same question. Build **1.1.0 (7)** is the one to submit — device-verified:
-Apple sign-in, Microsoft sign-in, camera, and account deletion on all three
-account types.
+same question.
+
+**Which build to submit:** do not trust a number written here — it rots, and the
+cost of a stale one is real. Read `python scripts/asc.py status`: submit the
+newest VALID build belonging to the `version` currently in `app.json`, and never
+reuse a `version` already marked READY_FOR_SALE, because a released version
+string closes its train and the upload is refused at intake (ITMS-90186 /
+ITMS-90062) without creating any record at all. At the time of writing that is
+**1.2.4, build 16**; 1.1.0 build 8 and 1.2.0 build 10 are the versions that have
+actually shipped.
 
 ## App Review Information
 
@@ -71,17 +78,18 @@ field holds; 1.2 and 5.1.1(v) are what a Social app gets checked against):
 > WHERE TO SEE EACH MECHANISM
 > 1. Terms before sign-in — cold-launch the app; the notice is on the first
 >    screen, below the two buttons, and again above every sign-in control.
-> 2. Report content — Feed ▸ any post ▸ the flag icon under the post. Ten
->    reasons plus an optional description. The same flag is on discussions,
->    comments and replies.
-> 3. Block a user — tap an author's name or avatar ▸ the block icon beside
->    their name ▸ confirm. Enforced in the Firestore rules, not only in the UI.
->    Profile ▸ Blocked accounts lists and unblocks them.
+> 2. Report content — Feed ▸ any post ▸ the flag icon under the post. Choose
+>    one of ten reasons and the report is filed immediately; there is no
+>    free-text field. The same flag is on discussions, comments and replies.
+> 3. Block a user — tap an author's name or avatar to open their profile ▸ the
+>    ⋯ button in the profile header, beside Share ▸ confirm. Enforced in the
+>    Firestore rules, not only in the UI. Profile ▸ Blocked accounts lists and
+>    unblocks them.
 >
 > Moderation — reports land in a moderator queue; moderators are granted by a
 > server-side Firebase custom claim, which the security rules verify, and can
 > remove content and apply escalating restrictions up to a permanent ban.
-> Contact for reports and appeals: hello@onlymaxon.com.
+> Contact for reports and appeals: help@yodin.app.
 >
 > Account deletion (5.1.1(v)) — Profile ▸ Delete account. It re-proves the
 > session first (password, Sign in with Apple, or Microsoft, matching how the

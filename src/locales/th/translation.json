@@ -46,15 +46,12 @@
     "verifyEmailTitle": "ยืนยันอีเมลของคุณ",
     "verifyEmailSubtitle": "เราส่งลิงก์ยืนยันไปที่ {{email}} แล้ว แตะลิงก์เพื่อเปิดใช้งานบัญชีของคุณ",
     "resendEmail": "ส่งอีเมลอีกครั้ง",
-    "emailResent": "ส่งแล้ว!",
-    "continueToApp": "ดำเนินการต่อในแอป",
     "iHaveVerified": "ยืนยันแล้ว — ดำเนินการต่อ",
     "notVerifiedYet": "ยังไม่ได้ยืนยันอีเมล เปิดลิงก์ในกล่องจดหมายแล้วแตะที่นี่",
     "useAnotherAccount": "ใช้บัญชีอื่น",
-    "openEmailApp": "เปิดแอปอีเมล",
     "sendEmail": "ส่งอีเมล",
     "registrationBlockedTitle": "ไม่สามารถสมัครสมาชิกได้",
-    "registrationBlocked": "ขณะนี้ไม่สามารถใช้อีเมลนี้สมัครสมาชิกได้ หากคิดว่าเป็นความผิดพลาด กรุณาเขียนถึง hello@onlymaxon.com"
+    "registrationBlocked": "ขณะนี้ไม่สามารถใช้อีเมลนี้สมัครสมาชิกได้ หากคิดว่าเป็นความผิดพลาด กรุณาเขียนถึง help@yodin.app"
   },
   "feed": {
     "title": "ฟีด",
@@ -94,7 +91,6 @@
     "empty": "ยังไม่มีการแจ้งเตือน",
     "replied": "ตอบกลับการสนทนาของคุณ",
     "accepted": "ยอมรับคำตอบของคุณ",
-    "clearRead": "ลบที่อ่านแล้ว",
     "joinedEvent": "จะไปงานของคุณ",
     "postedEvent": "โพสต์อีเวนต์ใหม่",
     "mentioned": "กล่าวถึงคุณ",
@@ -120,7 +116,6 @@
     "noDiscussions": "ยังไม่มีการสนทนา",
     "noSaved": "ไม่มีการสนทนาที่บันทึก",
     "languages": "ภาษา",
-    "addLanguage": "เพิ่มภาษา",
     "settings": "การตั้งค่า",
     "logout": "ออกจากระบบ"
   },
@@ -215,7 +210,6 @@
     "withLimit": "จำกัด",
     "limitPlaceholder": "สูงสุด",
     "media": "สื่อ",
-    "addMedia": "รูปภาพ / วิดีโอ",
     "maxPhotos": "สูงสุด {{count}} รูป",
     "selectPhotos": "เลือกรูปภาพ",
     "done": "เสร็จสิ้น",

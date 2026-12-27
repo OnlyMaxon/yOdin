@@ -228,7 +228,7 @@ documents therefore state the Play distributor explicitly, so a reviewer can see
 the relationship instead of guessing.
 
 ### Contact details
-- Email: **hello@onlymaxon.com**
+- Email: **help@yodin.app**
 - Website: **https://onlymaxon.com/apps/yodin/**
 - Privacy policy: **https://onlymaxon.com/apps/yodin/privacy/**
 - Terms of use: **https://onlymaxon.com/apps/yodin/terms/**

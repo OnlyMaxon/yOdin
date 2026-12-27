@@ -46,15 +46,12 @@
     "verifyEmailTitle": "ایمیل خود را تأیید کنید",
     "verifyEmailSubtitle": "لینک تأیید به {{email}} ارسال شد. برای فعال‌سازی حساب روی لینک ضربه بزنید.",
     "resendEmail": "ارسال مجدد",
-    "emailResent": "ارسال شد!",
-    "continueToApp": "ادامه به برنامه",
     "iHaveVerified": "تأیید شد — ادامه",
     "notVerifiedYet": "ایمیل هنوز تأیید نشده. لینک را در صندوق ورودی باز کن، سپس اینجا را بزن.",
     "useAnotherAccount": "استفاده از حساب دیگر",
-    "openEmailApp": "باز کردن برنامه ایمیل",
     "sendEmail": "ارسال ایمیل",
     "registrationBlockedTitle": "ثبت‌نام در دسترس نیست",
-    "registrationBlocked": "در حال حاضر نمی‌توان با این نشانی ایمیل ثبت‌نام کرد. اگر فکر می‌کنید اشتباهی رخ داده، به hello@onlymaxon.com بنویسید."
+    "registrationBlocked": "در حال حاضر نمی‌توان با این نشانی ایمیل ثبت‌نام کرد. اگر فکر می‌کنید اشتباهی رخ داده، به help@yodin.app بنویسید."
   },
   "feed": {
     "title": "فید",
@@ -94,7 +91,6 @@
     "empty": "هنوز اعلانی نیست",
     "replied": "به بحث شما پاسخ داد",
     "accepted": "پاسخ شما را پذیرفت",
-    "clearRead": "حذف خوانده‌ها",
     "joinedEvent": "به رویداد تو می‌آید",
     "postedEvent": "رویداد جدیدی منتشر کرد",
     "mentioned": "شما را منشن کرد",
@@ -120,7 +116,6 @@
     "noDiscussions": "هنوز بحثی نیست",
     "noSaved": "بحثی ذخیره نشده",
     "languages": "زبان‌ها",
-    "addLanguage": "افزودن زبان",
     "settings": "تنظیمات",
     "logout": "خروج"
   },
@@ -215,7 +210,6 @@
     "withLimit": "محدود",
     "limitPlaceholder": "حداکثر",
     "media": "رسانه",
-    "addMedia": "عکس / ویدیو",
     "maxPhotos": "تا {{count}} عکس",
     "selectPhotos": "انتخاب عکس",
     "done": "انجام شد",

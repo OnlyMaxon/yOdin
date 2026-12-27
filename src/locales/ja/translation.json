@@ -46,15 +46,12 @@
     "verifyEmailTitle": "メールを確認してください",
     "verifyEmailSubtitle": "{{email}} に確認リンクを送信しました。リンクをタップしてアカウントを有効化してください。",
     "resendEmail": "再送信",
-    "emailResent": "送信しました！",
-    "continueToApp": "アプリを続ける",
     "iHaveVerified": "確認済み — 続ける",
     "notVerifiedYet": "メールが未確認です。受信箱のリンクを開いてからここをタップしてください。",
     "useAnotherAccount": "別のアカウントを使う",
-    "openEmailApp": "メールアプリを開く",
     "sendEmail": "メールを送信",
     "registrationBlockedTitle": "登録できません",
-    "registrationBlocked": "このメールアドレスは現在登録に使用できません。間違いだと思われる場合は hello@onlymaxon.com までご連絡ください。"
+    "registrationBlocked": "このメールアドレスは現在登録に使用できません。間違いだと思われる場合は help@yodin.app までご連絡ください。"
   },
   "feed": {
     "title": "フィード",
@@ -94,7 +91,6 @@
     "empty": "まだ通知はありません",
     "replied": "があなたのディスカッションに返信しました",
     "accepted": "があなたの回答を採用しました",
-    "clearRead": "既読を削除",
     "joinedEvent": "があなたのイベントに参加します",
     "postedEvent": "が新しいイベントを投稿しました",
     "mentioned": "があなたにメンションしました",
@@ -120,7 +116,6 @@
     "noDiscussions": "まだディスカッションはありません",
     "noSaved": "保存されたディスカッションはありません",
     "languages": "言語",
-    "addLanguage": "言語を追加",
     "settings": "設定",
     "logout": "ログアウト"
   },
@@ -215,7 +210,6 @@
     "withLimit": "制限あり",
     "limitPlaceholder": "最大",
     "media": "メディア",
-    "addMedia": "写真 / 動画",
     "maxPhotos": "最大{{count}}枚の写真",
     "selectPhotos": "写真を選択",
     "done": "完了",

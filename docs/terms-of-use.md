@@ -6,7 +6,7 @@ These terms are the agreement between you and **Jalil Orujli**, Chmielna 69,
 Warsaw, Poland — the operator of the yOdin mobile app (Android package
 `app.yodin`), built by the OnlyMaxon studio. The app is distributed on Google
 Play by **EA DIGITAL GROUP, MMC**.
-Contact: **[hello@onlymaxon.com](mailto:hello@onlymaxon.com)**.
+Contact: **[help@yodin.app](mailto:help@yodin.app)**.
 
 By creating an account, or by signing in to one, you accept these terms. If you
 do not accept them, do not use the App. How your data is handled is described
@@ -91,7 +91,7 @@ If an account with removals or restrictions is deleted, we keep a one-way hash
 of its email address for a year so the same mailbox cannot immediately register
 again. The privacy policy explains this in section 7.
 
-Think a decision was wrong? Write to **hello@onlymaxon.com** and a person will
+Think a decision was wrong? Write to **help@yodin.app** and a person will
 review it.
 
 ---
@@ -154,4 +154,4 @@ in your local courts.
 **Jalil Orujli**
 Chmielna 69
 Warsaw, Poland
-**[hello@onlymaxon.com](mailto:hello@onlymaxon.com)**
+**[help@yodin.app](mailto:help@yodin.app)**

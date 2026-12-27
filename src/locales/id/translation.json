@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Verifikasi Email Anda",
     "verifyEmailSubtitle": "Kami mengirim tautan verifikasi ke {{email}}. Ketuk tautan untuk mengaktifkan akun Anda.",
     "resendEmail": "Kirim Ulang Email",
-    "emailResent": "Terkirim!",
-    "continueToApp": "Lanjutkan ke Aplikasi",
     "iHaveVerified": "Terverifikasi — lanjutkan",
     "notVerifiedYet": "Email belum diverifikasi. Buka tautan di kotak masuk, lalu ketuk di sini.",
     "useAnotherAccount": "Gunakan akun lain",
-    "openEmailApp": "Buka Aplikasi Email",
     "sendEmail": "Kirim email",
     "registrationBlockedTitle": "Pendaftaran tidak tersedia",
-    "registrationBlocked": "Alamat email ini tidak bisa digunakan untuk mendaftar saat ini. Jika menurutmu ini keliru, tulis ke hello@onlymaxon.com."
+    "registrationBlocked": "Alamat email ini tidak bisa digunakan untuk mendaftar saat ini. Jika menurutmu ini keliru, tulis ke help@yodin.app."
   },
   "feed": {
     "title": "Beranda",
@@ -94,7 +91,6 @@
     "empty": "Belum ada notifikasi",
     "replied": "membalas diskusi Anda",
     "accepted": "menerima jawaban Anda",
-    "clearRead": "Hapus yang dibaca",
     "joinedEvent": "akan hadir di acaramu",
     "postedEvent": "memposting acara baru",
     "mentioned": "menyebut Anda",
@@ -120,7 +116,6 @@
     "noDiscussions": "Belum ada diskusi",
     "noSaved": "Tidak ada diskusi tersimpan",
     "languages": "Bahasa",
-    "addLanguage": "Tambah bahasa",
     "settings": "Pengaturan",
     "logout": "Keluar"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Terbatas",
     "limitPlaceholder": "Maks",
     "media": "Media",
-    "addMedia": "Foto / video",
     "maxPhotos": "Hingga {{count}} foto",
     "selectPhotos": "Pilih Foto",
     "done": "Selesai",

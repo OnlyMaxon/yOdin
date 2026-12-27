@@ -1,5 +1,6 @@
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { getFirestore, DocumentReference } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { identityFrom, corrections, str, IDENTITY_FIELDS, Identity } from './authorIdentity';
 
 // ── Profile edits reach the content already published ────────────────────────
@@ -65,8 +66,60 @@ export const onUserProfileUpdated = onDocumentUpdated(
     }
 
     await sweep(event.params.uid, truth);
+    await deleteSupersededAvatar(event.params.uid, was.authorPhoto, truth.authorPhoto);
   },
 );
+
+// ── The avatar the profile no longer points at ───────────────────────────────
+// `uploadAvatar` writes to avatars/{uid}/{Date.now()}.jpg, so every change used
+// to leave the previous file behind — publicly readable for ever, since
+// storage.rules has `allow read: if true` on that path. Someone who changes
+// their photo believes the old one is gone; it stayed at a URL that had already
+// been handed out.
+//
+// Deleted here rather than from the client, and after `sweep` rather than
+// before, precisely because of the ordering: the sweep rewrites every post,
+// comment and notification that still carries the old URL, and removing the
+// file first would leave that content pointing at nothing for as long as the
+// sweep takes.
+const AVATAR_BUCKETS = new Set(['yodin-23362', 'yodin-23362.firebasestorage.app']);
+
+// A Firebase download URL carries the bucket as well as the object path:
+//   https://firebasestorage.googleapis.com/v0/b/<bucket>/o/<encoded path>?...
+// Reading both out of the URL is what makes this correct across the project's
+// two buckets (the EU one in use and the stale US default that still holds old
+// avatars) instead of guessing which one holds the file.
+function storageObjectFromUrl(url: string): { bucket: string; path: string } | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'firebasestorage.googleapis.com') return null;
+    const match = parsed.pathname.match(/^\/v0\/b\/([^/]+)\/o\/(.+)$/);
+    if (!match) return null;
+    return { bucket: decodeURIComponent(match[1]), path: decodeURIComponent(match[2]) };
+  } catch {
+    return null;
+  }
+}
+
+async function deleteSupersededAvatar(uid: string, was: string, now: string): Promise<void> {
+  if (!was || was === now) return;
+  const object = storageObjectFromUrl(was);
+  // Both guards matter. A profile photo can be a provider URL (Google,
+  // Microsoft) that Storage does not own at all, and the path check keeps this
+  // inside the one folder the user is entitled to — `photoURL` is a
+  // client-written field, so it is not trusted to name the file to delete.
+  if (!object || !AVATAR_BUCKETS.has(object.bucket)) return;
+  if (!object.path.startsWith(`avatars/${uid}/`)) return;
+
+  try {
+    await getStorage().bucket(object.bucket).file(object.path).delete();
+    console.log(`avatar: removed superseded ${object.path}`);
+  } catch (err: unknown) {
+    // Already gone, or a transient Storage failure. The new avatar is live
+    // either way, so this must never turn into a failed sweep.
+    console.warn(`avatar: could not remove ${object.path}: ${String(err)}`);
+  }
+}
 
 async function sweep(uid: string, truth: Identity): Promise<void> {
   // The same five queries the deletion sweep runs, so the indexes they need

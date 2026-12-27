@@ -216,7 +216,14 @@ async function purgeAccount(uid: string): Promise<void> {
     for (const d of toUser.docs) w.delete(d.ref);
     for (const d of fromUser.docs) {
       if (!deletedNotifications.has(d.ref.path)) {
-        w.update(d.ref, { fromUserId: DELETED_ID, fromUserName: '' });
+        // `fromUserPhoto` too: §7 of the privacy policy promises that surviving
+        // content keeps none of the author's fields, and this one was being
+        // left behind. The file itself is deleted in step 3, so the image
+        // already 404s — but the URL carries the uid and stayed sitting in
+        // other people's notification lists. ANONYMOUS_AUTHOR clears the
+        // equivalent `authorPhoto` on replies and comments correctly; this is
+        // the same thing for the notification shape.
+        w.update(d.ref, { fromUserId: DELETED_ID, fromUserName: '', fromUserPhoto: '' });
       }
     }
     reportsAbout.docs.forEach((r, i) => {

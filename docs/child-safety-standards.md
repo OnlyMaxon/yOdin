@@ -7,7 +7,7 @@ app published on Google Play by **OnlyMaxon**, the studio of **EA DIGITAL GROUP,
 MMC**. The service is operated by Jalil Orujli, Chmielna 69, Warsaw, Poland, who
 is the data controller named in the privacy policy.
 
-**Child safety contact:** [hello@onlymaxon.com](mailto:hello@onlymaxon.com) —
+**Child safety contact:** [help@yodin.app](mailto:help@yodin.app) —
 write with "CHILD SAFETY" in the subject line and the message is handled as
 urgent, ahead of ordinary support.
 
@@ -60,7 +60,7 @@ commenting on their content or mentioning them.
 
 Reports that do not require the app — including reports from people who do not use
 yOdin, from parents and from organisations — can be sent to
-**[hello@onlymaxon.com](mailto:hello@onlymaxon.com)** with "CHILD SAFETY" in the
+**[help@yodin.app](mailto:help@yodin.app)** with "CHILD SAFETY" in the
 subject.
 
 ---
@@ -104,7 +104,7 @@ change in a way that affects child safety.
 
 **Child safety point of contact**
 OnlyMaxon (EA DIGITAL GROUP, MMC) — yOdin
-Email: **[hello@onlymaxon.com](mailto:hello@onlymaxon.com)** (subject: CHILD SAFETY)
+Email: **[help@yodin.app](mailto:help@yodin.app)** (subject: CHILD SAFETY)
 
 For general support, privacy requests and account deletion, see the
 [privacy policy](https://onlymaxon.com/apps/yodin/privacy/) and the

@@ -69,16 +69,6 @@ const iconPNG = makePNG(1024, 1024, 2, (x, y, w) => {
 fs.writeFileSync(path.join(assetsDir, 'icon.png'), iconPNG);
 console.log(' done');
 
-// splash-icon.png — 512x512 RGBA, transparent + white ring (shown on #5B4FE8 bg)
-process.stdout.write('Generating splash-icon.png...');
-const splashPNG = makePNG(512, 512, 6, (x, y, w) => {
-  const cx = w / 2, cy = w / 2;
-  const ra = ringA(x, y, cx, cy, w * 0.33, w * 0.20, 2);
-  return [255, 255, 255, Math.round(ra * 255)];
-});
-fs.writeFileSync(path.join(assetsDir, 'splash-icon.png'), splashPNG);
-console.log(' done');
-
 // adaptive-icon.png — 1024x1024 RGBA, transparent + primary ring (Android, shown on white bg)
 process.stdout.write('Generating adaptive-icon.png...');
 const adaptivePNG = makePNG(1024, 1024, 6, (x, y, w) => {

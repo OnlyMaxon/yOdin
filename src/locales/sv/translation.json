@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Verifiera din e-post",
     "verifyEmailSubtitle": "Vi skickade en verifieringslänk till {{email}}. Tryck på länken för att aktivera ditt konto.",
     "resendEmail": "Skicka om e-post",
-    "emailResent": "Skickat!",
-    "continueToApp": "Fortsätt till appen",
     "iHaveVerified": "Verifierad — fortsätt",
     "notVerifiedYet": "E-post inte verifierad ännu. Öppna länken i inkorgen och tryck sedan här.",
     "useAnotherAccount": "Använd ett annat konto",
-    "openEmailApp": "Öppna e-postapp",
     "sendEmail": "Skicka e-post",
     "registrationBlockedTitle": "Registrering är inte tillgänglig",
-    "registrationBlocked": "Den här e-postadressen kan inte användas för registrering just nu. Om du tror att det är ett misstag, skriv till hello@onlymaxon.com."
+    "registrationBlocked": "Den här e-postadressen kan inte användas för registrering just nu. Om du tror att det är ett misstag, skriv till help@yodin.app."
   },
   "feed": {
     "title": "Flöde",
@@ -94,7 +91,6 @@
     "empty": "Inga aviseringar än",
     "replied": "svarade på din diskussion",
     "accepted": "accepterade ditt svar",
-    "clearRead": "Rensa lästa",
     "joinedEvent": "kommer på ditt evenemang",
     "postedEvent": "publicerade ett nytt evenemang",
     "mentioned": "nämnde dig",
@@ -120,7 +116,6 @@
     "noDiscussions": "Inga diskussioner än",
     "noSaved": "Inga sparade diskussioner",
     "languages": "Språk",
-    "addLanguage": "Lägg till språk",
     "settings": "Inställningar",
     "logout": "Logga ut"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Begränsad",
     "limitPlaceholder": "Max",
     "media": "Media",
-    "addMedia": "Foto / video",
     "maxPhotos": "Upp till {{count}} foton",
     "selectPhotos": "Välj foton",
     "done": "Klar",

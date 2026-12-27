@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Підтвердіть email",
     "verifyEmailSubtitle": "Ми надіслали посилання для підтвердження на {{email}}. Натисніть посилання, щоб активувати акаунт.",
     "resendEmail": "Надіслати знову",
-    "emailResent": "Надіслано!",
-    "continueToApp": "Продовжити",
     "iHaveVerified": "Підтверджено — далі",
     "notVerifiedYet": "Ел. пошту ще не підтверджено. Відкрий посилання в скриньці, потім торкнись тут.",
     "useAnotherAccount": "Використати інший акаунт",
-    "openEmailApp": "Відкрити пошту",
     "sendEmail": "Надіслати листа",
     "registrationBlockedTitle": "Реєстрація недоступна",
-    "registrationBlocked": "З цієї адреси зараз не можна зареєструватися. Якщо це помилка, напишіть на hello@onlymaxon.com."
+    "registrationBlocked": "З цієї адреси зараз не можна зареєструватися. Якщо це помилка, напишіть на help@yodin.app."
   },
   "feed": {
     "title": "Стрічка",
@@ -96,7 +93,6 @@
     "empty": "Ще немає сповіщень",
     "replied": "відповів на ваше обговорення",
     "accepted": "прийняв(ла) вашу відповідь",
-    "clearRead": "Видалити прочитані",
     "joinedEvent": "іде на твою подію",
     "postedEvent": "опублікував(ла) нову подію",
     "mentioned": "згадав(ла) вас",
@@ -122,7 +118,6 @@
     "noDiscussions": "Ще немає обговорень",
     "noSaved": "Немає збережених обговорень",
     "languages": "Мови",
-    "addLanguage": "Додати мову",
     "settings": "Налаштування",
     "logout": "Вийти"
   },
@@ -217,7 +212,6 @@
     "withLimit": "Обмежено",
     "limitPlaceholder": "Макс",
     "media": "Медіа",
-    "addMedia": "Фото / відео",
     "maxPhotos": "До {{count}} фото",
     "selectPhotos": "Оберіть фото",
     "done": "Готово",

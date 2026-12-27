@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Verify Your Email",
     "verifyEmailSubtitle": "We sent a verification link to {{email}}. Tap the link to activate your account.",
     "resendEmail": "Resend Email",
-    "emailResent": "Sent!",
-    "continueToApp": "Continue to App",
     "iHaveVerified": "I've verified — continue",
     "notVerifiedYet": "Email not verified yet. Open the link in your inbox, then tap here.",
     "useAnotherAccount": "Use another account",
-    "openEmailApp": "Open Email App",
     "sendEmail": "Send Email",
     "registrationBlockedTitle": "Registration unavailable",
-    "registrationBlocked": "This email address can't be used to register right now. If you think this is a mistake, write to hello@onlymaxon.com."
+    "registrationBlocked": "This email address can't be used to register right now. If you think this is a mistake, write to help@yodin.app."
   },
   "feed": {
     "title": "Feed",
@@ -94,7 +91,6 @@
     "empty": "No notifications yet",
     "replied": "replied to your discussion",
     "accepted": "accepted your answer",
-    "clearRead": "Clear read",
     "joinedEvent": "is going to your event",
     "postedEvent": "posted a new event",
     "mentioned": "mentioned you",
@@ -120,7 +116,6 @@
     "noDiscussions": "No discussions yet",
     "noSaved": "No saved discussions",
     "languages": "Languages",
-    "addLanguage": "Add Language",
     "settings": "Settings",
     "logout": "Log Out"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Limited",
     "limitPlaceholder": "Max",
     "media": "Media",
-    "addMedia": "Photo / video",
     "maxPhotos": "Up to {{count}} photos",
     "selectPhotos": "Select Photos",
     "done": "Done",

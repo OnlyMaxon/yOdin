@@ -18,6 +18,7 @@ import {
   arrayRemove,
   QueryConstraint,
   documentId,
+  Timestamp,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { deleteStorageFolder } from './storageService';
@@ -79,17 +80,64 @@ export async function fetchDiscussionById(discussionId: string): Promise<Discuss
 
 // "Question of the day": the single most-active question (most replies + reply
 // likes/dislikes). Returns null until at least one question has activity.
+// ── "Question of the day" has to actually be from recent days ────────────────
+// It used to be the most engaged question of ALL TIME — `where('engagement', '>',
+// 0)` ordered by engagement with no time bound — so the moment one question
+// pulled ahead, the card froze on it permanently.
+//
+// The bound is applied with `where` and `orderBy` on the SAME field, which
+// Firestore answers from its automatic single-field index. Bounding the
+// engagement ordering by date instead would need a new composite index, and the
+// query fails outright until that index is built and deployed — not something to
+// ship in a client-only release.
+//
+// Hence: read a recent page, pick the winner in memory. The card is labelled
+// "Question of the day", so the last 24 hours win; the week is a fallback only
+// because the forum is young and a quiet day would otherwise leave the card
+// absent from the feed entirely.
+const QUESTION_OF_DAY_MS = 24 * 60 * 60 * 1000;
+const QUESTION_OF_DAY_FALLBACK_MS = 7 * 24 * 60 * 60 * 1000;
+const QUESTION_OF_DAY_SCAN = 50;
+
 export async function fetchTopQuestion(): Promise<Discussion | null> {
+  const now = Date.now();
   const snap = await getDocs(
     query(
       collection(db, 'discussions'),
-      where('engagement', '>', 0),
-      orderBy('engagement', 'desc'),
-      limit(1),
+      where('createdAt', '>=', Timestamp.fromMillis(now - QUESTION_OF_DAY_FALLBACK_MS)),
+      orderBy('createdAt', 'desc'),
+      limit(QUESTION_OF_DAY_SCAN),
     ),
   );
-  const d = snap.docs[0];
-  return d ? ({ id: d.id, ...d.data() } as Discussion) : null;
+  if (snap.empty) return null;
+
+  const recent = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Discussion));
+  const engagementOf = (q: Discussion) => q.engagement ?? 0;
+  const mostEngaged = (list: Discussion[]) =>
+    list.reduce((best, q) => (engagementOf(q) > engagementOf(best) ? q : best));
+
+  // `createdAt` is declared `number` in src/types but Firestore actually stores a
+  // Timestamp — which is why `formatTime` takes `any` and duck-types `.toDate`.
+  // Accept either, and treat a server timestamp that has not resolved locally yet
+  // (null for a document written moments ago) as "not datable" rather than
+  // crashing on it.
+  const createdMs = (q: Discussion): number | null => {
+    const raw = q.createdAt as unknown;
+    const asTs = raw as { toMillis?: () => number } | null;
+    if (asTs && typeof asTs.toMillis === 'function') return asTs.toMillis();
+    return typeof raw === 'number' ? raw : null;
+  };
+
+  const today = recent.filter((q) => {
+    const ms = createdMs(q);
+    return ms != null && now - ms <= QUESTION_OF_DAY_MS;
+  });
+
+  const pool = today.some((q) => engagementOf(q) > 0) ? today : recent;
+  const winner = mostEngaged(pool);
+  // Nothing engaged anywhere in the window: the newest question is still a
+  // better card than none, and the page is already newest-first.
+  return engagementOf(winner) > 0 ? winner : recent[0];
 }
 
 export async function fetchUserDiscussions(uid: string): Promise<Discussion[]> {

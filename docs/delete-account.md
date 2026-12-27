@@ -4,7 +4,7 @@
 
 **App:** yOdin (`app.yodin`)
 **Developer:** Jalil Orujli, Chmielna 69, Warsaw, Poland
-**Contact:** [hello@onlymaxon.com](mailto:hello@onlymaxon.com)
+**Contact:** [help@yodin.app](mailto:help@yodin.app)
 
 This page explains how to delete your yOdin account and what happens to your
 data. See also the [privacy policy](https://onlymaxon.com/apps/yodin/privacy/).
@@ -27,7 +27,7 @@ so make sure you have saved anything you want to keep before you confirm.
 
 ## If you no longer have the app
 
-Email **[hello@onlymaxon.com](mailto:hello@onlymaxon.com)** from the address you
+Email **[help@yodin.app](mailto:help@yodin.app)** from the address you
 registered with, asking us to delete your account. We reply within 30 days, and
 usually much sooner. We may ask you to confirm from that address if the request
 arrives from somewhere else — otherwise anyone could delete your account by
@@ -74,4 +74,4 @@ You do not have to delete your whole account to remove things:
   change or clear your photo, bio, and the other fields.
 
 To request removal of a specific reply or comment that stayed behind after an
-account deletion, write to [hello@onlymaxon.com](mailto:hello@onlymaxon.com).
+account deletion, write to [help@yodin.app](mailto:help@yodin.app).

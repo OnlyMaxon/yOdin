@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Ověřte svůj e-mail",
     "verifyEmailSubtitle": "Odeslali jsme ověřovací odkaz na {{email}}. Klepnutím na odkaz aktivujete svůj účet.",
     "resendEmail": "Znovu odeslat e-mail",
-    "emailResent": "Odesláno!",
-    "continueToApp": "Pokračovat do aplikace",
     "iHaveVerified": "Ověřeno — pokračovat",
     "notVerifiedYet": "E-mail zatím není ověřen. Otevři odkaz ve schránce a pak klepni sem.",
     "useAnotherAccount": "Použít jiný účet",
-    "openEmailApp": "Otevřít e-mailovou aplikaci",
     "sendEmail": "Odeslat e-mail",
     "registrationBlockedTitle": "Registrace není dostupná",
-    "registrationBlocked": "Tuto e-mailovou adresu teď nelze použít k registraci. Pokud jde o omyl, napiš na hello@onlymaxon.com."
+    "registrationBlocked": "Tuto e-mailovou adresu teď nelze použít k registraci. Pokud jde o omyl, napiš na help@yodin.app."
   },
   "feed": {
     "title": "Přehled",
@@ -95,7 +92,6 @@
     "empty": "Zatím žádná oznámení",
     "replied": "odpověděl na vaši diskusi",
     "accepted": "přijal(a) vaši odpověď",
-    "clearRead": "Vymazat přečtené",
     "joinedEvent": "se chystá na tvou akci",
     "postedEvent": "přidal(a) novou událost",
     "mentioned": "vás zmínil(a)",
@@ -121,7 +117,6 @@
     "noDiscussions": "Zatím žádné diskuse",
     "noSaved": "Žádné uložené diskuse",
     "languages": "Jazyky",
-    "addLanguage": "Přidat jazyk",
     "settings": "Nastavení",
     "logout": "Odhlásit se"
   },
@@ -216,7 +211,6 @@
     "withLimit": "Omezeno",
     "limitPlaceholder": "Max",
     "media": "Média",
-    "addMedia": "Foto / video",
     "maxPhotos": "Až {{count}} fotek",
     "selectPhotos": "Vybrat fotografie",
     "done": "Hotovo",

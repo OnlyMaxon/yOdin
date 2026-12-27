@@ -213,7 +213,7 @@ field and have the sweep delete that person's registration instead. Documents
 written before this existed carry no `token` field and are invisible to the
 sweep; each is rewritten with one the next time that install launches.
 
-A tap is handled by `hooks/usePushNavigation.ts` through
+A tap is handled by `hooks/useAppLinks.ts` through
 `useLastNotificationResponse`, and not by a listener: a tap arrives two ways —
 while the app runs, and as the thing that launched it from cold — and a listener
 registered in an effect is too late for the second. It is called from
@@ -677,7 +677,7 @@ served as raw text.
 - `posts/{postId}/…` and `discussions/{discussionId}/…` — image <5 MB **or**
   video <20 MB.
 
-### Cloud Functions — 20, all in `europe-west1`
+### Cloud Functions — 24, all in `europe-west1`
 `index.ts` holds the 11 content triggers: Algolia create/update/delete sync;
 feedScore seeding & recompute; comment/reply counters; `engagement` maintenance;
 points award on accepted answer; `onReportUpdated` moderation pipeline.

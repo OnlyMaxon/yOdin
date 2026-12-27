@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Verifică-ți e-mailul",
     "verifyEmailSubtitle": "Am trimis un link de verificare la {{email}}. Atinge link-ul pentru a-ți activa contul.",
     "resendEmail": "Retrimite e-mail",
-    "emailResent": "Trimis!",
-    "continueToApp": "Continuă în aplicație",
     "iHaveVerified": "Verificat — continuă",
     "notVerifiedYet": "E-mailul nu e verificat încă. Deschide linkul din inbox, apoi atinge aici.",
     "useAnotherAccount": "Folosește alt cont",
-    "openEmailApp": "Deschide aplicația de e-mail",
     "sendEmail": "Trimite e-mail",
     "registrationBlockedTitle": "Înregistrare indisponibilă",
-    "registrationBlocked": "Această adresă de e-mail nu poate fi folosită acum pentru înregistrare. Dacă e o greșeală, scrie la hello@onlymaxon.com."
+    "registrationBlocked": "Această adresă de e-mail nu poate fi folosită acum pentru înregistrare. Dacă e o greșeală, scrie la help@yodin.app."
   },
   "feed": {
     "title": "Flux",
@@ -95,7 +92,6 @@
     "empty": "Nicio notificare încă",
     "replied": "a răspuns la discuția ta",
     "accepted": "ți-a acceptat răspunsul",
-    "clearRead": "Șterge citite",
     "joinedEvent": "participă la evenimentul tău",
     "postedEvent": "a publicat un eveniment nou",
     "mentioned": "te-a menționat",
@@ -121,7 +117,6 @@
     "noDiscussions": "Nicio discuție încă",
     "noSaved": "Nicio discuție salvată",
     "languages": "Limbi",
-    "addLanguage": "Adaugă limbă",
     "settings": "Setări",
     "logout": "Deconectare"
   },
@@ -216,7 +211,6 @@
     "withLimit": "Limitat",
     "limitPlaceholder": "Max",
     "media": "Media",
-    "addMedia": "Foto / video",
     "maxPhotos": "Până la {{count}} poze",
     "selectPhotos": "Selectează fotografii",
     "done": "Gata",

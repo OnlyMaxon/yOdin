@@ -37,7 +37,14 @@ const APPLE_REVOKE_URL = 'https://appleid.apple.com/auth/revoke';
 // Apple authenticates the app by a short-lived JWT signed with the .p8 rather
 // than by a static secret, so one is minted per request.
 async function clientSecret(): Promise<string> {
-  const key = await importPKCS8(APPLE_SIWA_KEY.value().replace(/\n/g, '\n'), 'ES256');
+  // `\\n`, not `\n`: the point is to turn the two-character sequence a secret
+  // pasted on one line contains into a real newline, which is what importPKCS8
+  // needs. Written without the escape this replaced a newline with itself and
+  // did nothing — it only ever worked because APPLE_SIWA_KEY happens to be
+  // stored with real newlines, and a re-upload in the escaped form (exactly how
+  // the APNs key arrived) would have broken Apple token revocation, which is
+  // the thing App Review tests. apns.ts:40 has always had this right.
+  const key = await importPKCS8(APPLE_SIWA_KEY.value().replace(/\\n/g, '\n'), 'ES256');
   const now = Math.floor(Date.now() / 1000);
   return new SignJWT({ sub: CLIENT_ID })
     .setProtectedHeader({ alg: 'ES256', kid: APPLE_SIWA_KEY_ID.value() })

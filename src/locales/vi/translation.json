@@ -46,15 +46,12 @@
     "verifyEmailTitle": "Xác minh email của bạn",
     "verifyEmailSubtitle": "Chúng tôi đã gửi liên kết xác minh đến {{email}}. Nhấn vào liên kết để kích hoạt tài khoản.",
     "resendEmail": "Gửi lại email",
-    "emailResent": "Đã gửi!",
-    "continueToApp": "Tiếp tục vào ứng dụng",
     "iHaveVerified": "Đã xác minh — tiếp tục",
     "notVerifiedYet": "Email chưa được xác minh. Mở liên kết trong hộp thư, rồi chạm vào đây.",
     "useAnotherAccount": "Dùng tài khoản khác",
-    "openEmailApp": "Mở ứng dụng email",
     "sendEmail": "Gửi email",
     "registrationBlockedTitle": "Không thể đăng ký",
-    "registrationBlocked": "Địa chỉ email này hiện không thể dùng để đăng ký. Nếu bạn cho rằng đây là nhầm lẫn, hãy viết tới hello@onlymaxon.com."
+    "registrationBlocked": "Địa chỉ email này hiện không thể dùng để đăng ký. Nếu bạn cho rằng đây là nhầm lẫn, hãy viết tới help@yodin.app."
   },
   "feed": {
     "title": "Bảng tin",
@@ -94,7 +91,6 @@
     "empty": "Chưa có thông báo nào",
     "replied": "đã trả lời cuộc thảo luận của bạn",
     "accepted": "đã chấp nhận câu trả lời của bạn",
-    "clearRead": "Xóa đã đọc",
     "joinedEvent": "sẽ tham gia sự kiện của bạn",
     "postedEvent": "đã đăng một sự kiện mới",
     "mentioned": "đã nhắc đến bạn",
@@ -120,7 +116,6 @@
     "noDiscussions": "Chưa có cuộc thảo luận nào",
     "noSaved": "Không có cuộc thảo luận đã lưu",
     "languages": "Ngôn ngữ",
-    "addLanguage": "Thêm ngôn ngữ",
     "settings": "Cài đặt",
     "logout": "Đăng xuất"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Giới hạn",
     "limitPlaceholder": "Tối đa",
     "media": "Phương tiện",
-    "addMedia": "Ảnh / video",
     "maxPhotos": "Tối đa {{count}} ảnh",
     "selectPhotos": "Chọn ảnh",
     "done": "Xong",

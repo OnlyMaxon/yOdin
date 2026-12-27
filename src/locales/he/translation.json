@@ -46,15 +46,12 @@
     "verifyEmailTitle": "אמת את כתובת המייל",
     "verifyEmailSubtitle": "שלחנו קישור אימות אל {{email}}. הקש על הקישור להפעלת החשבון.",
     "resendEmail": "שלח שוב",
-    "emailResent": "נשלח!",
-    "continueToApp": "המשך לאפליקציה",
     "iHaveVerified": "אומת — המשך",
     "notVerifiedYet": "האימייל עדיין לא אומת. פתח את הקישור בתיבה ואז הקש כאן.",
     "useAnotherAccount": "השתמש בחשבון אחר",
-    "openEmailApp": "פתח אפליקציית דואר",
     "sendEmail": "שלח מייל",
     "registrationBlockedTitle": "ההרשמה אינה זמינה",
-    "registrationBlocked": "לא ניתן להירשם עם כתובת המייל הזו כרגע. אם לדעתך זו טעות, כתוב אל hello@onlymaxon.com."
+    "registrationBlocked": "לא ניתן להירשם עם כתובת המייל הזו כרגע. אם לדעתך זו טעות, כתוב אל help@yodin.app."
   },
   "feed": {
     "title": "פיד",
@@ -95,7 +92,6 @@
     "empty": "עדיין אין התראות",
     "replied": "הגיב לדיון שלך",
     "accepted": "אישר/ה את התשובה שלך",
-    "clearRead": "נקה נקראות",
     "joinedEvent": "מגיע לאירוע שלך",
     "postedEvent": "פרסם אירוע חדש",
     "mentioned": "הזכיר אותך",
@@ -121,7 +117,6 @@
     "noDiscussions": "עדיין אין דיונים",
     "noSaved": "אין דיונים שמורים",
     "languages": "שפות",
-    "addLanguage": "הוסף שפה",
     "settings": "הגדרות",
     "logout": "התנתק"
   },
@@ -216,7 +211,6 @@
     "withLimit": "מוגבל",
     "limitPlaceholder": "מקס'",
     "media": "מדיה",
-    "addMedia": "תמונה / וידאו",
     "maxPhotos": "עד {{count}} תמונות",
     "selectPhotos": "בחר תמונות",
     "done": "סיום",

@@ -46,15 +46,12 @@
     "verifyEmailTitle": "E-Postanı Doğrula",
     "verifyEmailSubtitle": "{{email}} adresine doğrulama bağlantısı gönderdik. Hesabını etkinleştirmek için bağlantıya dokun.",
     "resendEmail": "Tekrar Gönder",
-    "emailResent": "Gönderildi!",
-    "continueToApp": "Uygulamaya Devam Et",
     "iHaveVerified": "Doğrulandı — devam et",
     "notVerifiedYet": "E-posta henüz doğrulanmadı. Gelen kutundaki bağlantıyı aç, sonra buraya dokun.",
     "useAnotherAccount": "Başka hesap kullan",
-    "openEmailApp": "E-Posta Uygulamasını Aç",
     "sendEmail": "E-posta gönder",
     "registrationBlockedTitle": "Kayıt kullanılamıyor",
-    "registrationBlocked": "Bu e-posta adresiyle şu anda kayıt olunamıyor. Bunun bir hata olduğunu düşünüyorsanız hello@onlymaxon.com adresine yazın."
+    "registrationBlocked": "Bu e-posta adresiyle şu anda kayıt olunamıyor. Bunun bir hata olduğunu düşünüyorsanız help@yodin.app adresine yazın."
   },
   "feed": {
     "title": "Akış",
@@ -94,7 +91,6 @@
     "empty": "Henüz bildirim yok",
     "replied": "tartışmanıza yanıt verdi",
     "accepted": "yanıtını kabul etti",
-    "clearRead": "Okunanları sil",
     "joinedEvent": "etkinliğine katılıyor",
     "postedEvent": "yeni bir etkinlik paylaştı",
     "mentioned": "senden bahsetti",
@@ -120,7 +116,6 @@
     "noDiscussions": "Henüz tartışma yok",
     "noSaved": "Kaydedilen tartışma yok",
     "languages": "Diller",
-    "addLanguage": "Dil ekle",
     "settings": "Ayarlar",
     "logout": "Çıkış Yap"
   },
@@ -215,7 +210,6 @@
     "withLimit": "Sınırlı",
     "limitPlaceholder": "En fazla",
     "media": "Medya",
-    "addMedia": "Fotoğraf / video",
     "maxPhotos": "{{count}} fotoğrafa kadar",
     "selectPhotos": "Fotoğraf seçin",
     "done": "Bitti",
