@@ -230,11 +230,10 @@ service cloud.firestore {
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000
-          // Once the question author accepts an answer the thread is closed —
-          // no further replies (enforced here so it can't be bypassed via API).
           && replyKeys()
-          && get(/databases/$(database)/documents/discussions/$(discussionId)).data.get('acceptedReplyId', null) == null
-          && !hasBlockedMe(get(/databases/$(database)/documents/discussions/$(discussionId)).data.authorId);
+          // Both remaining conditions are about the question this reply sits
+          // under, and they used to fetch it twice — see replyAllowedOn.
+          && replyAllowedOn(get(/databases/$(database)/documents/discussions/$(discussionId)).data);
         // Votes: users may only add/remove their own UID in likes/dislikes
         allow update: if request.auth != null
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes'])
@@ -419,6 +418,21 @@ service cloud.firestore {
     // True when `uid` has blocked the signed-in user. Blocking is not just a
     // visual filter: someone you blocked cannot answer in your discussions,
     // comment on your posts, or reach you with a mention.
+    // Takes the question's data rather than its id, so the caller performs the
+    // `get()` once and both checks read the same fetched document. Written as
+    // two `get()` calls on the same path before, which is a wasted document
+    // access: rules allow ten per single-document request, and this rule already
+    // spends another on hasBlockedMe's `exists()`.
+    //
+    // First check: once the author accepts an answer the thread is closed to
+    // further replies — enforced here so it cannot be bypassed by calling the
+    // API directly. Second: somebody who blocked you does not receive your
+    // answers under their question.
+    function replyAllowedOn(question) {
+      return question.get('acceptedReplyId', null) == null
+        && !hasBlockedMe(question.authorId);
+    }
+
     function hasBlockedMe(uid) {
       return exists(/databases/$(database)/documents/users/$(uid)/blocked/$(request.auth.uid));
     }

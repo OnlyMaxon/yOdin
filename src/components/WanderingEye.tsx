@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Brand } from '../theme/colors';
 
 const EYE_SIZE = 50;
 const PUPIL_SIZE = 19;
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
     width: PUPIL_SIZE,
     height: PUPIL_SIZE,
     borderRadius: PUPIL_SIZE / 2,
-    backgroundColor: '#1A0060',
+    backgroundColor: Brand.eyePupil,
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
   },

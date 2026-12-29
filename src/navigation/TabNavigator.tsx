@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../hooks/useTheme';
 import { useAppLinks } from '../hooks/useAppLinks';
-import { ColorPalette } from '../theme/colors';
+import { ColorPalette, Brand } from '../theme/colors';
 import { useNotificationStore } from '../store/useNotificationStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { subscribeNotifications, cleanupOldNotifications } from '../services/notificationService';
@@ -112,7 +112,7 @@ function TabBar({
         >
           <LinearGradient
             // Figma nav bar: 135° violet → light-violet gradient on the create button.
-            colors={canCreate ? ['#6C35DE', '#8B5CF6'] : [colors.border, colors.border]}
+            colors={canCreate ? Brand.createGradient : ([colors.border, colors.border] as const)}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[styles.centerBtn, !canCreate && styles.centerBtnDisabled]}
