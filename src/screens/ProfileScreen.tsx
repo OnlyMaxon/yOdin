@@ -22,10 +22,15 @@ import { logoutUser, updateUserProfile, deleteOwnAccount, getUserProfile, getRea
 import { useBlockStore } from '../store/useBlockStore';
 import { TERMS_URL, PRIVACY_URL, SUPPORT_EMAIL, supportMailUrl, shareProfileUrl } from '../config/links';
 import { shareUrl } from '../services/share';
-import { uploadAvatar } from '../services/storageService';
+import { uploadAvatar, deleteUploadedAvatar } from '../services/storageService';
 import { deleteDiscussion, unsaveDiscussion, fetchUserDiscussions, fetchSavedDiscussions } from '../services/discussionService';
 import { deletePost, unsavePost, fetchUserPosts, fetchSavedPosts } from '../services/postService';
-import { countFollowers, changeUsername, profileLinkSegment } from '../services/userService';
+import {
+  countFollowers,
+  saveProfileEdit,
+  profileLinkSegment,
+  isUsernameAvailable,
+} from '../services/userService';
 import { useUsernameCheck } from '../hooks/useUsernameCheck';
 import { isValidUsername, normalizeUsername } from '../utils/mentions';
 import { subscribeReports } from '../services/reportService';
@@ -35,6 +40,7 @@ import PhotoPickerSheet, { PickedAsset } from '../components/PhotoPickerSheet';
 import PostDetailModal from './PostDetailModal';
 import { setAppLanguage } from '../services/i18n';
 import { syncUserLanguage } from '../services/pushService';
+import { SUPPORTED_LANGS, LANGUAGE_LABELS } from '../services/i18n';
 import type { AppLang } from '../services/i18n';
 import { useThemeStore, ThemePreference } from '../store/useThemeStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,37 +63,10 @@ import EmptyState from '../components/EmptyState';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const MENU_W = Math.min(SCREEN_WIDTH * 0.78, 310);
 
-const LANGUAGES = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'ru', label: 'Русский', flag: '🇷🇺' },
-  { code: 'az', label: 'Azərbaycan', flag: '🇦🇿' },
-  { code: 'zh', label: '中文', flag: '🇨🇳' },
-  { code: 'es', label: 'Español', flag: '🇪🇸' },
-  { code: 'ar', label: 'العربية', flag: '🇸🇦' },
-  { code: 'hi', label: 'हिन्दी', flag: '🇮🇳' },
-  { code: 'pt', label: 'Português', flag: '🇧🇷' },
-  { code: 'fr', label: 'Français', flag: '🇫🇷' },
-  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
-  { code: 'ja', label: '日本語', flag: '🇯🇵' },
-  { code: 'ko', label: '한국어', flag: '🇰🇷' },
-  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
-  { code: 'pl', label: 'Polski', flag: '🇵🇱' },
-  { code: 'uk', label: 'Українська', flag: '🇺🇦' },
-  { code: 'id', label: 'Indonesia', flag: '🇮🇩' },
-  { code: 'nl', label: 'Nederlands', flag: '🇳🇱' },
-  { code: 'vi', label: 'Tiếng Việt', flag: '🇻🇳' },
-  { code: 'fa', label: 'فارسی', flag: '🇮🇷' },
-  { code: 'ro', label: 'Română', flag: '🇷🇴' },
-  { code: 'cs', label: 'Čeština', flag: '🇨🇿' },
-  { code: 'sv', label: 'Svenska', flag: '🇸🇪' },
-  { code: 'he', label: 'עברית', flag: '🇮🇱' },
-  { code: 'th', label: 'ภาษาไทย', flag: '🇹🇭' },
-  { code: 'ms', label: 'Melayu', flag: '🇲🇾' },
-  { code: 'bn', label: 'বাংলা', flag: '🇧🇩' },
-  { code: 'ur', label: 'اردو', flag: '🇵🇰' },
-  { code: 'ne', label: 'नेपाली', flag: '🇳🇵' },
-] as const;
+// One source for the language list: codes from i18n's SUPPORTED_LANGS, labels
+// from LANGUAGE_LABELS. A second copy here is exactly what finding H4 was
+// about — a language could be loadable and still unreachable in this picker.
+const LANGUAGES = SUPPORTED_LANGS.map((code) => ({ code, ...LANGUAGE_LABELS[code] }));
 
 export default function ProfileScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
@@ -217,7 +196,16 @@ export default function ProfileScreen({ navigation }: any) {
     try {
       const optimized = await optimizeImage(asset.uri, asset.width || undefined, asset.height || undefined);
       const url = await uploadAvatar(profile.uid, optimized);
-      await updateUserProfile(profile.uid, { photoURL: url });
+      try {
+        await updateUserProfile(profile.uid, { photoURL: url });
+      } catch (e) {
+        // The file uploaded but the profile still points at the old photo, so
+        // this one is already in Storage, already publicly readable, and
+        // referenced by nothing — take it back out instead of leaving a stray
+        // avatar that nothing will ever clean up.
+        await deleteUploadedAvatar(profile.uid, url);
+        throw e;
+      }
       setProfile({ ...profile, photoURL: url });
     } catch {
       setPhotoError(t('errors.photoUploadFailed'));
@@ -278,17 +266,6 @@ export default function ProfileScreen({ navigation }: any) {
     if (usernameChanged && editUsernameStatus === 'taken') { Alert.alert(t('auth.usernameTaken')); return; }
     setEditSaving(true);
     try {
-      // Claim the new @handle first (atomic release-old + claim-new). If it was
-      // just taken in the race, the batch fails → abort, nothing else changes.
-      if (usernameChanged) {
-        try {
-          await changeUsername(profile.uid, profile.username, newUsername);
-        } catch {
-          Alert.alert(t('auth.usernameTaken'));
-          setEditSaving(false);
-          return;
-        }
-      }
       const updated = {
         firstName: editFirstName.trim(),
         lastName: editLastName.trim(),
@@ -297,11 +274,25 @@ export default function ProfileScreen({ navigation }: any) {
         location: editLocation.name,
         bio: editBio.trim(),
       };
-      await updateUserProfile(profile.uid, updated);
+      // The @handle and the rest of the form go in one batch: a half-applied
+      // edit used to leave the server on the new handle and this screen on the
+      // old one.
+      await saveProfileEdit(
+        profile.uid,
+        updated,
+        usernameChanged ? { from: profile.username, to: newUsername } : undefined,
+      );
       setProfile({ ...profile, ...updated, ...(usernameChanged ? { username: newUsername } : {}) });
       setEditVisible(false);
     } catch {
-      Alert.alert(t('errors.generic'));
+      // Nothing landed — the batch is atomic. But every rules rejection looks
+      // the same from here, so ask the registry which one it was rather than
+      // guessing: a handle claimed in the race is the common case and deserves
+      // its own message, anything else is a generic failure. Asking only on the
+      // error path keeps it off the happy one.
+      const taken =
+        usernameChanged && !(await isUsernameAvailable(newUsername).catch(() => true));
+      Alert.alert(taken ? t('auth.usernameTaken') : t('errors.generic'));
     } finally {
       setEditSaving(false);
     }

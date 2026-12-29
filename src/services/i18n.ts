@@ -51,6 +51,45 @@ export const SUPPORTED_LANGS = [
 export type AppLang = typeof SUPPORTED_LANGS[number];
 export const LANG_STORAGE_KEY = 'app_language';
 
+// Human-readable name and flag for every language, in the order the picker shows
+// them. Typed `Record<AppLang, …>` on purpose: this list used to live in
+// ProfileScreen as a second, hand-maintained copy of the language set, and
+// forgetting to extend it produced a language that loaded correctly but could
+// not be chosen anywhere (finding H4). Now the compiler refuses a language with
+// no label, instead of a user discovering it.
+export const LANGUAGE_LABELS: Record<AppLang, { label: string; flag: string }> = {
+  en: { label: 'English', flag: '🇬🇧' },
+  ru: { label: 'Русский', flag: '🇷🇺' },
+  az: { label: 'Azərbaycan', flag: '🇦🇿' },
+  zh: { label: '中文', flag: '🇨🇳' },
+  es: { label: 'Español', flag: '🇪🇸' },
+  ar: { label: 'العربية', flag: '🇸🇦' },
+  hi: { label: 'हिन्दी', flag: '🇮🇳' },
+  pt: { label: 'Português', flag: '🇧🇷' },
+  fr: { label: 'Français', flag: '🇫🇷' },
+  de: { label: 'Deutsch', flag: '🇩🇪' },
+  tr: { label: 'Türkçe', flag: '🇹🇷' },
+  ja: { label: '日本語', flag: '🇯🇵' },
+  ko: { label: '한국어', flag: '🇰🇷' },
+  it: { label: 'Italiano', flag: '🇮🇹' },
+  pl: { label: 'Polski', flag: '🇵🇱' },
+  uk: { label: 'Українська', flag: '🇺🇦' },
+  id: { label: 'Indonesia', flag: '🇮🇩' },
+  nl: { label: 'Nederlands', flag: '🇳🇱' },
+  vi: { label: 'Tiếng Việt', flag: '🇻🇳' },
+  fa: { label: 'فارسی', flag: '🇮🇷' },
+  ro: { label: 'Română', flag: '🇷🇴' },
+  cs: { label: 'Čeština', flag: '🇨🇿' },
+  sv: { label: 'Svenska', flag: '🇸🇪' },
+  he: { label: 'עברית', flag: '🇮🇱' },
+  th: { label: 'ภาษาไทย', flag: '🇹🇭' },
+  ms: { label: 'Melayu', flag: '🇲🇾' },
+  bn: { label: 'বাংলা', flag: '🇧🇩' },
+  ur: { label: 'اردو', flag: '🇵🇰' },
+  ne: { label: 'नेपाली', flag: '🇳🇵' },
+};
+
+
 // ── Why the other 26 languages are not imported at the top ───────────────────
 // They used to be: twenty-seven static imports, 476 KB of JSON, every one of
 // them parsed into a JS object on every cold start so that one of them could be

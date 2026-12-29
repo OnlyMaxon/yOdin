@@ -2,6 +2,48 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ── Content key sets ─────────────────────────────────────────────────────
+    // Every create rule below validated the fields it cared about and ignored
+    // the rest, so a client could attach anything it liked to a post, question,
+    // comment or reply — up to Firestore's 1 MiB per document, stored and billed
+    // for ever, and served to every reader. The profile document was guarded
+    // this carefully from the start; content was not.
+    //
+    // Each list is the exact set the matching screen writes, and nothing more.
+    // They are therefore coupled to the client deliberately: **a new field on any
+    // of these documents needs this rule deployed BEFORE the app that writes it**,
+    // or creation fails for everyone who updated first. That is the price of
+    // closing an open key set, and it is the cheaper side of the trade.
+    function postKeys() {
+      return request.resource.data.keys().hasOnly([
+        'authorId', 'authorName', 'authorPhoto', 'authorNationality', 'authorCountryCode',
+        'title', 'description', 'category', 'imageURLs', 'location',
+        'likes', 'dislikes', 'commentCount', 'feedScore', 'createdAt',
+        'videoURL', 'videoPoster', 'eventDate',
+        'signupEnabled', 'participantLimit', 'participants'
+      ]);
+    }
+    function discussionKeys() {
+      return request.resource.data.keys().hasOnly([
+        'authorId', 'authorName', 'authorPhoto', 'authorNationality', 'authorCountryCode',
+        'location', 'question', 'imageURLs',
+        'replyCount', 'feedScore', 'engagement', 'isAnswered', 'createdAt',
+        'videoURL', 'videoPoster'
+      ]);
+    }
+    function commentKeys() {
+      return request.resource.data.keys().hasOnly([
+        'postId', 'authorId', 'authorName', 'authorPhoto', 'authorNationality',
+        'authorCountryCode', 'text', 'createdAt'
+      ]);
+    }
+    function replyKeys() {
+      return request.resource.data.keys().hasOnly([
+        'discussionId', 'authorId', 'authorName', 'authorPhoto', 'authorNationality',
+        'authorCountryCode', 'text', 'likes', 'dislikes', 'parentReplyId', 'createdAt'
+      ]);
+    }
+
     // Users — owner can update their own profile fields but NOT points.
     // Points are awarded exclusively by the system (accepted-reply batch).
     match /users/{userId} {
@@ -116,6 +158,7 @@ service cloud.firestore {
         && request.resource.data.description is string
         && request.resource.data.description.size() > 0
         && request.resource.data.description.size() <= 1000
+        && postKeys()
         && request.resource.data.category in ['news', 'events', 'places', 'lifestyle']
         // A sign-up sheet is only valid on events and must start with an empty
         // participant list — the author can't pre-fill attendees.
@@ -143,7 +186,8 @@ service cloud.firestore {
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 1000;
+          && request.resource.data.text.size() <= 1000
+          && commentKeys();
         // Likes: a user may only add or remove their own UID, and may touch
         // nothing else — the comment's text and author stay immutable.
         allow update: if request.auth != null
@@ -165,7 +209,8 @@ service cloud.firestore {
         && request.resource.data.engagement == 0
         && request.resource.data.question is string
         && request.resource.data.question.size() > 0
-        && request.resource.data.question.size() <= 500;
+        && request.resource.data.question.size() <= 500
+        && discussionKeys();
       // Update is restricted to three specific operations — no free-form author update.
       allow update: if request.auth != null
         && (
@@ -187,6 +232,7 @@ service cloud.firestore {
           && request.resource.data.text.size() <= 1000
           // Once the question author accepts an answer the thread is closed —
           // no further replies (enforced here so it can't be bypassed via API).
+          && replyKeys()
           && get(/databases/$(database)/documents/discussions/$(discussionId)).data.get('acceptedReplyId', null) == null
           && !hasBlockedMe(get(/databases/$(database)/documents/discussions/$(discussionId)).data.authorId);
         // Votes: users may only add/remove their own UID in likes/dislikes

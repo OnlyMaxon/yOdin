@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "test": "npm run test:rules && npm run test:triggers",
     "pretest:rules": "node tests/stop-emulator.js",
-    "test:rules": "firebase emulators:exec --project demo-yodin --only firestore \"node tests/forum.rules.test.js && node tests/notifications.rules.test.js && node tests/usernames.rules.test.js\"",
+    "test:rules": "firebase emulators:exec --project demo-yodin --only firestore \"node tests/forum.rules.test.js && node tests/notifications.rules.test.js && node tests/usernames.rules.test.js && node tests/content-keys.rules.test.js\"",
     "posttest:rules": "node tests/stop-emulator.js",
     "pretest:triggers": "node tests/stop-emulator.js",
     "test:triggers": "npm --prefix functions run build && firebase emulators:exec --project demo-yodin --only firestore,functions,auth \"node tests/forum.triggers.test.js && node tests/follow.triggers.test.js && node tests/moderation.triggers.test.js && node tests/usernames.triggers.test.js\"",

@@ -11,6 +11,7 @@ import {
   QuerySnapshot,
 } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { STORAGE_BUCKETS } from './buckets';
 import { createHmac } from 'crypto';
 import { revokeAppleToken, APPLE_SECRETS } from './appleAuth';
 
@@ -40,10 +41,6 @@ const ANONYMOUS_AUTHOR = {
   authorCountryCode: '',
 };
 
-// The app's media lives in the EU bucket. The project's default bucket is a
-// stale US one that still holds a few old avatars, so it is swept as well.
-const MEDIA_BUCKET = 'yodin-23362';
-const LEGACY_BUCKET = 'yodin-23362.firebasestorage.app';
 
 // index.ts sets the global region in its body, but this module is imported at
 // the top of that file, so its function definitions run first and never see it.
@@ -135,7 +132,7 @@ async function purgeAccount(uid: string): Promise<void> {
 
   // 3. Media is filed under the uid, so three prefixes per bucket cover it all.
   await Promise.all(
-    [MEDIA_BUCKET, LEGACY_BUCKET].flatMap((name) =>
+    STORAGE_BUCKETS.flatMap((name) =>
       ['avatars', 'posts', 'discussions'].map((dir) =>
         getStorage().bucket(name).deleteFiles({ prefix: `${dir}/${uid}/` }),
       ),

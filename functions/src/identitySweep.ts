@@ -1,6 +1,7 @@
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { getFirestore, DocumentReference } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { STORAGE_BUCKETS } from './buckets';
 import { identityFrom, corrections, str, IDENTITY_FIELDS, Identity } from './authorIdentity';
 
 // ── Profile edits reach the content already published ────────────────────────
@@ -82,7 +83,7 @@ export const onUserProfileUpdated = onDocumentUpdated(
 // comment and notification that still carries the old URL, and removing the
 // file first would leave that content pointing at nothing for as long as the
 // sweep takes.
-const AVATAR_BUCKETS = new Set(['yodin-23362', 'yodin-23362.firebasestorage.app']);
+const AVATAR_BUCKETS: ReadonlySet<string> = new Set(STORAGE_BUCKETS);
 
 // A Firebase download URL carries the bucket as well as the object path:
 //   https://firebasestorage.googleapis.com/v0/b/<bucket>/o/<encoded path>?...

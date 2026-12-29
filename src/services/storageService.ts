@@ -86,6 +86,29 @@ export async function uploadDiscussionVideo(
   return { videoURL, videoPoster };
 }
 
+// Take back an avatar that was uploaded but never became the profile photo.
+//
+// `uploadAvatar` writes the file and the caller then points the profile at it.
+// If that second step fails, the file is already in Storage and already
+// publicly readable (`storage.rules` has `allow read: if true` on avatars) while
+// nothing references it — so nothing will ever clean it up, not even the
+// identity sweep, which only knows about the URL a profile used to carry.
+//
+// Scoped to the caller's own folder on purpose: the path is derived from a URL
+// this app just produced, but a delete helper that trusts any URL handed to it
+// is a lever on other people's files. Best-effort, like the folder sweep below:
+// the upload has already failed the user once, and a failure to tidy up must not
+// replace that with a second, more confusing error.
+export async function deleteUploadedAvatar(uid: string, url: string): Promise<void> {
+  try {
+    const fileRef = ref(storage, url);
+    if (!fileRef.fullPath.startsWith(`avatars/${uid}/`)) return;
+    await deleteObject(fileRef);
+  } catch {
+    // Already gone, not ours, or a transient failure.
+  }
+}
+
 // Remove every file under a folder (used to clean up a deleted post/discussion's
 // images). Best-effort: individual failures are swallowed so deletion never hangs.
 export async function deleteStorageFolder(folderPath: string): Promise<void> {

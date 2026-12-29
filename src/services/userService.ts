@@ -10,6 +10,7 @@ import {
   where,
   getCountFromServer,
   writeBatch,
+  documentId,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from './firebase';
@@ -78,18 +79,33 @@ export async function profileLinkSegment(uid: string, username?: string): Promis
   }
 }
 
-// Change a user's username atomically: release the old registry entry, claim the
-// new one (create-only → the whole batch fails if it's taken, leaving the old
-// name intact), and update the denormalized copy on the user doc.
-export async function changeUsername(
+// One atomic commit for a profile edit, including the @handle when it changed.
+//
+// It used to be two writes: a `changeUsername` batch (release the old registry
+// entry, claim the new one, update the denormalized copy on the user doc) and
+// then a separate `updateUserProfile` for the rest of the form. When the second
+// failed, the server was already holding the new handle while the screen still
+// showed the old one — registry and profile had moved, the name and bio had
+// not, and the local store agreed with neither.
+//
+// Now it is one batch, so either the whole edit lands or none of it does.
+// Releasing before claiming matters: the create-only rule on the new entry is
+// what makes a handle taken in the race fail the *whole* batch, leaving the old
+// name intact rather than released into nobody's hands.
+export async function saveProfileEdit(
   uid: string,
-  oldUsername: string | undefined,
-  newUsername: string,
+  patch: Partial<User>,
+  handle?: { from?: string; to: string },
 ): Promise<void> {
   const batch = writeBatch(db);
-  if (oldUsername) batch.delete(doc(db, 'usernames', oldUsername));
-  batch.set(doc(db, 'usernames', newUsername), { uid });
-  batch.update(doc(db, 'users', uid), { username: newUsername });
+  if (handle) {
+    if (handle.from) batch.delete(doc(db, 'usernames', handle.from));
+    batch.set(doc(db, 'usernames', handle.to), { uid });
+  }
+  batch.update(doc(db, 'users', uid), {
+    ...patch,
+    ...(handle ? { username: handle.to } : {}),
+  });
   await batch.commit();
 }
 
@@ -111,13 +127,37 @@ export async function countFollowers(uid: string): Promise<number> {
   return snap.data().count;
 }
 
+// Firestore caps an `in` filter at 30 values, so a longer list is split.
+const ID_BATCH = 30;
+
 // Resolve a list of uids to their user documents (missing/deleted ones dropped).
+//
+// One query per 30 uids instead of one read per uid. This feeds the follower and
+// following screens, so a user with 200 followers was 200 round trips — billed
+// as 200 reads and, worse, serialised over one connection, which is what made
+// that screen slow rather than the rendering.
+//
+// `in` returns documents in no defined order, while the caller's array *is* the
+// order the list is rendered in (the `following` array as the user built it), so
+// the results are mapped back onto it rather than returned as they arrive. The
+// query list is deduplicated; the output deliberately is not, matching what a
+// per-uid fetch returned for a list that repeats one.
 export async function fetchUsersByIds(uids: string[]): Promise<User[]> {
   if (uids.length === 0) return [];
-  const snaps = await Promise.all(uids.map((id) => getDoc(doc(db, 'users', id))));
-  return snaps
-    .filter((s) => s.exists())
-    .map((s) => ({ ...(s.data() as object), uid: s.id } as User));
+
+  const unique = Array.from(new Set(uids));
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += ID_BATCH) chunks.push(unique.slice(i, i + ID_BATCH));
+
+  const snaps = await Promise.all(
+    chunks.map((ids) => getDocs(query(collection(db, 'users'), where(documentId(), 'in', ids)))),
+  );
+
+  const byId = new Map<string, User>();
+  for (const snap of snaps) {
+    for (const d of snap.docs) byId.set(d.id, { ...(d.data() as object), uid: d.id } as User);
+  }
+  return uids.map((id) => byId.get(id)).filter((u): u is User => u !== undefined);
 }
 
 // The users who follow `uid` (their `following` array contains it).

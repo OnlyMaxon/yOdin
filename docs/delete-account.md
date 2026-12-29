@@ -19,8 +19,9 @@ data. See also the [privacy policy](https://onlymaxon.com/apps/yodin/privacy/).
    panel slides in from the side.
 4. At the bottom of that panel, tap **Delete account** — it is the last item,
    directly below **Log out**.
-5. Read what will be removed, enter your password to confirm, and tap **Delete
-   permanently**.
+5. Read what will be removed, then confirm that it is really you — with your
+   password, or with Sign in with Apple, or with Microsoft, matching the way you
+   created the account — and tap **Delete permanently**.
 
 Deletion starts immediately. There is no waiting period and no way to undo it,
 so make sure you have saved anything you want to keep before you confirm.
@@ -42,7 +43,7 @@ Everything below is removed permanently:
 | Data | Notes |
 |---|---|
 | Your account and sign-in credentials | You can no longer sign in |
-| Profile — name, @handle, bio, nationality, country, languages, profile photo | — |
+| Profile — name, @handle, bio, nationality, country, languages, profile photo | The @handle stops being yours and is unlinked from your account. The name itself is then held in reserve rather than freed — see the next table |
 | Your posts and your discussions | Including replies and comments other people left under them |
 | Photos and videos you uploaded | Removed from file storage |
 | Likes, saved items, event sign-ups | — |
@@ -55,7 +56,7 @@ Everything below is removed permanently:
 | Data | Kept for | Why |
 |---|---|---|
 | Replies and comments you left under **other people's** posts and discussions, with your name, photo, nationality and country removed | Indefinitely, anonymised | Deleting them would tear holes in other people's conversations and remove answers other readers rely on. They no longer identify you |
-| Your @handle | Indefinitely, reserved | So nobody can register your old handle and inherit mentions of you |
+| Your @handle, as a reservation that holds no data about you | Indefinitely | So nobody can register your old handle and inherit mentions of you. The entry records only that the name is taken; nothing links it back to your account |
 | Reports you filed about other people's content | 12 months after they are resolved | So moderation decisions can be reviewed |
 | A one-way keyed hash of your email address — **only if your account had moderation strikes or bans** | 12 months | To stop someone who was banned from immediately registering again. It cannot be turned back into your email address, and it is not kept for accounts with a clean record |
 | Copies in encrypted backups | Up to 30 days | Backups expire on their own schedule |

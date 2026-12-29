@@ -14,7 +14,10 @@ Before you start, make sure you have:
 - **Node.js 18+** — [nodejs.org](https://nodejs.org)
 - **npm 9+** (comes with Node.js)
 - **Expo Go** on your phone — [iOS App Store](https://apps.apple.com/app/expo-go/id982107779) · [Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent)
-- A **Firebase** project (free Spark plan is enough)
+- A **Firebase** project on the **Blaze** (pay-as-you-go) plan. Spark is not
+  enough: Cloud Functions v2 requires Blaze, and the app is built around
+  triggers — notifications, moderation, account deletion and the share pages all
+  live in functions.
 
 ---
 
