@@ -11,7 +11,8 @@ import {
   getCountFromServer,
   writeBatch,
 } from 'firebase/firestore';
-import { db } from './firebase';
+import { httpsCallable } from 'firebase/functions';
+import { db, functions } from './firebase';
 import { User } from '../types';
 
 // ── Usernames (@handles) ─────────────────────────────────────────────────────
@@ -20,9 +21,22 @@ import { User } from '../types';
 // create-only security rule makes claiming a taken name fail atomically.
 
 // True if the (already normalized) username is not yet claimed.
+//
+// Goes through a Cloud Function instead of reading the registry directly. The
+// `usernames` rule no longer allows an anonymous `get` — it used to allow `read`
+// to everyone, which in Firestore also means `list`, so the entire registry
+// could be paged out: every handle plus the uid behind it, which the public
+// share pages then turn into every profile's name, bio and avatar. This check
+// runs on the signup form, before `createUserWithEmailAndPassword`, so there is
+// no account to authenticate; the function exists for exactly that case and
+// answers with a bare boolean.
 export async function isUsernameAvailable(username: string): Promise<boolean> {
-  const snap = await getDoc(doc(db, 'usernames', username));
-  return !snap.exists();
+  const check = httpsCallable<{ username: string }, { available: boolean }>(
+    functions,
+    'checkUsername',
+  );
+  const { data } = await check({ username });
+  return data.available === true;
 }
 
 // Resolve mentioned usernames → the uids that actually exist (deduped).

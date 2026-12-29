@@ -16,6 +16,13 @@ function emulatorPort() {
   return Number(process.env.FIRESTORE_EMULATOR_PORT ?? cfg.emulators?.firestore?.port ?? 8080);
 }
 
+// Same reasoning as emulatorPort, for the suites that call a function over HTTP
+// instead of writing a document and waiting for a trigger.
+function functionsPort() {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8'));
+  return Number(process.env.FUNCTIONS_EMULATOR_PORT ?? cfg.emulators?.functions?.port ?? 5001);
+}
+
 function rules() {
   return fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
 }
@@ -68,4 +75,6 @@ async function waitFor(label, predicate, timeoutMs = 25000) {
   return false;
 }
 
-module.exports = { ROOT, emulatorPort, rules, firestoreConfig, reporter, sleep, waitFor };
+module.exports = {
+  ROOT, emulatorPort, functionsPort, rules, firestoreConfig, reporter, sleep, waitFor,
+};

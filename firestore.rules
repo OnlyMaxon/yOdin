@@ -278,10 +278,45 @@ service cloud.firestore {
     }
 
     // Username registry: usernames/{username} → { uid }. Doc id is the @handle.
-    // Public read (availability check + @mention lookup). Create-only so claiming
-    // a taken name fails atomically → uniqueness. Owner may release their own.
+    // Create-only so claiming a taken name fails atomically → uniqueness. Owner
+    // may release their own.
+    //
+    // `get` and `list` are split on purpose; never write `read` here again.
+    // `read` covers both, and `read: if true` let anyone page the entire
+    // registry out — every handle in the app together with the uid behind it.
+    // The share pages (`/u/<handle>`) are rendered server-side for anonymous
+    // visitors by design, so that listing turned into a scrape of every
+    // profile's name, bio and avatar. **Enumeration is the hole**; a lookup of
+    // one guessed handle is not. Nothing legitimate needs `list` at all:
+    // @mentions, share links and the link builder each ask for a single handle
+    // they already know, and account deletion queries it through the Admin SDK,
+    // which rules do not apply to.
+    //
+    // `list: if false` is what default-deny would do anyway. It is written out
+    // because this is precisely the collection where widening it back to `read`
+    // would look like a harmless fix.
+    //
+    // ── Staged on purpose: `get` is still open ───────────────────────────────
+    // The end state is `allow get: if request.auth != null`, and the client no
+    // longer needs otherwise: the one lookup with no account behind it — the
+    // signup form checking a handle before `createUserWithEmailAndPassword` has
+    // run — now goes through the `checkUsername` callable
+    // (functions/src/usernames.ts), which answers with a bare boolean and never
+    // the uid.
+    //
+    // It cannot be tightened yet, because the versions already on the stores
+    // still read this collection directly, and `registerUser` does it *before*
+    // the account exists. Requiring auth today would not degrade those clients,
+    // it would stop new sign-ups on them outright, until each user updates.
+    // Same shape as the Algolia key: the old path stays until the new build has
+    // been adopted.
+    //
+    // Tighten this line once 1.2.4+ is the floor in the wild. Until then the
+    // residual leak is: someone who guesses an existing handle learns the uid
+    // behind it — which the public share page would also have told them.
     match /usernames/{username} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid'])

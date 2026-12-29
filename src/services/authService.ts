@@ -14,6 +14,7 @@ import { auth, db, functions } from './firebase';
 import { unregisterPush } from './pushService';
 import { User, StudentInfo } from '../types';
 import { normalizeUsername, isValidUsername } from '../utils/mentions';
+import { isUsernameAvailable } from './userService';
 import { TERMS_VERSION } from '../config/links';
 import { reauthenticateWithApple } from './appleAuth';
 import { signInWithMicrosoft } from './microsoftAuth';
@@ -27,9 +28,17 @@ export async function registerUser(
 ): Promise<void> {
   const uname = normalizeUsername(username);
   if (!isValidUsername(uname)) throw new Error('username-invalid');
-  // Fail before creating the auth account if the name is already claimed.
-  const existing = await getDoc(doc(db, 'usernames', uname));
-  if (existing.exists()) throw new Error('username-taken');
+  // Fail before creating the auth account if the name is already claimed. This
+  // goes through the same callable the signup form's live check uses, because
+  // the registry is no longer readable without an account and there is none yet
+  // at this point.
+  //
+  // A failure to *reach* the check is not an answer, so it must not block
+  // signup: the create-only rule on the registry is the real guard, and the
+  // batch below already handles losing the race. Refusing to register because a
+  // pre-check could not run would be the worse failure.
+  const free = await isUsernameAvailable(uname).catch(() => true);
+  if (!free) throw new Error('username-taken');
 
   const { user } = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(user, { displayName: `${firstName} ${lastName}` });

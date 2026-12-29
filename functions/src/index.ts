@@ -839,3 +839,4 @@ export { onPushTokenCreated } from './push';
 export { microsoftSignIn } from './microsoftAuth';
 export { appleEnsureProfile } from './appleAuth';
 export { shareLink } from './shareLink';
+export { checkUsername } from './usernames';
