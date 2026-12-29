@@ -35,6 +35,38 @@ const IMAGE_HOSTS = new Set([
   'lh3.googleusercontent.com',
 ]);
 
+// ── Security headers, because Hosting's do not reach here ────────────────────
+// `firebase.json` declares CSP, HSTS, Referrer-Policy, Permissions-Policy and
+// nosniff for `**`, and every one of them applies to content Hosting serves
+// itself. A path rewritten to this function is answered by the function, and
+// those headers are simply absent from the response — verified against the live
+// site: the landing page carries all five, `/u/…` and `/p/…` carried none.
+//
+// Which is backwards, because these are the only pages in the project that put
+// user-written strings on the open web for anonymous readers. `esc()` is what
+// keeps that safe; this is the second line, for the day `esc()` is wrong.
+//
+// The image hosts come from IMAGE_HOSTS rather than being spelled out again.
+// Writing the list twice is how the two drift apart, and the version in
+// `firebase.json` already did: it named two of the three, which would have
+// blocked previews served from the legacy bucket.
+const SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': [
+    "default-src 'none'",
+    `img-src 'self' ${[...IMAGE_HOSTS].map((h) => `https://${h}`).join(' ')}`,
+    // One inline <style> block, and the page uses a system font stack, so no
+    // font-src is needed.
+    "style-src 'unsafe-inline'",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; '),
+  'Strict-Transport-Security': 'max-age=31556926',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Content-Type-Options': 'nosniff',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+};
+
 function safeImage(url: unknown): string {
   if (typeof url !== 'string' || !url) return FALLBACK_IMAGE;
   try {
@@ -250,6 +282,7 @@ export const shareLink = onRequest(
     // which is what keeps a widely forwarded link from costing anything.
     res
       .status(preview ? 200 : 404)
+      .set(SECURITY_HEADERS)
       .set('Content-Type', 'text/html; charset=utf-8')
       .set('Cache-Control', preview ? 'public, max-age=300, s-maxage=3600' : 'public, max-age=60')
       .send(page(preview ?? NOT_FOUND, canonical));
