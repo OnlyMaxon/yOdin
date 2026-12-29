@@ -3,6 +3,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { createRemoteJWKSet, decodeJwt, jwtVerify, type JWTPayload } from 'jose';
+import { REGION } from './region';
 
 // ── Microsoft sign-in ────────────────────────────────────────────────────────
 // Firebase Auth refuses `signInWithCredential` for the `microsoft.com` provider
@@ -24,7 +25,6 @@ import { createRemoteJWKSet, decodeJwt, jwtVerify, type JWTPayload } from 'jose'
 const db = () => getFirestore();
 const auth = () => getAuth();
 
-const REGION = 'europe-west1';
 
 // Application (client) ID of the Azure app registration, validated below as the
 // token's audience. Not a secret in the cryptographic sense — a mobile OAuth

@@ -46,7 +46,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            "value": "default-src 'none'; img-src 'self' https://firebasestorage.googleapis.com https://storage.googleapis.com https://lh3.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
           },
           {
             "key": "X-Content-Type-Options",

@@ -1,6 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
 import { str } from './authorIdentity';
+import { REGION } from './region';
 
 // ── Why handle availability needs a function at all ──────────────────────────
 // `usernames/{handle} -> { uid }` is both the uniqueness guard and the @mention
@@ -26,7 +27,6 @@ import { str } from './authorIdentity';
 // Getter, not a module constant: index.ts calls initializeApp() in its body.
 const db = () => getFirestore();
 
-const REGION = 'europe-west1';
 
 // Mirrors USERNAME_RE in src/utils/mentions.ts and the pattern firestore.rules
 // enforces on the registry's document ids. Checked here too, because a document

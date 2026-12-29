@@ -3,6 +3,7 @@ import { getFirestore, DocumentReference } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { STORAGE_BUCKETS } from './buckets';
 import { identityFrom, corrections, str, IDENTITY_FIELDS, Identity } from './authorIdentity';
+import { REGION } from './region';
 
 // ── Profile edits reach the content already published ────────────────────────
 // Author name, photo and flag are copied onto every content document at
@@ -27,9 +28,6 @@ import { identityFrom, corrections, str, IDENTITY_FIELDS, Identity } from './aut
 // Getter, not a module constant: index.ts calls initializeApp() in its body.
 const db = () => getFirestore();
 
-// index.ts sets the global region in its body but imports this module above
-// that line, so the definition below would never see it.
-const REGION = 'europe-west1';
 
 export const onUserProfileUpdated = onDocumentUpdated(
   {

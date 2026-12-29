@@ -4,10 +4,8 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { logger } from 'firebase-functions';
 import { PUSH_STRINGS } from './pushStrings';
 import { sendApns } from './apns';
+import { REGION } from './region';
 
-// index.ts sets the global region in its body and imports this module at the
-// top, so definitions here run before that call lands. Pinned explicitly.
-const REGION = 'europe-west1';
 
 // Every notification in the app is a Firestore document, and the in-app list
 // renders it live through onSnapshot. That only works while the app is open —

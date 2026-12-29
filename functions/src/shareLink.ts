@@ -1,5 +1,6 @@
 import { onRequest } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
+import { REGION } from './region';
 
 // ── Shared links ─────────────────────────────────────────────────────────────
 // Everything behind https://yodin.app/p/<id>, /q/<id> and /u/<handle-or-uid>.
@@ -17,12 +18,6 @@ import { getFirestore } from 'firebase-admin/firestore';
 // about what it puts on the open web.
 const db = () => getFirestore();
 
-// index.ts sets the global region in its body, but this module is imported at
-// the top of that file, so its definitions run first and never see it. An
-// unpinned onRequest would deploy to us-central1 while Firestore sits in eur3 —
-// and the Hosting rewrite in firebase.json names europe-west1 explicitly, so
-// they would simply not meet.
-const REGION = 'europe-west1';
 
 const SITE = 'https://yodin.app';
 const APP_STORE = 'https://apps.apple.com/app/id6825844614';
@@ -213,6 +208,10 @@ export const shareLink = onRequest(
   // not have an account. The Cloud Run service therefore needs the allUsers
   // invoker binding, which has to be granted in the console once — a redeploy
   // does not restore it (that is how deleteAccount broke in production).
+  // The region is pinned here for one reason beyond the usual (see region.ts):
+  // the Hosting rewrite in firebase.json names europe-west1 explicitly, so a
+  // function that deployed anywhere else would simply never be reached by
+  // /p/**, /q/** and /u/**.
   { region: REGION, invoker: 'public', memory: '256MiB', maxInstances: 10 },
   async (req, res) => {
     const match = /^\/(p|q|u)\/([^/?#]+)\/?$/.exec(req.path);

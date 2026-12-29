@@ -14,6 +14,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { STORAGE_BUCKETS } from './buckets';
 import { createHmac } from 'crypto';
 import { revokeAppleToken, APPLE_SECRETS } from './appleAuth';
+import { REGION } from './region';
 
 // ── Account deletion ─────────────────────────────────────────────────────────
 // Deleting an account removes the profile, the handle's owner, everything the
@@ -42,12 +43,6 @@ const ANONYMOUS_AUTHOR = {
 };
 
 
-// index.ts sets the global region in its body, but this module is imported at
-// the top of that file, so its function definitions run first and never see it.
-// Firestore triggers still land correctly (their region comes from the database
-// location), but a callable would silently deploy to us-central1 — sending the
-// deletion of an EU user's data through the US. Pinned explicitly instead.
-const REGION = 'europe-west1';
 
 // The client re-authenticates with the password right before calling. Checking
 // the token's auth_time server-side means a phone left signed in can't skip

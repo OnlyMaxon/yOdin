@@ -12,10 +12,11 @@ import { DELETED_ID } from './accountDeletion';
 import { identityOf, corrections, str, Identity } from './authorIdentity';
 import { sendNotificationPush } from './push';
 import { APNS_SECRETS } from './apns';
+import { REGION } from './region';
 
 // Firestore lives in eur3 — keep the functions on the same continent so triggers
 // don't make a round trip to the US.
-setGlobalOptions({ region: 'europe-west1' });
+setGlobalOptions({ region: REGION });
 
 initializeApp();
 const db = getFirestore();

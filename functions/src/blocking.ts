@@ -1,5 +1,6 @@
 import { onDocumentCreated, onDocumentDeleted } from 'firebase-functions/v2/firestore';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { REGION } from './region';
 
 // ── Blocking ─────────────────────────────────────────────────────────────────
 // A block is stored as users/{blocker}/blocked/{blocked}, private to the blocker
@@ -12,9 +13,6 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 // Firestore rules stop the blocked person from replying, commenting or
 // mentioning; the mirror is what makes them stop seeing each other.
 
-// index.ts sets the global region in its body and imports this module at the
-// top, so definitions here run before that call lands. Pinned explicitly.
-const REGION = 'europe-west1';
 
 const db = () => getFirestore();
 

@@ -3,6 +3,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { getFirestore } from 'firebase-admin/firestore';
 import { SignJWT, importPKCS8 } from 'jose';
 import { ensureProviderProfile } from './microsoftAuth';
+import { REGION } from './region';
 
 // ── Sign in with Apple: profile + token revocation ───────────────────────────
 // The sign-in itself needs no function: an Apple id_token is issued to our
@@ -18,7 +19,6 @@ import { ensureProviderProfile } from './microsoftAuth';
 // for one immediately and stored for later.
 
 const db = () => getFirestore();
-const REGION = 'europe-west1';
 
 // Contents of the AuthKey_*.p8 created under "Sign in with Apple" at
 // developer.apple.com → Keys. Not the App Store Connect API key, which is a
