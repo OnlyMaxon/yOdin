@@ -11,6 +11,7 @@ import {
   getCountFromServer,
   writeBatch,
   documentId,
+  limit,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from './firebase';
@@ -160,10 +161,22 @@ export async function fetchUsersByIds(uids: string[]): Promise<User[]> {
   return uids.map((id) => byId.get(id)).filter((u): u is User => u !== undefined);
 }
 
+// How many rows either follow list loads at once.
+//
+// It was unbounded: a popular account's follower screen pulled every one of them
+// in a single query, and each of those documents carries its own `following`
+// array (the rules allow up to 10 000 uids), so the payload was far larger than
+// the names being rendered.
+//
+// A cap is not pagination — past this the list is simply cut, with nothing in
+// the UI saying so. Unbounded was the worse of the two, and a cursor is the
+// remaining step if the number ever gets near this.
+export const FOLLOW_LIMIT = 200;
+
 // The users who follow `uid` (their `following` array contains it).
 export async function fetchFollowers(uid: string): Promise<User[]> {
   const snap = await getDocs(
-    query(collection(db, 'users'), where('following', 'array-contains', uid)),
+    query(collection(db, 'users'), where('following', 'array-contains', uid), limit(FOLLOW_LIMIT)),
   );
   return snap.docs.map((d) => ({ ...(d.data() as object), uid: d.id } as User));
 }
@@ -172,5 +185,7 @@ export async function fetchFollowers(uid: string): Promise<User[]> {
 export async function fetchFollowing(uid: string): Promise<User[]> {
   const snap = await getDoc(doc(db, 'users', uid));
   const ids = (snap.exists() ? (snap.data().following as string[] | undefined) : undefined) ?? [];
-  return fetchUsersByIds(ids);
+  // Sliced before the fetch, not after: `fetchUsersByIds` batches by 30, so an
+  // unbounded array is still an unbounded number of queries.
+  return fetchUsersByIds(ids.slice(0, FOLLOW_LIMIT));
 }

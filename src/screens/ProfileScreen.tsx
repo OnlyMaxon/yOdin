@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Linking,
@@ -68,6 +68,11 @@ const MENU_W = Math.min(SCREEN_WIDTH * 0.78, 310);
 // about — a language could be loadable and still unreachable in this picker.
 const LANGUAGES = SUPPORTED_LANGS.map((code) => ({ code, ...LANGUAGE_LABELS[code] }));
 
+// How long a profile may go unrefreshed when nothing local signalled a change.
+// Short enough that coming back after a while is current, long enough that a tab
+// bounce costs nothing. See the focus effect for why a window alone is not enough.
+const PROFILE_REFRESH_MS = 60_000;
+
 export default function ProfileScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
   const cName = useCountryName();
@@ -136,10 +141,29 @@ export default function ProfileScreen({ navigation }: any) {
   const menuAnim = useState(new Animated.Value(-MENU_W))[0];
   const editUsernameStatus = useUsernameCheck(editUsername, profile?.username);
 
+  // Reloading on every focus meant five queries and a blocking spinner each time
+  // the user came back to this tab — four of them unbounded. But a plain
+  // staleness window would hide a post the author had just published, because
+  // publishing happens from the tab bar and they are back here seconds later.
+  //
+  // So two conditions, not one: `contentVersion` catches "I just posted" exactly,
+  // and the window catches "something changed elsewhere" — a follow, a like, an
+  // accepted answer — which nothing local can know about. The first load is the
+  // only one that shows the spinner; later ones refresh in place.
+  const loadedAt = useRef(0);
+  const loadedVersion = useRef(-1);
+  const contentVersion = useFeedStore((s) => s.contentVersion);
+
   useFocusEffect(
     useCallback(() => {
-      if (profile?.uid) loadContent();
-    }, [profile?.uid]),
+      if (!profile?.uid) return;
+      const first = loadedAt.current === 0;
+      const changed = loadedVersion.current !== contentVersion;
+      if (!first && !changed && Date.now() - loadedAt.current < PROFILE_REFRESH_MS) return;
+      loadedAt.current = Date.now();
+      loadedVersion.current = contentVersion;
+      loadContent({ silent: !first });
+    }, [profile?.uid, contentVersion]),
   );
 
   useEffect(() => {
@@ -159,9 +183,11 @@ export default function ProfileScreen({ navigation }: any) {
     return unsub;
   }, [isModerator]);
 
-  async function loadContent() {
+  async function loadContent(opts?: { silent?: boolean }) {
     if (!profile?.uid) return;
-    setLoading(true);
+    // Only the first load blocks the screen. A refresh behind an already-rendered
+    // profile has no business replacing it with a spinner.
+    if (!opts?.silent) setLoading(true);
     try {
       const [mineD, savedD, mineP, savedP, followers] = await Promise.all([
         fetchUserDiscussions(profile.uid),

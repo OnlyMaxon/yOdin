@@ -18,6 +18,7 @@ import Text from '../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/useAuthStore';
+import { useFeedStore } from '../store/useFeedStore';
 import { usePostStore } from '../store/usePostStore';
 import { useToastStore } from '../store/useToastStore';
 import { createPost, newPostId } from '../services/postService';
@@ -190,6 +191,10 @@ export default function NewPostModal({ visible, onClose }: Props) {
         ...signup,
       };
       await createPost(data, id);
+      // Tells ProfileScreen its own lists are stale. Without it a freshly
+      // published item would be missing from the author's own profile until
+      // the staleness window expired.
+      useFeedStore.getState().bumpContent();
       notifyMentions({
         text: `${title} ${description}`,
         from: { uid: profile.uid, name: `${profile.firstName} ${profile.lastName}`, photo: profile.photoURL ?? '' },

@@ -11,11 +11,18 @@ import { REGION } from './region';
 // the public share pages (`/u/<handle>`, rendered server-side by shareLink)
 // that is a scrape of every profile's name, handle, bio and avatar.
 //
-// The rule is now `get` for signed-in callers and `list: if false`. That closes
-// the enumeration, but it also closes the one read that legitimately has no
-// account behind it: the signup form checks whether a handle is free *before*
-// `createUserWithEmailAndPassword` runs, so there is nobody to authenticate.
-// Hence this callable, which deliberately accepts unauthenticated calls.
+// The rule is now `get: if true` with `list: if false`. The enumeration — the
+// part that made this a scrape — is closed; a single lookup of a handle the
+// caller already named is not, and deliberately so for now.
+//
+// `get` stays open because the versions already on the stores read this
+// collection directly during sign-up, *before*
+// `createUserWithEmailAndPassword` has run, so there is nobody to authenticate.
+// Requiring auth today would not degrade those builds, it would stop new
+// sign-ups on them outright. This callable is what makes the tightening
+// possible later — it answers the availability question with no account and
+// without handing out a uid — and firestore.rules carries the note about when
+// that line can be flipped.
 //
 // What it gives away is one bit about one handle the caller already named —
 // the same bit every signup form on the internet gives away, and the same bit

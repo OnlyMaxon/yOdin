@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Keyboard,
   ScrollView,
+  Alert,
 } from 'react-native';
 import TextInput from '../components/AppTextInput';
 import Text from '../components/AppText';
@@ -45,7 +46,7 @@ export default function NewDiscussionModal({ visible, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, insets.bottom), [colors, insets.bottom]);
   const profile = useAuthStore((s) => s.profile);
-  const { prependDiscussion } = useFeedStore();
+  const { prependDiscussion, bumpContent } = useFeedStore();
   const showToast = useToastStore((s) => s.show);
   const [question, setQuestion] = useState('');
   const [images, setImages] = useState<string[]>([]);
@@ -104,14 +105,22 @@ export default function NewDiscussionModal({ visible, onClose }: Props) {
           videoURL = up.videoURL;
           videoPoster = up.videoPoster;
         } catch {
-          // Video upload failed — post the question without it rather than blocking.
+          // The question still goes up without it — losing the whole post over a
+          // failed attachment is worse. But it is said out loud now: this used to
+          // swallow the failure, so the video simply vanished and the author
+          // believed it had been posted. NewPostModal already did this; the same
+          // situation behaved two different ways in two places.
+          //
+          // An Alert rather than the inline error, because this modal closes
+          // moments later and the inline message would never be read.
+          Alert.alert(t('errors.videoUploadFailed'));
         }
       }
       if (images.length > 0) {
         try {
           imageURLs = await uploadDiscussionImages(profile.uid, id, images);
         } catch {
-          // Photo upload failed — post the question without images rather than blocking.
+          Alert.alert(t('errors.photoUploadFailed'));
         }
       }
       const data = {
@@ -126,6 +135,10 @@ export default function NewDiscussionModal({ visible, onClose }: Props) {
         ...(videoURL ? { videoURL, videoPoster } : {}),
       };
       await createDiscussion(data, id);
+      // Tells ProfileScreen its own lists are stale. Without it a freshly
+      // published item would be missing from the author's own profile until
+      // the staleness window expired.
+      bumpContent();
       notifyMentions({
         text: question,
         from: { uid: profile.uid, name: `${profile.firstName} ${profile.lastName}`, photo: profile.photoURL ?? '' },

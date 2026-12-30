@@ -35,19 +35,31 @@ export default function FollowListScreen({ route, navigation }: any) {
   const [followers, setFollowers] = useState<User[] | null>(null);
   const [following, setFollowing] = useState<User[] | null>(null);
 
+  // A different profile means both cached sides belong to somebody else. Declared
+  // before the loader so the reset lands first when `userId` changes.
   useEffect(() => {
+    setFollowers(null);
+    setFollowing(null);
+  }, [userId]);
+
+  // Only the side being looked at. Both used to load on mount, in full and in
+  // parallel, so opening "followers" also paid for every account the user
+  // follows — twice the reads for a screen that shows one list at a time. Each
+  // side is fetched once and kept, so switching tabs back and forth is free.
+  useEffect(() => {
+    if (tab === 'followers' ? followers !== null : following !== null) return;
     let active = true;
     (async () => {
-      const [fwers, fwing] = await Promise.all([
-        fetchFollowers(userId).catch(() => []),
-        fetchFollowing(userId).catch(() => []),
-      ]);
+      const rows = await (tab === 'followers'
+        ? fetchFollowers(userId)
+        : fetchFollowing(userId)
+      ).catch(() => []);
       if (!active) return;
-      setFollowers(fwers);
-      setFollowing(fwing);
+      if (tab === 'followers') setFollowers(rows);
+      else setFollowing(rows);
     })();
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, tab, followers, following]);
 
   const data = tab === 'followers' ? followers : following;
   const loading = data === null;

@@ -19,10 +19,22 @@ interface FeedState {
   ) => void;
   toggleSaved: (discussionId: string, userId: string) => void;
   removeDiscussion: (discussionId: string) => void;
+  // Bumped whenever this user publishes something of their own.
+  //
+  // ProfileScreen reloaded five lists on *every* return to the tab, spinner
+  // and all, because it had no way to tell whether anything had changed. A
+  // plain staleness window would not do: posting happens from the tab bar and
+  // the author is back on their profile seconds later, so a freshly created
+  // post would be missing from it. This is the signal that distinguishes the
+  // two cases.
+  contentVersion: number;
+  bumpContent: () => void;
 }
 
 export const useFeedStore = create<FeedState>((set) => ({
   discussions: [],
+  contentVersion: 0,
+  bumpContent: () => set((s) => ({ contentVersion: s.contentVersion + 1 })),
   isLoading: false,
   hasMore: true,
   setDiscussions: (discussions) => set({ discussions }),
